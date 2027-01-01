@@ -2421,6 +2421,12 @@ table.mkt th,
   .v73-fc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .v73-dep-head{flex-wrap:wrap;gap:5px}
 }
+
+/* v73.2 compact trade & krw layout */
+.mkt th,.mkt td{padding-left:6px;padding-right:6px}
+.mkt th:first-child,.mkt td:first-child{width:40%}
+.mkt th:last-child,.mkt td:last-child{width:24%}
+.pill.gold b{white-space:nowrap}
 </style>
 </head>
 <body style="background:#1d1108;color:#26170b">
@@ -2468,6 +2474,24 @@ function lsDel(k){delete _LS_MEM[k];try{const s=window.localStorage;if(s)s.remov
   window.addEventListener('unhandledrejection',function(e){const r=e&&e.reason;showErr(r&&(r.message||r)||'Unhandled promise rejection','Promise');});
 })();
 
+const KRW_PER_DUCAT=500000;
+function krw(d){
+  const n=Number(d);
+  if(!Number.isFinite(n))return '0원';
+  const sign=n<0?'-':'';
+  const w=Math.round(Math.abs(n)*KRW_PER_DUCAT);
+  if(w>=100000000){
+    const eok=w/100000000;
+    const s=(eok>=100?Math.round(eok):Math.round(eok*10)/10);
+    const txt=Number.isInteger(s)?s.toLocaleString('ko-KR'):s.toFixed(1).replace(/\.0$/,'');
+    return sign+txt+'억원';
+  }
+  if(w>=10000){
+    const man=Math.round(w/10000);
+    return sign+man.toLocaleString('ko-KR')+'만원';
+  }
+  return sign+w.toLocaleString('ko-KR')+'원';
+}
 const PORT=['리스본','칼리컷','세비야','제노바','베네치아','피렌체','알렉산드리아','이스탄불'],KEY='lc_trade_v1',SFX_KEY='lc_sfx_v1';
 const MED_DAYS={'0-2':3,'2-0':3,'0-3':6,'3-0':6,'0-4':9,'4-0':9,'0-5':7,'5-0':7,'0-6':12,'6-0':12,'0-7':13,'7-0':13,'2-3':5,'3-2':5,'2-4':8,'4-2':8,'2-5':6,'5-2':6,'2-6':10,'6-2':10,'2-7':11,'7-2':11,'3-4':4,'4-3':4,'3-5':2,'5-3':2,'3-6':8,'6-3':8,'3-7':9,'7-3':9,'4-5':4,'5-4':4,'4-6':7,'6-4':7,'4-7':6,'7-4':6,'5-6':7,'6-5':7,'5-7':8,'7-5':8,'6-7':5,'7-6':5};
 // Mediterranean realistic base multipliers (keeps Med loops ~+18% to +42%, never +200%!)
@@ -2594,7 +2618,7 @@ const GOOD_INFO=[
    storageRisk:'높음 — 1개 가격이 막대해 유실 시 타격이 큽니다. 반드시 보험을 드세요.',
    timingTip:'리스본에서 매물이 보이면 지체 없이 확보해 칼리컷 등 먼 바다로 넘기는 것이 정석입니다.',
    portAnalysis:'리스본 독점 출하(개발도 1,000+) 품목으로, 원양 항로에서 압도적인 단가 차익을 남깁니다.',
-   masterTip:'자본금이 충분하고 화물칸이 넉넉한 후반부에도 한 번의 매매로 수천 두카트를 굴릴 수 있는 최고의 사치 화물입니다.'},
+   masterTip:'자본금이 충분하고 화물칸이 넉넉한 후반부에도 한 번의 매매로 수십억원를 굴릴 수 있는 최고의 사치 화물입니다.'},
   {desc:'말라바르와 인도 평야의 뜨거운 볕 아래 자란 부드러운 원면입니다. 코지코드 부두를 떠나 유럽의 직조 공방으로 실려가며 가볍고 튼튼한 여름옷의 바탕이 됩니다.',
    originHint:'인도 칼리컷의 따뜻한 평야에서 풍부하게 나며, 서쪽 세비야와 지중해 항구에서도 중계 거래됩니다.',
    seasonTip:'가을 수확철에 저렴하고, 봄 직조철과 여름 성수기에 값이 오릅니다.',
@@ -2633,7 +2657,7 @@ const GOOD_INFO=[
   {desc:'코지코드 자모린 궁정의 의례용 장인이 붉은 자단목과 황금 장식으로 짜 맞춘 보물 향신료 함입니다. 그 안에는 붉은 사프란, 카다멈, 계피, 팔각과 정향, 그리고 인도양의 진주까지 아낌없이 담겨 있어, 바다를 건너는 군주와 대부호들이 서로에게 바치는 ‘왕들의 선물’로 전해집니다.',
    originHint:'칼리컷 항구가 크게 번성(개발도 1,000+)했을 때만 극소량 출하되는 숨겨진 최고급 품목입니다.',
    seasonTip:'희소 재고가 극히 적어 계절보다 항구 이벤트와 선단 자금 타이밍이 핵심입니다.',
-   storageRisk:'매우 높음 — 단 한 상자 손실로도 수천 두카트가 날아가므로 보험 가입이 필수입니다.',
+   storageRisk:'매우 높음 — 단 한 상자 손실로도 수십억원가 날아가므로 보험 가입이 필수입니다.',
    timingTip:'인도에서 매물이 보이면 현금이 허용하는 대로 우선 확보해 리스본으로 실어 나르세요.',
    portAnalysis:'칼리컷 독점 히든 품목으로, 단일 단위당 게임 내 최고 마진을 자랑합니다.',
    masterTip:'황금 왕실 기함 같은 최종 선박의 막대한 건조 자금을 모을 때 가장 짜릿한 한 방이 되어줍니다.'},
@@ -3479,7 +3503,7 @@ function inspectShipText(p,k,wId,sId){
   const lowSkill=(S.gold>=cost*0.8)&&k>=3&&((S.exp||0)<reqExp);
   const vetBarca=(k===0)&&(maxLv>=2||S.gold>=15000);
   const richVet=(k>=3)&&(S.gold>=cost)&&((S.exp||0)>=reqExp);
-  const specLine=`[${t[0]} · 길이 ${sp.l}m · 높이 ${sp.h}m · ${sp.w}톤 / ${f(cost)} 두카트]`;
+  const specLine=`[${t[0]} · 길이 ${sp.l}m · 높이 ${sp.h}m · ${sp.w}톤 / ${krw(cost)}]`;
   let matNote='';
   if(k>=3&&wId==='pine')matNote=p===3?' 고급 선체에 소나무를 올리시다니… 파도 앞에서 체면이 구겨집니다.':' 이 덩치에 소나무는 좀 아깝지 않나? 폭풍 만나면 삐걱거릴 걸.';
   else if(wId==='teak'&&sId==='silk')matNote=p===3?' 말라바르 티크와 비단 돛이라니, 최상의 조합이군요.':' 말라바르 티크에 비단 돛까지… 조선소 주인으로서도 탐나는 조합이야!';
@@ -3570,7 +3594,7 @@ const cityMaxShipTier=p=>{
   return 1;
 };
 function investCity(p,goldAmt){
-  if(!S||S.gold<goldAmt){toast(`자금 ${f(goldAmt)} 두카트가 부족합니다.`,'dn');return false}
+  if(!S||S.gold<goldAmt){toast(`자금 ${krw(goldAmt)}가 부족합니다.`,'dn');return false}
   const oldLv=cityTier(p).lv;
   S.gold-=goldAmt;
   const gain=Math.max(2,Math.round(goldAmt/320));
@@ -3579,7 +3603,7 @@ function investCity(p,goldAmt){
   S.history=S.history||{};
   S.history.investedCities=S.history.investedCities||{};
   S.history.investedCities[p]=(S.history.investedCities[p]||0)+goldAmt;
-  addMem(p,'bank','도시 투자',`${PORT[p]}에 ${f(goldAmt)}두카트 투자`,goldAmt>=2000?4:2);
+  addMem(p,'bank','도시 투자',`${PORT[p]}에 ${krw(goldAmt)} 투자`,goldAmt>=2000?4:2);
   addMem(p,'port','항구 발전 기여',`번영도 ${S.cityProsp[p]} 달성`,goldAmt>=2000?4:2);
   const newLv=cityTier(p).lv;
   SFX.invest();
@@ -3589,7 +3613,7 @@ function investCity(p,goldAmt){
     news(`🏛 ${PORT[p]}이(가) ${cityTier(p).lbl}(번영도 ${S.cityProsp[p]})로 성장했습니다!`);
   }else{
     toast(`🏛 ${PORT[p]} 투자 완료 (번영도 +${gain} → ${S.cityProsp[p]})`,'gold');
-    news(`🏛 ${PORT[p]}에 ${f(goldAmt)}두카트 투자 (번영도 ${S.cityProsp[p]})`);
+    news(`🏛 ${PORT[p]}에 ${krw(goldAmt)} 투자 (번영도 ${S.cityProsp[p]})`);
   }
   return true;
 }
@@ -4023,24 +4047,24 @@ function trade(i,q,buy){const p=S.port,c=S.cargo[i]||{q:0,cost:0};q=Math.min(q,b
  ?(buy?(used()>=cap()?`${a_}, 배가 터지겠네! 조선소나 가든가 먼저 좀 팔고 오게.`:S.st[p][i]<1?`어이쿠, 그 물건은 벌써 바닥났어. 며칠 뒤에 다시 들러 줘.`:`그 주머니 사정으론 어림없지! 은행에라도 잠깐 다녀오지 그러나.`):`없는 물건을 어떻게 팔라는 거야, ${a_}!`)
  :(buy?(used()>=cap()?`어허 ${a_}, 배가 이미 꽉 찼구먼! 조선소에 가거나 먼저 팔게나.`:S.st[p][i]<1?`그 물건은 창고가 텅 비었네. 며칠 묵었다 다시 오게.`:`그 푼돈으론 어림없지. ${npcMeta(p,'bank').name}한테라도 다녀오게나.`):`없는 물건을 팔 수는 없는 노릇이지, ${a_}!`),-1)}
  const o=quote(i,q,buy),was=mono(p,i)>=.6,gain=buy?0:o.total-c.cost*q,r0=rank();
- if(buy){S.gold-=o.total;c.cost=(c.cost*c.q+o.total)/(c.q+q);c.q+=q;S.st[p][i]-=q;S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;SFX.coin();toast(`-${f(o.total)} 두카트 (${G[i][0]} ${f(q)}개)`,'dn')}
- else{S.gold+=o.total;c.q-=q;S.st[p][i]=Math.min(scap(p,i)*1.8,Math.round((S.st[p][i]||0)+q*0.85));S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;if(gain>0)SFX.profit();else SFX.loss();toast(`+${f(o.total)} 두카트`+(gain>0?` (순익 +${f(gain)})`:gain<0?` (손실 ${f(gain)})`:''),gain>=0?'up':'dn');
+ if(buy){S.gold-=o.total;c.cost=(c.cost*c.q+o.total)/(c.q+q);c.q+=q;S.st[p][i]-=q;S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;SFX.coin();toast(`-${krw(o.total)} (${G[i][0]} ${f(q)}t)`,'dn')}
+ else{S.gold+=o.total;c.q-=q;S.st[p][i]=Math.min(scap(p,i)*1.8,Math.round((S.st[p][i]||0)+q*0.85));S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;if(gain>0)SFX.profit();else SFX.loss();toast(`+${krw(o.total)}`+(gain>0?` (순익 +${f(gain)})`:gain<0?` (손실 ${f(gain)})`:''),gain>=0?'up':'dn');
   if(gain>0){S.history=S.history||{};S.history.totalProfit=(S.history.totalProfit||0)+Math.round(gain);if(!S.history.lastBigTrade||gain>=S.history.lastBigTrade.gain)S.history.lastBigTrade={p,item:G[i][0],q,gain:Math.round(gain),day:S.day};checkCluePayoff(p,i,gain);const r=rank();S.xp+=Math.round(gain/100);if(rank()>r){SFX.bell();toast(`🎖 ${RANK[rank()]} 승급!`,'gold');news(`🎖 ${RANK[rank()]}(으)로 승급! 매매가와 관세 혜택이 늘었습니다.`)}}}
  recordGoodTrade(i,q,p);S.m[p][i]=o.m;S.vol[p][i]+=q;if(buy&&S.st[p][i]<scap(p,i)*.1)S.vol[p][i]=Math.max(S.vol[p][i],scap(p,i)*3);
  react(i,q,buy,o.total,gain,rank()>r0);
  const churn=last&&last.i===i&&last.buy!==buy&&!buy&&gain<=0;
- if(!was&&mono(p,i)>=.6)addMem(p,'trade','독점',`${G[i][0]} ${f(q)}개 매입`,4);
+ if(!was&&mono(p,i)>=.6)addMem(p,'trade','독점',`${G[i][0]} ${f(q)}t 매입`,4);
  else if(!buy&&gain<0)addMem(p,'trade','손실 매각',`${G[i][0]} 손해 처분`,churn?0:-1);
- else if(!churn&&o.total>3000+rank()*5000)addMem(p,'trade',buy?'대량 매입':'대거래',`${G[i][0]} ${f(q)}개 ${buy?'매입':'매각'}`,2);
+ else if(!churn&&o.total>3000+rank()*5000)addMem(p,'trade',buy?'대량 매입':'대거래',`${G[i][0]} ${f(q)}t ${buy?'매입':'매각'}`,2);
  else if(!churn&&buy)addMem(p,'trade','', '',1);if(c.q)S.cargo[i]=c;else delete S.cargo[i];last={buy,i,amt:o.total};
- news(`${G[i][0]} ${f(q)}개 ${buy?'매입':'매각'} ${f(o.total)}두카트 (관세 ${f(o.tax)})`);
+ news(`${G[i][0]} ${f(q)}t ${buy?'매입':'매각'} ${krw(o.total)} (관세 ${f(o.tax)})`);
  if(!was&&mono(p,i)>=.6){SFX.bell();toast(`👑 ${G[i][0]} 독점 상인!`,'gold');news(`👑 ${PORT[p]} ${G[i][0]} 독점 상인! 판매 +10%, 매입 -5%, 시세 조작 가능`)}}
 function month(){const _depR=S.port===5?1.008:1.006, _loanR=S.port===5?0.016:0.02;S.dep*=_depR;
- const fee=Math.round(cargoVal()*.005);S.gold=Math.max(0,S.gold-fee);if(fee)news(`화물 보관료 ${f(fee)}두카트`);
+ const fee=Math.round(cargoVal()*.005);S.gold=Math.max(0,S.gold-fee);if(fee)news(`화물 보관료 ${krw(fee)}`);
  if(S.loan<=0){S.strike=0;return}
  let due=S.loan*_loanR;const a=Math.min(S.gold,due);S.gold-=a;due-=a;const b=Math.min(S.dep,due);S.dep-=b;due-=b;
  const late=S.day>S.due;if(late)S.loan*=1.05;S.loan+=due;
- if(due>0||late){S.strike++;addMem(S.port,'bank',late?'대출 만기 초과':'이자 연체',`${late?'만기 초과':'이자 연체'} 경고 ${S.strike}/3`,-14);news(`⚠ ${late?'대출 만기 초과':'이자 연체'} 경고 ${S.strike}/3. 상환하지 않으면 파산합니다.`)}else{S.strike=0;addMem(S.port,'bank','','',2);news(`대출 이자 ${f(a+b)}두카트 납부`)}
+ if(due>0||late){S.strike++;addMem(S.port,'bank',late?'대출 만기 초과':'이자 연체',`${late?'만기 초과':'이자 연체'} 경고 ${S.strike}/3`,-14);news(`⚠ ${late?'대출 만기 초과':'이자 연체'} 경고 ${S.strike}/3. 상환하지 않으면 파산합니다.`)}else{S.strike=0;addMem(S.port,'bank','','',2);news(`대출 이자 ${krw(a+b)} 납부`)}
  if(S.strike>=3)S.over=1;
  // 계절별 도시 번영·쇠퇴 변동
  if(S.cityProsp&&Math.random()<0.65){
@@ -5639,19 +5663,26 @@ function v48HullFactor(hullPct){
   return 1.0;
 }
 function v48VoySpeedInfo(v){
-  if(!v)return {knots:6,mult:1,hullPct:100,postureMult:1,windMult:1,rationMult:1,driftMult:1,moraleMult:1};
+  if(!v)return {knots:6,mult:1,smoothMult:1,hullPct:100,postureMult:1,windMult:1,wxMult:1,cargoMult:1,loadRatio:0,hullMult:1,rationMult:1,driftMult:1,moraleMult:1};
   const hMax=Math.max(1,v.hullMax||60);
   const hullPct=Math.max(0,Math.min(100,Math.round(((v.hull!=null?v.hull:hMax)/hMax)*100)));
   const postureMult=v.posture==='full'?1.30:v.posture==='def'?0.62:1.0;
   const wf=v48WindFactor(v.from??S.port,v.to??oppPort(S.port));
+  const wxActive=(v.wxT||0)>=(v.done||0)?v.wx:'';
+  const wxMult=wxActive==='storm'?0.58:wxActive==='swell'?0.78:wxActive==='fog'?0.72:wxActive==='wind'?1.22:1.0;
+  const loadRatio=(typeof used==='function'&&typeof cap==='function'&&cap()>0)?Math.max(0,Math.min(1,used()/cap())):0;
+  const cargoMult=1.0-loadRatio*0.22;
   const hullMult=v48HullFactor(hullPct);
   const rationMult=(v.rations!=null&&v.rations<=0)?0.68:1.0;
   const driftMult=(v.drift||0)>40?0.82:1.0;
   const mor=Number.isFinite(v.morale)?v.morale:75;
   const moraleMult=mor<45?0.86:mor>=80?1.06:1.0;
-  const mult=Math.max(0.35,postureMult*wf.mult*hullMult*rationMult*driftMult*moraleMult);
+  const mult=Math.max(0.28,Math.min(1.65,postureMult*wf.mult*wxMult*cargoMult*hullMult*rationMult*driftMult*moraleMult));
+  if(!Number.isFinite(v.dispSpeedMult))v.dispSpeedMult=mult;
+  else v.dispSpeedMult=v.dispSpeedMult+(mult-v.dispSpeedMult)*0.18;
+  const smoothMult=Math.max(0.28,Math.min(1.65,v.dispSpeedMult));
   const baseKnots=v.route==='direct'?7.4:6.6;
-  return {knots:Math.round(baseKnots*mult*10)/10,mult,hullPct,postureMult,windMult:wf.mult,hullMult,rationMult,driftMult,moraleMult,windLbl:wf.lbl};
+  return {knots:Math.round(baseKnots*smoothMult*10)/10,mult,smoothMult,hullPct,postureMult,windMult:wf.mult,wxMult,cargoMult,loadRatio,hullMult,rationMult,driftMult,moraleMult,windLbl:wf.lbl};
 }
 function v48SyncHullToFleet(v){
   const fs=flagship();
@@ -5726,8 +5757,8 @@ function v53ArrivePort(v){
         const owed=Math.round(pt.grant*pt.share);
         const pay=Math.min(S.gold,owed);
         S.gold-=pay;ps.status='settled';ps.settledDay=S.day;
-        toast(`👑 ${pt.tier} 정산 -${f(pay)} 두카트`,'gold');
-        news(`👑 인도 원정 귀환! ${pt.tier}(${pt.name}) 배당금 ${f(pay)}두카트 정산 완료.`);
+        toast(`👑 ${pt.tier} 정산 -${krw(pay)}`,'gold');
+        news(`👑 인도 원정 귀환! ${pt.tier}(${pt.name}) 배당금 ${krw(pay)} 정산 완료.`);
       }
     });
   }
@@ -6149,12 +6180,12 @@ function v73RenderDepartureChart(p){
   const gateHtml=(dst===1&&p!==1)?`<div class="v73-gate-row">${gate.checks.map(c=>`<span class="v73-gate-it${c.ok?' ok':''}">${c.ok?'[완료]':'[미달]'} ${c.k}</span>`).join('')}</div>`:'';
   const oceanCornerBtn=(mode==='med'&&p!==1)?`<button type="button" class="v73-ocean-btn" data-a="depOceanJump">칼리컷 (원양) &rarr;</button>`:'';
   const hintTxt=mode==='med'?'항구를 탭해 목적지와 예상 항로를 선택하세요':'칼리컷·희망봉 원양 항로 및 전 항구 선택';
-  const sailLbl=cargoOver?'화물 적재 초과':(dst===1&&p!==1&&!gate.ready?`원정 조건 미달 (${gate.count}/5)`:`${PORT[dst]} 출항 (${fc.days}일 · ${f(fee)})`);
+  const sailLbl=cargoOver?'화물 적재 초과':(dst===1&&p!==1&&!gate.ready?`원정 조건 미달 (${gate.count}/5)`:`${PORT[dst]} 출항 (${fc.days}일 · ${krw(fee)})`);
 
   return `${subSwitch}
   <div class="v73-dep-shell panel-anim">
     <div class="v73-dep-head">
-      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73.1</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
+      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73.2</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
       <div class="v73-mode-togs" role="group" aria-label="해역 지도 전환">
         <button type="button" class="v73-mode-btn${mode==='med'?' on':''}" data-a="depmode" data-v="med">지중해</button>
         <button type="button" class="v73-mode-btn${mode==='ocean'?' on':''}" data-a="depmode" data-v="ocean">대서양·인도</button>
@@ -6172,7 +6203,7 @@ function v73RenderDepartureChart(p){
       </div>
       <div class="v73-fc-stats">
         <div class="v73-stat"><span>소요일</span><b>${fc.days}일</b></div>
-        <div class="v73-stat"><span>보급비</span><b>${f(fee)} 두카트</b></div>
+        <div class="v73-stat"><span>보급비</span><b>${krw(fee)}</b></div>
         <div class="v73-stat"><span>위험도</span><b>${fc.stormRisk} (${vr}%)</b></div>
         <div class="v73-stat"><span>필요 보급 · 바람</span><b>${fc.neededRations} · ${fc.windLbl}</b></div>
       </div>
@@ -6185,7 +6216,7 @@ function v73RenderDepartureChart(p){
       <div class="v73-fc-actions">
         <button type="button" class="primary v73-sail-btn" data-a="sail" data-v="${dst}" ${blocked?'disabled':''}>${uiIco('ship')}<span>${sailLbl}</span></button>
         <button type="button" class="v73-sub-btn" data-a="wait">10일 대기</button>
-        <button type="button" class="v73-sub-btn${S.insure?' ins-on':''}" data-a="toggleIns">${S.insure?'보험 가입 중':`보험 (${f(insFee())})`}</button>
+        <button type="button" class="v73-sub-btn${S.insure?' ins-on':''}" data-a="toggleIns">${S.insure?'보험 가입 중':`보험 (${krw(insFee())})`}</button>
       </div>
     </div>
   </div>`;
@@ -6200,7 +6231,7 @@ function sail(dst){
     if(!g.ready){toast(`인도 원정 준비 부족 (${g.count}/5)`,'dn');return;}
   }
   const fee=routeFee(S.port,to);
-  if(to===1&&S.gold<fee){toast(`원양 출항비 ${f(fee)} 두카트가 부족합니다!`,'dn');return;}
+  if(to===1&&S.gold<fee){toast(`원양 출항비 ${krw(fee)}가 부족합니다!`,'dn');return;}
   S.gold=Math.max(0,S.gold-fee);
   if(to===1)S.indiaUnlocked=true;
   const rMode=sailRouteMode==='direct'?'direct':'safe';
@@ -6214,7 +6245,7 @@ function sail(dst){
   shown=null;FURL=0.35;BODY.length=SPRAY.length=0;voyPaused=false;vmapMode='auto';vmapCamMode='track';const _v72Uid=`v72-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;v72InitVoyCam(_v72Uid);
   if(to===1){initClueState();if(!S.clueState.active||S.clueState.active.resolved||S.clueState.active.port!==1){S.clueState.active=rollClue(1);}}
   S.voy={left:d,total:d,done:0,prog:0,camUid:_v72Uid,msIdx:[],seenZones:[],curDialog:null,from:S.port,to,route:rMode,rationMode:sailRationMode,rationCargo:ratCargo,posture:'bal',hull:startHull,hullMax:hMax,rations:ratMax,rationsMax:ratMax,morale:sailRationMode==='full'?85:sailRationMode==='save'?62:75,drift:0,storms:0,helmCdDay:-99,seaEvCount:0,seaEv:null,log:[`${PORT[S.port]} → ${PORT[to]} 출항! (${rMode==='direct'?'외해 직항로':'연안 안전 항로'}, ${d}일, 보급 ${ratMax}, 선체 ${startPct}%)`]};
-  SFX.sail();syncBgm();toast(`출항! ${PORT[to]}행 (${rMode==='direct'?'직항':'안전'} · -${f(fee)})`,'gold');save();render();run();
+  SFX.sail();syncBgm();toast(`출항! ${PORT[to]}행 (${rMode==='direct'?'직항':'안전'} · -${krw(fee)})`,'gold');save();render();run();
 }
 function run(){clearInterval(timer);if(voyPaused||!S.voy||S.over)return;
  const v0=S.voy,isMed=isMedRoute(v0.from??S.port,v0.to??oppPort(S.port));
@@ -6226,7 +6257,7 @@ function run(){clearInterval(timer);if(voyPaused||!S.voy||S.over)return;
    const spInfo=v48VoySpeedInfo(v);
    v.knots=spInfo.knots;
    FURL=v.posture==='full'?0:v.posture==='def'?0.78:0.35;
-   const _safeMult=Math.max(0.35,Number.isFinite(spInfo.mult)?spInfo.mult:1);const _safeSpd=Math.max(1,Number.isFinite(voySpeed)?voySpeed:1);const durMs=medDurSec(tot)*1500/(_safeSpd*_safeMult);
+   const _safeMult=Math.max(0.28,Number.isFinite(spInfo.smoothMult)?spInfo.smoothMult:1);const _safeSpd=Math.max(1,Number.isFinite(voySpeed)?voySpeed:1);const durMs=medDurSec(tot)*1500/(_safeSpd*_safeMult);
    v.prog=Math.min(1,(v.prog!=null?v.prog:v.done/tot)+tickMs/durMs);
    const newDone=Math.min(tot,Math.floor(v.prog*tot));
    while(v.done<newDone){
@@ -6252,7 +6283,7 @@ function run(){clearInterval(timer);if(voyPaused||!S.voy||S.over)return;
          if(ck.length&&Math.random()<0.45){
            const ci=ck[int(0,ck.length-1)],lost=Math.max(1,Math.ceil(S.cargo[ci].q*0.08));
            const effLost=S.insure?Math.max(0,Math.round(lost*0.15)):lost;
-           if(effLost>0){S.cargo[ci].q-=effLost;if(S.cargo[ci].q<=0)delete S.cargo[ci];extra=` · ${G[ci][0]} ${effLost}개 유실`;}
+           if(effLost>0){S.cargo[ci].q-=effLost;if(S.cargo[ci].q<=0)delete S.cargo[ci];extra=` · ${G[ci][0]} ${effLost}t 유실`;}
            else extra=' · 적하 보험 보상!';
          }
        }
@@ -6283,13 +6314,13 @@ function run(){clearInterval(timer);if(voyPaused||!S.voy||S.over)return;
  FURL=v.posture==='full'?0:v.posture==='def'?0.78:0.35;
  tick();v.left--;v.done++;v.rations=Math.max(0,(v.rations??v.total)-1);
  if(v.posture==='full'&&v.left>1&&Math.random()<0.25)v.left--;
- v.prog=Math.min(1,v.done/Math.max(1,v.done+v.left));
+ const _ocSp=v48VoySpeedInfo(v);v.knots=_ocSp.knots;const _ocTot=Math.max(1,v.total||(v.done+v.left)||1);v.prog=Math.min(1,(v.prog!=null?v.prog:v.done/_ocTot)+(1/_ocTot)*Math.max(0.28,_ocSp.smoothMult));
  const leg=voyLeg(v);
  if(leg.id=='cape'&&(v.wxT||0)<=v.done){v.wx='storm';v.wxT=v.done+5}
  else if(leg.id=='doldrum'&&(v.wxT||0)<=v.done){v.wx='fog';v.wxT=v.done+5}
  else if(leg.id=='atl'&&(v.wxT||0)<=v.done&&Math.random()<.22){v.wx='wind';v.wxT=v.done+5}
  const r=Math.random();let t='';
- if(r<.024){const k=Object.keys(S.cargo);const pDmg=v.posture==='full'?1.75:v.posture==='def'?0.30:1.0;v.storms=(v.storms||0)+1;v.drift=Math.min(100,(v.drift||0)+Math.round(28*pDmg));const sRes=(flagship()?ship(flagship()).stormRes:1.0);const dmg=Math.max(1,Math.round(8*pDmg/Math.max(0.7,sRes)));v.hull=Math.max(10,(v.hull??v.hullMax??220)-dmg);v.left+=v.posture==='def'?0:1;v.wx='storm';v.wxT=v.done+7;t=`⛈ 돌풍! 내구 -${dmg}`;if(k.length&&v.posture!=='def'){const i=k[int(0,k.length-1)],rawN=Math.ceil(S.cargo[i].q*.04*pDmg),n=S.insure?Math.max(0,Math.round(rawN*0.15)):rawN;if(n>0){S.cargo[i].q-=n;if(!S.cargo[i].q)delete S.cargo[i];t+=`, ${G[i][0]} ${n}개 유실`}else t+=' (보험 보상)'}}
+ if(r<.024){const k=Object.keys(S.cargo);const pDmg=v.posture==='full'?1.75:v.posture==='def'?0.30:1.0;v.storms=(v.storms||0)+1;v.drift=Math.min(100,(v.drift||0)+Math.round(28*pDmg));const sRes=(flagship()?ship(flagship()).stormRes:1.0);const dmg=Math.max(1,Math.round(8*pDmg/Math.max(0.7,sRes)));v.hull=Math.max(10,(v.hull??v.hullMax??220)-dmg);v.left+=v.posture==='def'?0:1;v.wx='storm';v.wxT=v.done+7;t=`⛈ 돌풍! 내구 -${dmg}`;if(k.length&&v.posture!=='def'){const i=k[int(0,k.length-1)],rawN=Math.ceil(S.cargo[i].q*.04*pDmg),n=S.insure?Math.max(0,Math.round(rawN*0.15)):rawN;if(n>0){S.cargo[i].q-=n;if(!S.cargo[i].q)delete S.cargo[i];t+=`, ${G[i][0]} ${n}t 유실`}else t+=' (보험 보상)'}}
  else if(r<.042){v.wx='wind';v.wxT=v.done+6;t='🌬 기분 좋은 순풍!'}
  else if(v.done%8==0)t=`🌊 ${leg.name} 항해 중`;
  if(t)v.log.unshift(`${v.done}일차 ${t}`);
@@ -6315,12 +6346,12 @@ function render(){
   $('top').innerHTML=`
     <div class="hud-brand">${COMPASS_SVG}<div class="hud-port ${S.voy?'voy':'p'+p}"><h1>${S.voy?'항해 중':PORT[p]}</h1><span class="hud-sub">${d.getUTCFullYear()}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${String(d.getUTCDate()).padStart(2,'0')}</span></div></div>
     <div class="pills">
-      <span class="pill gold ${goldFlash}" title="보유 두카트">💰 <b>${f(S.gold)}</b></span>
-      <span class="pill" title="은행 예금">🏦 ${f(S.dep)}</span>
-      <span class="pill loan ${S.loan?'':'ok'}" title="은행 대출">📜 ${f(S.loan)}${S.strike?` <b>(${S.strike}/3)</b>`:''}</span>
+      <span class="pill gold ${goldFlash}" title="보유 자산">💰 <b>${krw(S.gold)}</b></span>
+      <span class="pill" title="은행 예금">🏦 ${krw(S.dep)}</span>
+      <span class="pill loan ${S.loan?'':'ok'}" title="은행 대출">📜 ${krw(S.loan)}${S.strike?` <b>(${S.strike}/3)</b>`:''}</span>
       <span class="pill rank" title="상인 등급 및 경험치">🎖 ${RANK[r]} <span class="xp-mini"><i style="width:${xpPct}%"></i></span> <small>${f(S.xp)}${r<4?'/'+f(XP[r+1]):''}</small></span>
       <span class="pill" title="함대 척수 및 최소 속력">⛵ ${S.ships.length}척 · <b>${speed().toFixed(1)}</b></span>
-      <span class="pill" title="화물 적재율">📦 <span class="cargo-mini ${cPct>=95?'full':''}"><i style="width:${cPct}%"></i></span> ${f(used())}/${f(cap())}</span>
+      <span class="pill" title="화물 적재율">📦 <span class="cargo-mini ${cPct>=95?'full':''}"><i style="width:${cPct}%"></i></span> ${f(used())}/${f(cap())}t</span>
     </div>
     <div class="hud-actions">
       <button class="icon-btn ghost sfx-btn ${bgmOn()?'on':''}" data-a="sfx" title="${sfxLbl}" aria-label="${sfxLbl}" style="width:auto;padding:0 8px;gap:4px;font-size:.66rem;font-weight:700;white-space:nowrap">${sfxIco}<span>${bgmOn()?'음악 ON':'음악 OFF'}</span></button>
@@ -6399,7 +6430,7 @@ function render(){
           </div>
           <div class="voy-right">
             <div class="voy-map-card" id="voyMap">
-            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73.1</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
+            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73.2</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
             <div class="vmap-svg-wrap" id="vmapBg" style="background-image:url(./assets/media/media_020_e6b14b9e878c.webp)">
               <svg id="voyMapSvg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" aria-label="16세기 항로 지도">
                 <defs>
@@ -6574,16 +6605,16 @@ function render(){
     h+=`<div class="panel-anim" style="display:flex;flex-direction:column;gap:3px">
       <div class="mkt-bar">
         <div class="row-sub">${btn('sub','buy','매입 시장',sub=='buy')}${btn('sub','sell','매각 화물',sub=='sell')}</div>
-        <div class="row-qty"><small>수량</small>${[1,10,50,200,1e9].map(q=>btn('qty',q,q>999?'최대':q,qsel==q)).join('')}</div>
+        <div class="row-qty"><small>수량</small>${[1,10,50,200,1e9].map(q=>btn('qty',q,q>999?'최대':q+'t',qsel==q)).join('')}</div>
       </div>
       <div class="cargo-strip">
         <b>화물칸</b>
         <div class="cargo-strip-track"><div class="cargo-strip-fill ${cPct>=95?'full':cPct>=75?'warn':''}" style="width:${cPct}%"></div></div>
-        <span>${f(used())} / ${f(cap())} (${cPct}%)</span>
+        <span>${f(used())} / ${f(cap())}t (${cPct}%)</span>
       </div>
       ${(()=>{const ng=autoNeg(p),pa=PORT_AFF[p]||PORT_AFF[0],sea=curSeason(),vr=voyageRisk(),vrLbl=vr>=36?'높음':vr>=20?'보통':'낮음';return`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:.65rem;color:#4f351f;padding:3px 7px;background:rgba(244,228,186,.62);border-radius:6px;border:1px solid rgba(138,98,20,.28)"><span>${sea.i} <b>${sea.l}</b> · <b>${pa.tag}</b></span><span>위험도 <b style="color:${vr>=36?'#8f2419':vr>=20?'#8a5a08':'#24603a'}">${vrLbl}(${vr}%)</b> · 협상 <b>-${(ng.buyDisc*100).toFixed(1)}%</b></span></div>`})()}
       <div class="tbl-wrap"><table class="mkt"><thead><tr>
-        <th>품목</th><th>추세</th><th>${sub=='buy'?'매입가':'매각가'}</th><th>${sub=='buy'?'재고':'개당손익'}</th><th>보유</th><th>거래</th>
+        <th>품목</th><th>${sub=='buy'?'매입가':'매각가'}</th><th>${sub=='buy'?'재고':'톤당손익'}</th><th>보유</th><th>거래</th>
       </tr></thead><tbody>`;
     h+=list.slice(pg*8,pg*8+8).map(i=>{markGoodSeen(i,p);
       const g=G[i],c=S.cargo[i],o=quote(i,1,sub=='buy'),m=S.m[p][i]*evm(p,i),gain=c?o.u*(1-.05)-c.cost:0,mo=mono(p,i);
@@ -6593,7 +6624,7 @@ function render(){
       const estProfit=qEst&&sub=='sell'&&c?Math.round(qEst.total-c.cost*qAct):0;
       const gBadge=g[2]==2?'<span class="badge g2">👑 히든</span>':g[2]==1?'<span class="badge g1">★ 특산</span>':'<span class="badge g0">일반</span>';
             const siInfo=stockInfo(p,i),smInfo=seasonMult(i),stTag=`<span class="badge g0" style="font-size:.58rem">${siInfo.lbl}</span>`,seaTag=smInfo.lbl?`<span class="badge ${smInfo.m>1?'g1':'g0'}" style="font-size:.58rem">${smInfo.lbl}</span>`:'';
-const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${f(estProfit)}`):'불가';
+const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${krw(estProfit)}`):'불가';
       return`<tr class="grade-${g[2]} ${mo>=.6?'is-mono':''} ${selItem===i?'sel-row':''}">
         <td><div class="item-cell" data-a="goodInfo" data-v="${i}" title="클릭하여 품목 도감 열기">
           <div class="item-ico good-ico-wrap g${g[2]}"><img class="good-thumb" src="${GOOD_IMGS[i]||""}" alt="${g[0]}" loading="lazy"></div>
@@ -6602,10 +6633,9 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
             <span style="display:flex;gap:3px;flex-wrap:wrap;align-items:center">${gBadge}${stTag}${seaTag}${mo>=.6?'<span class="badge mo">독점</span>':mo>.2?`<small style="color:var(--gold-lo)">${Math.round(mo*100)}%</small>`:''}${mo>=.6?' '+btn('pump',i,'시세↑',0,S.day<S.cd[p][i],'act-btn'):''}</span>
           </div>
         </div></td>
-        <td>${sparkSvg(p,i)}</td>
-        <td><b>${f(o.u)}</b></td>
-        <td class="${sub=='sell'?(gain>0?'pos':'neg'):''}">${sub=='buy'?f(S.st[p][i]):(gain>0?'+':'')+f(gain)}</td>
-        <td>${c?f(c.q):'-'}</td>
+        <td><b>${krw(o.u)}</b></td>
+        <td class="${sub=='sell'?(gain>0?'pos':'neg'):''}">${sub=='buy'?f(S.st[p][i])+'t':(gain>0?'+':'')+krw(gain)}</td>
+        <td>${c?f(c.q)+'t':'-'}</td>
         <td><div class="act-group">
           ${btn(sub,i,`${sub=='buy'?'매입':'매각'}<small>${subLabel}</small>`,0,qAct<1,'act-btn '+(sub=='buy'?'primary':''))}
           ${btn(sub=='buy'?'bmax':'smax',i,sub=='buy'?'최대':'전량',0,qMax<1,'quick-btn')}
@@ -6814,7 +6844,7 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
             <b>📋 ${T[k][0]} 맞춤 건조 계약서</b> (길이 ${sp.l}m · 높이 ${sp.h}m · ${sp.w}톤)<br>
             목재: <b>${SHIP_WOODS[wiz.wood].n}</b> · 돛대: <b>${MAST_OPTS[wiz.mastCount].n}</b> · 돛: <b>${SAIL_TYPES[wiz.sailType].n} / ${SHIP_SAILS[wiz.sailMat].n}</b><br>
             배분: <b>화물 ${cw.cap} / 선원 ${cw.maxCrew}명</b> · 선저: <b>${KEEL_OPTS[wiz.keel].n}</b> · 무장: <b>${ARM_OPTS[wiz.arm].n}</b> · 장식: <b>${ORN_OPTS[wiz.orn].n}</b><br>
-            예상 품질: <b style="color:${cw.qual.col}">${cw.qual.lbl}</b> · 소요 기간: <b>${cw.days}일</b> · 최종 견적: <b style="color:#8b2e24">${f(cw.cost)} 두카트</b>
+            예상 품질: <b style="color:${cw.qual.col}">${cw.qual.lbl}</b> · 소요 기간: <b>${cw.days}일</b> · 최종 견적: <b style="color:#8b2e24">${krw(cw.cost)}</b>
           </div>`;
         }
         wizHtml=`<div class="wiz-box">
@@ -6887,10 +6917,10 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
     h+=`<div class="sub-switch">${btn('tab','bank',`${uiIco('bank')} 은행`,true)}${btn('tab','port',`${uiIco('sail')} 항구 투자`,false)}${btn('tab','patron','👑 후원',false)}</div><div class="scroll-pane"><div class="panel-anim bank-layout">
       <div class="bank-col">
         <div class="bank-grid">
-          <div class="kpi"><small>순자산</small><b>${f(nw)}</b></div>
-          <div class="kpi"><small>보유 현금</small><b>${f(S.gold)}</b></div>
-          <div class="kpi"><small>예금 (월 ${S.port===5?'0.8':'0.6'}%)</small><b class="pos">${f(S.dep)}</b></div>
-          <div class="kpi"><small>대출금 (월 ${S.port===5?'1.6':'2'}%)</small><b class="${S.loan?'neg':''}">${f(S.loan)}</b></div>
+          <div class="kpi"><small>순자산</small><b>${krw(nw)}</b></div>
+          <div class="kpi"><small>보유 현금</small><b>${krw(S.gold)}</b></div>
+          <div class="kpi"><small>예금 (월 ${S.port===5?'0.8':'0.6'}%)</small><b class="pos">${krw(S.dep)}</b></div>
+          <div class="kpi"><small>대출금 (월 ${S.port===5?'1.6':'2'}%)</small><b class="${S.loan?'neg':''}">${krw(S.loan)}</b></div>
         </div>
         <div class="box">
           <div class="sec-title" style="border:0;padding:0">자산 구성</div>
@@ -6901,17 +6931,17 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
             <div class="nw-seg" style="width:${pFlt}%;background:#8a562c" title="함대"></div>
           </div>
           <div class="nw-legend">
-            <span><i style="background:#e0b23c"></i>현금 ${f(S.gold)}</span>
-            <span><i style="background:#2b8a5a"></i>예금 ${f(S.dep)}</span>
-            <span><i style="background:#256c85"></i>화물 ${f(cv)}</span>
-            <span><i style="background:#8a562c"></i>함대 ${f(fleetVal)}</span>
-            ${S.loan?`<span><i style="background:#9b281a"></i>부채 -${f(S.loan)}</span>`:''}
+            <span><i style="background:#e0b23c"></i>현금 ${krw(S.gold)}</span>
+            <span><i style="background:#2b8a5a"></i>예금 ${krw(S.dep)}</span>
+            <span><i style="background:#256c85"></i>화물 ${krw(cv)}</span>
+            <span><i style="background:#8a562c"></i>함대 ${krw(fleetVal)}</span>
+            ${S.loan?`<span><i style="background:#9b281a"></i>부채 -${krw(S.loan)}</span>`:''}
           </div>
         </div>
       </div>
       <div class="bank-col">
         <div class="box" style="font-size:.8rem">
-          대출 가능액 <b>${f(limit())}</b> 두카트 · 만기 360일 · 3회 연속 연체 시 파산${S.port===5?' · 메디치 은행 우대(+20% 한도·우대 금리)':''}
+          대출 가능액 <b>${krw(limit())}</b> · 만기 360일 · 3회 연속 연체 시 파산${S.port===5?' · 메디치 은행 우대(+20% 한도·우대 금리)':''}
           ${S.loan?`<div style="margin-top:5px">만기까지 <b>${S.due-S.day}일</b> · 연체 경고 <b class="${S.strike?'neg':''}">${S.strike}/3</b><div class="debt-meter"><i style="width:${duePct}%"></i></div></div>`:''}
         </div>
         <div class="box">
@@ -6948,7 +6978,7 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
             <span class="perk">재고 +${Math.round(S.dev[k]/10)}%</span>
             <span class="perk ${unlocked?'unlock':''}">${unlocked?'👑 히든 상품 개방됨':'1000에서 히든 상품'}</span>
           </div>
-          <div class="row">${[50,200,1000].map(n=>{const a=Math.min(n,1000-S.dev[k]);return`<button data-a="inv" data-v="${k}" data-n="${n}" ${!a||S.gold<a*40?'disabled':''}>+${n} (${f(a*40)})</button>`}).join('')}</div>
+          <div class="row">${[50,200,1000].map(n=>{const a=Math.min(n,1000-S.dev[k]);return`<button data-a="inv" data-v="${k}" data-n="${n}" ${!a||S.gold<a*40?'disabled':''}>+${n} (${krw(a*40)})</button>`}).join('')}</div>
         </div>
       </div>`;
     }).join('')+'</div>';
@@ -6966,7 +6996,7 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
         return `<div class="p1-card ${st==='settled'?'owned':''}">
           <div class="p1-info">
             <div class="p1-title">${pt.tier} · ${pt.name} ${badge}</div>
-            <div class="p1-sub">후원금 <b>+${f(pt.grant)} 두카트</b> · 배분 <b>${Math.round(pt.share*100)}%</b>${pt.days?` · 기한 <b>${pt.days}일</b>`:''}</div>
+            <div class="p1-sub">후원금 <b>+${krw(pt.grant)}</b> · 배분 <b>${Math.round(pt.share*100)}%</b>${pt.days?` · 기한 <b>${pt.days}일</b>`:''}</div>
             <div class="p1-sub">조건: ${pt.reqTxt}</div>
           </div>${actBtn}
         </div>`;
@@ -6981,7 +7011,7 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
       <div class="p1-card">
         <div class="p1-info">
           <div class="p1-title">일반 선원 <b>${S.crew}명</b> <span class="gate-badge ${S.crew>=40?'ok':''}">원양 40명 필요</span></div>
-          <div class="p1-sub">항해 숙련도: <b>${S.exp}/100</b> (근해 항해로 상승) · 고용비 35두카트/명</div>
+          <div class="p1-sub">항해 숙련도: <b>${S.exp}/100</b> (근해 항해로 상승) · 고용비 ${krw(35)}/명</div>
         </div>
         <div class="row" style="gap:3px;flex:none">
           <button class="ghost" style="padding:3px 6px;font-size:.66rem" data-a="hire" data-v="5" ${S.gold<175||S.crew>=80?'disabled':''}>+5명</button>
@@ -6995,7 +7025,7 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
             <div class="p1-title">${o.role} ${o.name} ${o.req?'<span class="p1-badge">원양 필수</span>':'<span class="p1-badge opt">권장</span>'}</div>
             <div class="p1-sub">${o.desc}</div>
           </div>
-          ${owned?'<span class="gate-badge ok">승선 중</span>':`<button class="primary" style="padding:4px 7px;font-size:.66rem;white-space:nowrap" data-a="officer" data-v="${o.id}" ${S.gold<o.fee?'disabled':''}>고용 ${f(o.fee)}</button>`}
+          ${owned?'<span class="gate-badge ok">승선 중</span>':`<button class="primary" style="padding:4px 7px;font-size:.66rem;white-space:nowrap" data-a="officer" data-v="${o.id}" ${S.gold<o.fee?'disabled':''}>고용 ${krw(o.fee)}</button>`}
         </div>`;
       }).join('')+`</div>`;
   }
@@ -7089,7 +7119,7 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
             </div>
             <div class="stroll-side-acts">
               <button data-a="strollNpc" data-v="${si}">${nMem?'이야기 잇기':'말 걸어 보기'}</button>
-              ${showTavBtn?`<button class="tavbtn" data-a="strollDrink" data-v="${p}">${uiIco('wine')} ${tav.cost} 두카트</button>`:''}
+              ${showTavBtn?`<button class="tavbtn" data-a="strollDrink" data-v="${p}">${uiIco('wine')} ${krw(tav.cost)}</button>`:''}
             </div>
           </div>
         </div>
@@ -7238,7 +7268,7 @@ function init(){
       else refund+=Math.round((v.q||0)*(v.cost||0));
     }
     S.cargo=nc;
-    if(refund>0){S.gold+=refund;news(`품목 개편으로 구 화물 정산금 ${f(refund)}두카트를 환급받았습니다.`)}
+    if(refund>0){S.gold+=refund;news(`품목 개편으로 구 화물 정산금 ${krw(refund)}를 환급받았습니다.`)}
     for(let p=0;p<2;p++){
       if(S.req[p]){const ni=OLD_MAP[S.req[p].i];if(ni!=null)S.req[p].i=ni;else S.req[p]=null}
       if(S.mem[p]){const ni=OLD_MAP[S.mem[p].i];if(ni!=null)S.mem[p].i=ni;else S.mem[p]=null}
@@ -7352,10 +7382,10 @@ function checkCluePayoff(p,i,gain){
   c.profitPaid=true;
   const h=S.clueState.heard.find(x=>x.port===c.port&&x.goodIdx===c.goodIdx&&x.kind===c.kind);
   if(h)h.status='적중';
-  toast(`✨ 첩보 적중! (+${f(gain)} 두카트)`,'gold');
-  news(`✨ ${c.sourceNpc}의 ${G[i][0]} 귀띔이 적중! +${f(gain)} 두카트`);
+  toast(`✨ 첩보 적중! (+${krw(gain)})`,'gold');
+  news(`✨ ${c.sourceNpc}의 ${G[i][0]} 귀띔이 적중! +${krw(gain)}`);
   if(c.heardPort>=0&&c.sourceRole){
-    addMem(c.heardPort,c.sourceRole,'첩보 적중',`${G[i][0]} 귀띔으로 +${f(gain)} 두카트 수익`,2);
+    addMem(c.heardPort,c.sourceRole,'첩보 적중',`${G[i][0]} 귀띔으로 +${krw(gain)} 수익`,2);
   }
 }
 function clueLine(p,role){
@@ -7505,9 +7535,9 @@ function react(i,q,buy,total,gain,up){const p=S.port,n=G[i][0],L=p==0,a_=addr(p,
   if(big)return say(L?`${n} ${f(q)}개라니! 일꾼을 더 불러야겠구먼. 고맙네!`:`${n} ${f(q)}개! 올해 내 장사는 다 했네, ${a_}!`,1);
   return say(one(L?[`${n} ${f(q)}개, 장부에 적었네.`,'조금씩 사는구먼. 신중함도 밑천이지.','눈썰미가 좋구먼. 상자 밑까지 챙겨 주겠네.']:[`${n} ${f(q)}개! 덤으로 향 주머니 하나 넣어 뒀어.`,'맛만 보는 거야? 다음엔 배를 꽉 채워 가!','좋아, 좋아! 내 물건은 배신 안 하지.']),1)}
  const rate=gain/Math.max(1,total-gain);
- if(rate>1)return say(L?`허허, ${f(gain)}두카트를 남기다니! 그 항로 지도 내게 넘기게나.`:`${f(gain)}두카트나 남겼어?! 자네 배엔 행운의 신이 탔구먼!`,2);
- if(gain>0)return say(L?`${f(gain)}두카트 이문이라. 착실하구먼, ${a_}.`:`${f(gain)}두카트 벌었네! 한턱낼 만하지?`,1);
- say(L?`${f(-gain)}두카트 손해를 보고 팔다니… 내 장부가 다 우는구먼.`:`밑지고 팔다니! 급한 일이라도 있어? ${f(-gain)}두카트가 아깝잖아.`,-1)}
+ if(rate>1)return say(L?`허허, ${krw(gain)}를 남기다니! 그 항로 지도 내게 넘기게나.`:`${krw(gain)}나 남겼어?! 자네 배엔 행운의 신이 탔구먼!`,2);
+ if(gain>0)return say(L?`${krw(gain)} 이문이라. 착실하구먼, ${a_}.`:`${krw(gain)} 벌었네! 한턱낼 만하지?`,1);
+ say(L?`${krw(-gain)} 손해를 보고 팔다니… 내 장부가 다 우는구먼.`:`밑지고 팔다니! 급한 일이라도 있어? ${krw(-gain)}가 아깝잖아.`,-1)}
 const ready=k=>(S.cool[k+S.port]||0)<=S.day,wait=k=>S.cool[k+S.port]=S.day+10;
 function talkTo(a,v){const p=S.port,L=p==0;
  if(a=='menu'){MENU=v;
@@ -7515,7 +7545,7 @@ function talkTo(a,v){const p=S.port,L=p==0;
    const _okGood=i=>G[i][2]<2&&_reach.some(rp=>rp!==p&&canBuyAt(rp,i));
    let r=S.req[p];if(r&&(r.end<=S.day||(!S.indiaUnlocked&&!_okGood(r.i))))r=S.req[p]=null;
    if(!r){const _pool=G.map((g,i)=>i).filter(i=>G[i][1]!=p&&_okGood(i));const _fb=_pool.length?_pool:G.map((g,i)=>i).filter(i=>G[i][1]!=p&&G[i][2]<2);const i=one(_fb),q=int(2,4)*5*(rank()+1);r=S.req[p]={i,q,pay:Math.round(q*G[i][4]*1.6),end:S.day+160,on:0}}
-   say(`${r.on?'부탁한 것 잊지 않으셨죠?':'부탁이 하나 있소.'} ${G[r.i][0]} ${r.q}개를 ${r.end-S.day}일 안에 가져오면 ${f(r.pay)}두카트를 드리리다.`)}return}
+   say(`${r.on?'부탁한 것 잊지 않으셨죠?':'부탁이 하나 있소.'} ${G[r.i][0]} ${r.q}t을 ${r.end-S.day}일 안에 가져오면 ${krw(r.pay)}를 드리리다.`)}return}
  MENU='';
 
  /* v33: drink/rumor removed from merchant — tavern-only inside #strollFS */
@@ -7523,7 +7553,7 @@ function talkTo(a,v){const p=S.port,L=p==0;
  if(a=='take'){r.on=1;return say('믿고 기다리겠소. 늦으면 없던 일이오.',1)}
  if(a=='no'){if(r.on){like(-8);addMem(p,'trade','의뢰 파기','약속한 납품 의뢰를 포기',-12)}S.req[p]=null;return say('아쉽구려. 다른 선장을 찾아보리다.',-1)}
  if(a=='give'){const c=S.cargo[r.i];if(!c||c.q<r.q)return say(`${r.q}개가 안 되는구려. 지금 ${c?c.q:0}개뿐이오.`,-1);
-  c.q-=r.q;if(!c.q)delete S.cargo[r.i];S.gold+=r.pay;S.xp+=Math.round(r.pay/200);like(18);addMem(p,'trade','의뢰 완수',`${G[r.i][0]} ${r.q}개 약속 이행`,15);S.req[p]=null;SFX.bell();toast(`📜 의뢰 완수 +${f(r.pay)} 두카트`,'gold');news(`📜 상인 의뢰 완수 +${f(r.pay)}두카트`);return say('약속을 지키는 사람이 진짜 상인이오! 이 은혜는 잊지 않겠소.',2)}}
+  c.q-=r.q;if(!c.q)delete S.cargo[r.i];S.gold+=r.pay;S.xp+=Math.round(r.pay/200);like(18);addMem(p,'trade','의뢰 완수',`${G[r.i][0]} ${r.q}t 약속 이행`,15);S.req[p]=null;SFX.bell();toast(`📜 의뢰 완수 +${krw(r.pay)}`,'gold');news(`📜 상인 의뢰 완수 +${krw(r.pay)}`);return say('약속을 지키는 사람이 진짜 상인이오! 이 은혜는 잊지 않겠소.',2)}}
 const FACE=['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'];
 function face(p){const m=MOOD,nm=npcMeta(p,'trade').name;return`<div class="face${m<0?' bad':m>1?' wow':m?' good':''}"><img src="data:image/webp;base64,${FACE[p===1?1:0]}" alt="${nm}"><span aria-hidden="true">${m<0?'💢':m>1?'❗':m?'😊':''}</span></div>`}
 function card(){
@@ -7560,7 +7590,7 @@ function type(){const el=$('say');if(!el||CHAT_LOG){clearInterval(typer);typer=0
 /* ── 상인의 눈: 상황 추론 ── */
 const CLUE=['서쪽에서 온 선원들이 무릎이 쑤신다더군. 큰 바람이 서면 향신료 배가 못 뜨지','제노바 상선에서 기침하는 자들이 내렸소. 약장수들이 벌써 향료를 사 모으더이다','올해 알렌테주 들판이 유난히 누렇소. 곳간 있는 자들은 곡식을 서둘러 팔던데','제비가 낮게 날고 공기가 눅눅하오. 인도 쪽 밭일하는 이들이 걱정하겠지','왕실 시종들이 재단사를 연달아 부르더이다. 잔치엔 무엇이 필요하겠소?','말라바르 농부들 얼굴이 훤하오. 덩굴마다 열매가 가득하다나','제후들이 대장장이를 끌어모으고 있소. 쇠붙이가 어디로 가겠소?'];
 const est=i=>{const q=oppPort(S.port),g=G[i];return(g[1]==q?g[3]:g[4])*S.m[q][i]*evm(q,i)*.9};
-const vague=x=>S.aff[S.port]>=50?`${f(x)}두카트쯤`:S.aff[S.port]>=25?`${f(x*.8)}~${f(x*1.2)}두카트`:x>0?'제법 쏠쏠하게':'별 재미 없이';
+const vague=x=>S.aff[S.port]>=50?`${krw(x)}쯤`:S.aff[S.port]>=25?`${f(x*.8)}~${krw(x*1.2)}`:x>0?'제법 쏠쏠하게':'별 재미 없이';
 function advice(){const p=S.port,a_=addr(p,'trade'),held=Object.keys(S.cargo).map(Number).map(i=>({i,d:quote(i,1,0).u-est(i)})).sort((a,b)=>b.d-a.d)[0];
  if(held&&held.d>0)return say(p?`어이 ${a_}, 창고의 ${G[held.i][0]} 그건 ${PORT[oppPort(p)]}까지 끌고 갈 것 없이 여기서 터는 게 나아. 여기 값이 더 좋거든.`:`이보게 ${a_}, 창고의 ${G[held.i][0]}은 ${PORT[oppPort(p)]} 갈 것 없이 여기서 푸는 게 낫네. 이쪽 값이 더 좋구먼.`,1);
  const L=G.map((g,i)=>i).filter(i=>canBuyAt(p,i)).map(i=>{const q=maxBuy(i);return{i,q,v:q?est(i)*q*(1/(1+.3*q/scap(oppPort(p),i)))-quote(i,q,1).total:0}}).sort((a,b)=>b.v-a.v);
@@ -7570,7 +7600,7 @@ function outlook(){const p=S.port,d=days(),e=S.ev[0];let t='';
  if(e){const left=e.end-S.day;t=p?`"${EV[e.i][0]}" 여파가 ${left}일은 더 가. 뱃길이 ${d}일이니 ${left>d+3?'도착해도 그 값 살아 있겠네!':'닿기 전에 식을 걸? 무리해서 싣지 마.'} `:`"${EV[e.i][0]}" 여파는 ${left}일쯤 남았네. 뱃길이 ${d}일이니 ${left>d+3?'도착해도 값이 살아 있겠구먼.':'닿기 전에 가라앉을 테니 과신하지 말게.'} `}
  const n=S.next.at-S.day;t+=n<=d?(p?`그리고 ${CLUE[S.next.i]}… 항해 중에 터질지도 몰라!`:`그리고… ${CLUE[S.next.i]}. 항해 중에 일이 터질 조짐이구먼.`):(p?`아직 멀긴 했는데, ${CLUE[S.next.i]}.`:`아직 먼 얘기다만, ${CLUE[S.next.i]}.`);say(t,n<=d?2:0)}
 function notes(){const p=S.port,o=[];
- if(S.loan){const left=S.due-S.day;o.push(left<days()*2?`빚 만기가 ${left}일 남았소. 왕복 한 번이 ${days()*2}일인데, 셈은 해 보셨소?`:`빚 ${f(S.loan)}두카트에 달마다 ${f(S.loan*.02)}두카트씩 새고 있소.`)}
+ if(S.loan){const left=S.due-S.day;o.push(left<days()*2?`빚 만기가 ${left}일 남았소. 왕복 한 번이 ${days()*2}일인데, 셈은 해 보셨소?`:`빚 ${krw(S.loan)}에 달마다 ${krw(S.loan*.02)}씩 새고 있소.`)}
  const slow=S.ships.find(s=>ship(s).spd==speed());if(S.ships.some(s=>ship(s).spd>speed()+1))o.push(`당신 ${T[slow.t][0]}가 함대 발목을 잡고 있소. 속력을 손보면 뱃길이 줄 게요.`);
  if(S.gold>15000&&S.gold>cargoVal()*2)o.push('금화가 궤짝에서 잠만 자는구려. 배를 늘리든 항구에 투자하든 굴려야지.');
  const k=Object.keys(S.cargo).map(Number).find(i=>S.m[oppPort(p)][i]<.8);if(k!=null)o.push(`${PORT[oppPort(p)]} 창고엔 아직 당신이 판 ${G[k][0]}가 남았다더군. 값이 덜 회복됐으니 나눠 파시오.`);
@@ -7747,8 +7777,8 @@ const NPC_INFO={
        if(m.visits===0){addMem(0,'harbor','','',0);return`처음 보는 얼굴이군, ${a_}. 나는 항만장 돈 미겔이다. 규율과 물때를 지키는 배에만 벨렝 탑 수문을 열어 준다.`;}
        if(m.trust<0)return`또 왔군, ${a_}. 항구 규율은 장난이 아니다. 볼일만 짧게 말해라.`;
        if(lm&&lm.tag=='폭풍 생환')return`폭풍을 뚫고 살아온 배가 다시 왔군. 그 항해술은 인정하지, ${a_}. 칼리컷행은 약 ${days()}일이다.`;
-       if(gt>=2)return`경례하겠소, ${a_}. 대함대가 닻을 올릴 준비가 됐다. 칼리컷까지 ${days()}일, 보급비 ${f(cap()*.4)}두카트다.`;
-       return`리스본 항만청이다, ${a_}. 칼리컷행 ${days()}일, 보급비 ${f(cap()*.4)}두카트. 출항 전 점검은 필수다.`;
+       if(gt>=2)return`경례하겠소, ${a_}. 대함대가 닻을 올릴 준비가 됐다. 칼리컷까지 ${days()}일, 보급비 ${krw(cap()*.4)}다.`;
+       return`리스본 항만청이다, ${a_}. 칼리컷행 ${days()}일, 보급비 ${krw(cap()*.4)}. 출항 전 점검은 필수다.`;
      }},
     {name:'마니칸단',short:'마니칸단',role:'샤반다르',key:'harbor_1',
      greet:()=>{
@@ -7756,8 +7786,8 @@ const NPC_INFO={
        if(m.visits===0){addMem(1,'harbor','','',0);return`자모린 궁정의 명으로 항구를 살피는 마니칸단이오. 칼리컷에 오신 걸 환영하오, ${a_}.`;}
        if(m.trust<0)return`${a_}, 항구의 질서는 상호 존중에서 나오오. 오늘은 차분히 말씀하시구려.`;
        if(lm&&lm.tag=='항구 발전 기여')return`우리 항구를 키워 주신 은인이시구려! 덕분에 부두가 눈부시오. 리스본행은 약 ${days()}일이오.`;
-       if(gt>=2)return`오오, ${a_}! 궁정에서도 귀하의 명성이 자자하오. 리스본행 ${days()}일, 보급비 ${f(cap()*.4)}두카트가 준비되어 있소.`;
-       return`칼리컷 부두는 질서와 신뢰로 움직이오, ${a_}. 리스본행 ${days()}일, 보급비 ${f(cap()*.4)}두카트요.`;
+       if(gt>=2)return`오오, ${a_}! 궁정에서도 귀하의 명성이 자자하오. 리스본행 ${days()}일, 보급비 ${krw(cap()*.4)}가 준비되어 있소.`;
+       return`칼리컷 부두는 질서와 신뢰로 움직이오, ${a_}. 리스본행 ${days()}일, 보급비 ${krw(cap()*.4)}요.`;
      }},
     {name:'돈 알론소',short:'돈 알론소',role:'항만장',key:'harbor_0',
      greet:()=>{
@@ -7780,32 +7810,32 @@ const NPC_INFO={
        const {m}=relInfo(0,'bank'),a_=addr(0,'bank'),gt=gTier(),lm=m.mem[0];
        if(m.visits===0){addMem(0,'bank','','',0);return`왕실 금고의 베르나르두네. 신용이 증명되지 않은 ${a_}에겐 한 닢도 허투루 내주지 않지.`;}
        if(m.trust<0||(lm&&/연체|만기 초과/.test(lm.tag)))return`…지난 "${lm?lm.t:'연체'}" 기록이 장부 맨 위에 남아 있군. 오늘은 빚을 갚으러 온 건가, ${a_}?`;
-       if(lm&&lm.tag=='전액 상환')return`완납 기록이 아주 깔끔하더군, ${a_}. 자네라면 최대 ${f(limit())}두카트까지 기꺼이 열어 주지.`;
-       if(gt>=2)return`어서 오게, ${a_}. 왕실 금고의 가장 든든한 동반자로군. 대출 한도는 ${f(limit())}두카트네.`;
-       return S.loan?`대출 ${f(S.loan)}두카트, 만기 ${S.due-S.day}일 남았군. 숫자엔 자비가 없는 법이지.`:`장부가 깨끗하군, ${a_}. 현재 대출 한도는 ${f(limit())}두카트네.`;
+       if(lm&&lm.tag=='전액 상환')return`완납 기록이 아주 깔끔하더군, ${a_}. 자네라면 최대 ${krw(limit())}까지 기꺼이 열어 주지.`;
+       if(gt>=2)return`어서 오게, ${a_}. 왕실 금고의 가장 든든한 동반자로군. 대출 한도는 ${krw(limit())}네.`;
+       return S.loan?`대출 ${krw(S.loan)}, 만기 ${S.due-S.day}일 남았군. 숫자엔 자비가 없는 법이지.`:`장부가 깨끗하군, ${a_}. 현재 대출 한도는 ${krw(limit())}네.`;
      }},
     {name:'비크람',short:'비크람',role:'환전상',key:'bank_1',
      greet:()=>{
        const {m}=relInfo(1,'bank'),a_=addr(1,'bank'),gt=gTier(),lm=m.mem[0];
        if(m.visits===0){addMem(1,'bank','','',0);return`어서 오세요, ${a_}. 환전상 비크람입니다. 금화와 약속은 저울처럼 정확해야 하지요.`;}
        if(m.trust<0||(lm&&/연체|만기 초과/.test(lm.tag)))return`미소는 짓고 있지만… 지난 "${lm?lm.t:'연체'}" 일은 잊지 않았어요. 셈을 바로잡으실 때군요.`;
-       if(lm&&lm.tag=='항구 투자')return`칼리컷 발전에 큰돈을 쓰시다니, 안목이 대단하시군요! 원하시면 ${f(limit())}두카트까지 열어 드리지요.`;
-       if(gt>=2)return`귀하신 ${a_}, 오늘도 환전소 문이 활짝 열려 있답니다. 한도는 ${f(limit())}두카트예요.`;
-       return S.loan?`빚 ${f(S.loan)}두카트, 만기 ${S.due-S.day}일 남았군요. 정확히 갚으시리라 믿지요.`:`금고는 언제든 열려 있답니다. 대출 한도는 ${f(limit())}두카트예요.`;
+       if(lm&&lm.tag=='항구 투자')return`칼리컷 발전에 큰돈을 쓰시다니, 안목이 대단하시군요! 원하시면 ${krw(limit())}까지 열어 드리지요.`;
+       if(gt>=2)return`귀하신 ${a_}, 오늘도 환전소 문이 활짝 열려 있답니다. 한도는 ${krw(limit())}예요.`;
+       return S.loan?`빚 ${krw(S.loan)}, 만기 ${S.due-S.day}일 남았군요. 정확히 갚으시리라 믿지요.`:`금고는 언제든 열려 있답니다. 대출 한도는 ${krw(limit())}예요.`;
      }},
     {name:'디에고',short:'디에고',role:'은행원',key:'bank_0',
      greet:()=>{
        const {m}=relInfo(2,'bank'),a_=addr(2,'bank'),gt=gTier();
        if(m.visits===0){addMem(2,'bank','','',0);return`어서 오게, ${a_}. 세비야 상인 금고의 디에고라네. 장부와 금화 무게만큼은 칼같이 재지.`;}
-       if(gt>=2)return`귀한 손님이 왔군, ${a_}. 세비야 금고의 신뢰가 두텁네. 대출 한도는 ${f(limit())}두카트일세.`;
-       return S.loan?`세비야 장부에 대출 ${f(S.loan)}두카트가 잡혀 있군. 만기 ${S.due-S.day}일 남았네.`:`신용이 깨끗하군, ${a_}. 현재 한도는 ${f(limit())}두카트네.`;
+       if(gt>=2)return`귀한 손님이 왔군, ${a_}. 세비야 금고의 신뢰가 두텁네. 대출 한도는 ${krw(limit())}일세.`;
+       return S.loan?`세비야 장부에 대출 ${krw(S.loan)}가 잡혀 있군. 만기 ${S.due-S.day}일 남았네.`:`신용이 깨끗하군, ${a_}. 현재 한도는 ${krw(limit())}네.`;
      }},
     {name:'조반니',short:'조반니',role:'은행원',key:'bank_0',
      greet:()=>{
        const {m}=relInfo(3,'bank'),a_=addr(3,'bank'),gt=gTier();
        if(m.visits===0){addMem(3,'bank','','',0);return`환영하오, ${a_}. 산 조르조 은행의 조반니라고 하오. 제노바의 어음과 신용은 온 지중해가 알아주지.`;}
-       if(gt>=2)return`오오, ${a_}! 제노바 은행가들이 당신의 이름에 기꺼이 신용을 걸고 있소. 한도는 ${f(limit())}두카트요.`;
-       return S.loan?`대출 ${f(S.loan)}두카트, 만기까지 ${S.due-S.day}일 남았소. 기한을 꼭 지켜 주시오.`:`장부가 맑소, ${a_}. 대출 한도는 ${f(limit())}두카트요.`;
+       if(gt>=2)return`오오, ${a_}! 제노바 은행가들이 당신의 이름에 기꺼이 신용을 걸고 있소. 한도는 ${krw(limit())}요.`;
+       return S.loan?`대출 ${krw(S.loan)}, 만기까지 ${S.due-S.day}일 남았소. 기한을 꼭 지켜 주시오.`:`장부가 맑소, ${a_}. 대출 한도는 ${krw(limit())}요.`;
      }}
   ],
   yard:[
@@ -7845,8 +7875,8 @@ function npcAction(role,act){
   const p=S.port,fs=flagship(),a_=addr(p,role);
   if(role=='harbor'){
     if(act=='route')return say(p
-      ?`${PORT[p]}에서 ${PORT[oppPort(p)]}까지 직항은 현재 속력 ${speed().toFixed(1)}노트 기준으로 약 ${days()}일이오. 보급비는 ${f(cap()*.4)}두카트가 필요하오.`
-      :`${PORT[p]}~${PORT[oppPort(p)]} 직항, 속력 ${speed().toFixed(1)}노트 기준 약 ${days()}일 걸린다. 보급비는 ${f(cap()*.4)}두카트다. 준비하라.`,1);
+      ?`${PORT[p]}에서 ${PORT[oppPort(p)]}까지 직항은 현재 속력 ${speed().toFixed(1)}노트 기준으로 약 ${days()}일이오. 보급비는 ${krw(cap()*.4)}가 필요하오.`
+      :`${PORT[p]}~${PORT[oppPort(p)]} 직항, 속력 ${speed().toFixed(1)}노트 기준 약 ${days()}일 걸린다. 보급비는 ${krw(cap()*.4)}다. 준비하라.`,1);
     if(act=='wx'){const e=S.ev[0];return say(p
       ?(e?`지금 "${EV[e.i][0]}" 여파가 ${e.end-S.day}일쯤 남아 있소. ${EV[e.i][3]>1?'뱃길이 길어질 수 있으니 단단히 대비하시구려.':'항해 자체는 무난할 것이오.'}`:'지금은 인도양과 대서양 모두 계절풍이 잔잔하오. 좋은 물때요.')
       :(e?`"${EV[e.i][0]}" 여파가 ${e.end-S.day}일 남았다. ${EV[e.i][3]>1?'지연을 감안해 만기와 보급을 확인해라!':'뱃길은 버틸 만하다.'}`:'바다가 잔잔하다. 출항하기 좋은 물때군.'),e?2:1)}
@@ -7856,20 +7886,20 @@ function npcAction(role,act){
   }
   if(role=='bank'){
     if(act=='dep')return say(p
-      ?`예금은 매달 0.6% 복리로 불어나지요. 지금 ${f(S.dep)}두카트 기준, 다음 달 이자는 약 ${f(Math.round(S.dep*.006))}두카트랍니다.`
-      :`예금 이자는 월 0.6% 복리네. 현재 ${f(S.dep)}두카트 기준, 다음 달엔 약 ${f(Math.round(S.dep*.006))}두카트가 붙지.`,1);
+      ?`예금은 매달 0.6% 복리로 불어나지요. 지금 ${krw(S.dep)} 기준, 다음 달 이자는 약 ${krw(Math.round(S.dep*.006))}랍니다.`
+      :`예금 이자는 월 0.6% 복리네. 현재 ${krw(S.dep)} 기준, 다음 달엔 약 ${krw(Math.round(S.dep*.006))}가 붙지.`,1);
     if(act=='loan')return say(p
-      ?(S.loan?`대출 ${f(S.loan)}두카트에 월 2%(${f(Math.round(S.loan*.02))}두카트)가 붙지요. 만기 ${S.due-S.day}일을 넘기거나 3회 연체하면 곤란해집니다.`:`부채가 전혀 없어 신용이 아주 좋군요. 최대 ${f(limit())}두카트까지 빌려드릴 수 있답니다.`)
-      :(S.loan?`대출 ${f(S.loan)}두카트, 월 이자 ${f(Math.round(S.loan*.02))}. 만기 ${S.due-S.day}일 초과나 3회 연체 시 함대를 압류한다, ${a_}.`:`부채가 없군. 신용이 깨끗하니 최대 ${f(limit())}두카트까지 열어 주지.`),S.strike?-1:1);
+      ?(S.loan?`대출 ${krw(S.loan)}에 월 2%(${krw(Math.round(S.loan*.02))})가 붙지요. 만기 ${S.due-S.day}일을 넘기거나 3회 연체하면 곤란해집니다.`:`부채가 전혀 없어 신용이 아주 좋군요. 최대 ${krw(limit())}까지 빌려드릴 수 있답니다.`)
+      :(S.loan?`대출 ${krw(S.loan)}, 월 이자 ${f(Math.round(S.loan*.02))}. 만기 ${S.due-S.day}일 초과나 3회 연체 시 함대를 압류한다, ${a_}.`:`부채가 없군. 신용이 깨끗하니 최대 ${krw(limit())}까지 열어 주지.`),S.strike?-1:1);
     if(act=='inv'){tab='port';return say(p
-      ?`항구 투자는 1포인트당 40두카트예요. 발전도를 올리면 특산품 할인과 재고가 늘고, 1000에서 히든 상품이 열린답니다.`
-      :`항구 투자는 포인트당 40두카트네. 특산품 할인과 재고가 영구히 늘고, 1000에서 히든 상품이 열리지.`,1)}
+      ?`항구 투자는 1포인트당 ${krw(40)}예요. 발전도를 올리면 특산품 할인과 재고가 늘고, 1000에서 히든 상품이 열린답니다.`
+      :`항구 투자는 포인트당 ${krw(40)}네. 특산품 할인과 재고가 영구히 늘고, 1000에서 히든 상품이 열리지.`,1)}
   }
   if(role=='yard'){
     const next=T.find((t,i)=>i>fs.t&&t[1]<=S.gold*1.4);
     if(act=='rec')return say(p
-      ?(next?`지금 돈이면 ${next[0]}(${f(next[1])}두카트) 딱이지! 적재 ${next[2]}, 속력 ${next[3]}이라니 신나잖아!`:`지금 기함 ${T[fs.t][0]} 강화(속력 ${fs.s}/5, 적재 ${fs.c}/5)부터 올리자고!`)
-      :(next?`지금 자금이면 ${next[0]}(${f(next[1])}) 노려 볼 만해. 적재 ${next[2]}, 속력 ${next[3]}.`:`기함 ${T[fs.t][0]} 강화(속력 ${fs.s}/5, 적재 ${fs.c}/5)부터 채워라.`),1);
+      ?(next?`지금 돈이면 ${next[0]}(${krw(next[1])}) 딱이지! 적재 ${next[2]}t, 속력 ${next[3]}이라니 신나잖아!`:`지금 기함 ${T[fs.t][0]} 강화(속력 ${fs.s}/5, 적재 ${fs.c}/5)부터 올리자고!`)
+      :(next?`지금 자금이면 ${next[0]}(${f(next[1])}) 노려 볼 만해. 적재 ${next[2]}t, 속력 ${next[3]}.`:`기함 ${T[fs.t][0]} 강화(속력 ${fs.s}/5, 적재 ${fs.c}/5)부터 채워라.`),1);
     if(act=='spd'){const slow=S.ships.find(s=>ship(s).spd==speed());return say(p
       ?`함대는 제일 느린 배(${speed().toFixed(1)}) 속력을 따라가잖아! 지금 ${T[slow.t][0]}부터 손봐 보자고!`:`함대는 제일 느린 배(${speed().toFixed(1)})를 따라가. 지금 ${T[slow.t][0]}이 발목을 잡고 있다.`,1)}
     if(act=='cap')return say(p
@@ -7892,7 +7922,7 @@ function npcChatPool(role){
     if(tt<0)return[[{who:'me',text:'자금 사정을 상의하고 싶습니다.'},{who:'npc',text:p?'미소는 유지하지만… 지난 연체 기록부터 정리하시지요.':'신용이 깨진 마당에 긴 얘긴 필요 없네. 상환부터 하게.'}]];
     if(gt>=2)return[[{who:'me',text:'이젠 인도 무역 전체의 흐름이 보입니다.'},{who:'npc',text:p?'거상님의 안목이라면 왕실 금고의 가장 좋은 조건을 열어 드리지요.':'자네 같은 대주주가 있으니 왕실 금고도 든든하군.'}]];
     return[
-      [{who:'me',text:'오늘 장부 마감은 어떻습니까?'},{who:'npc',text:p?`순자산 ${f(net())}두카트로 아주 건실하군요.`:`순자산 ${f(net())}두카트. ${S.loan?'만기일만 잊지 말게.':'예금 복리도 고려해 보게.'}`}],
+      [{who:'me',text:'오늘 장부 마감은 어떻습니까?'},{who:'npc',text:p?`순자산 ${krw(net())}로 아주 건실하군요.`:`순자산 ${krw(net())}. ${S.loan?'만기일만 잊지 말게.':'예금 복리도 고려해 보게.'}`}],
       [{who:'me',text:'항구 투자는 정말 남는 장사입니까?'},{who:'npc',text:p?'특산품 할인과 재고 증가가 영구히 남으니 장기적으로 최고지요.':'1000에서 히든 상품이 열리니 계산해 보면 명백한 이득이네.'}]
     ];
   }
@@ -9016,19 +9046,19 @@ document.addEventListener('click',e=>{
  if(a==='setFlag'){if(v>=0&&v<S.ships.length){S.flagshipIdx=v;fleetSelIdx=v;SFX.bell();toast(`👑 ${T[S.ships[v].t][0]} 기함으로 지정!`,'gold');save();render();}return}
  if(a==='repShip'){const sp_=S.ships[v];if(!sp_)return;const rc=shipRepairCost(sp_);if(rc<=0)return;if(S.gold<rc){toast('금화가 부족합니다.','dn');return}S.gold-=rc;sp_.hullPct=100;SFX.hammer();toast(`🔧 ${T[sp_.t][0]} 수리 완료 (-${f(rc)})`,'up');save();render();return}
  if(a==='repairAll'){const tr=fleetTotalRepairCost();if(tr<=0)return;if(S.gold<tr){toast('금화가 부족합니다.','dn');return}S.gold-=tr;for(const sp_ of S.ships)sp_.hullPct=100;SFX.hammer();toast(`🔧 전체 함선 일괄 수리 완료 (-${f(tr)})`,'gold');save();render();return}
- if(a=='sold'){if(S.ships.length<2){toast('마지막 배는 매각할 수 없습니다.','dn');return}const sName=T[S.ships[v].t][0],gain=Math.round(T[S.ships[v].t][1]/2);S.gold+=gain;S.ships.splice(v,1);if(Number.isInteger(S.flagshipIdx)){if(S.flagshipIdx===v)S.flagshipIdx=0;else if(S.flagshipIdx>v)S.flagshipIdx--;}fleetSelIdx=Math.max(0,Math.min(S.ships.length-1,v));addMem(p,'ship','선박 매각',`${sName} 처분`,-4);SFX.coin();toast(`선박 매각 +${f(gain)} 두카트`,'up')}
- if(a=='dep'){const x=Math.min(amt,Math.floor(S.gold));if(x){S.gold-=x;S.dep+=x;SFX.bank();toast(`예금 +${f(x)} 두카트`,'up')}}
- if(a=='wd'){const x=Math.min(amt,S.dep);if(x){S.dep-=x;S.gold+=x;SFX.bank();toast(`인출 +${f(x)} 두카트`,'gold')}}
- if(a=='borrow'){const x=Math.min(amt,limit());if(x){if(!S.loan)S.due=S.day+360;S.loan+=x;S.gold+=x;SFX.bank();toast(`대출 +${f(x)} 두카트`,'dn');news(`${f(x)}두카트 대출`)}else{SFX.err();news('대출 한도가 없습니다.')}}
- if(a=='repay'){const x=Math.min(amt,S.gold,S.loan);if(x){S.loan-=x;S.gold-=x;if(S.loan<1){addMem(p,'bank','전액 상환','대출금을 깔끔히 완납',12);S.loan=0;S.strike=0}else addMem(p,'bank','성실 상환',`${f(x)}두카트 상환`,4);SFX.coin();toast(`상환 -${f(x)} 두카트`,'up')}}
- if(a=='inv'){const n=Math.min(+t.dataset.n,1000-S.dev[v]);S.gold-=n*40;S.dev[v]+=n;SFX.invest();addMem(v,'bank','항구 투자',`${PORT[v]}에 ${f(n*40)}두카트 투자`,n>=200?10:4);addMem(v,'port','항구 발전 기여',`발전도 ${S.dev[v]} 달성 기여`,n>=200?10:4);news(`🏛 ${PORT[v]} 발전도 ${S.dev[v]}`);if(S.dev[v]>=1000){SFX.bell();toast(`👑 ${PORT[v]} 히든 상품 출현!`,'gold');news(`👑 ${PORT[v]}에 히든 상품 출현!`)}else toast(`🏛 ${PORT[v]} 발전도 +${n}`,'gold')}
+ if(a=='sold'){if(S.ships.length<2){toast('마지막 배는 매각할 수 없습니다.','dn');return}const sName=T[S.ships[v].t][0],gain=Math.round(T[S.ships[v].t][1]/2);S.gold+=gain;S.ships.splice(v,1);if(Number.isInteger(S.flagshipIdx)){if(S.flagshipIdx===v)S.flagshipIdx=0;else if(S.flagshipIdx>v)S.flagshipIdx--;}fleetSelIdx=Math.max(0,Math.min(S.ships.length-1,v));addMem(p,'ship','선박 매각',`${sName} 처분`,-4);SFX.coin();toast(`선박 매각 +${krw(gain)}`,'up')}
+ if(a=='dep'){const x=Math.min(amt,Math.floor(S.gold));if(x){S.gold-=x;S.dep+=x;SFX.bank();toast(`예금 +${krw(x)}`,'up')}}
+ if(a=='wd'){const x=Math.min(amt,S.dep);if(x){S.dep-=x;S.gold+=x;SFX.bank();toast(`인출 +${krw(x)}`,'gold')}}
+ if(a=='borrow'){const x=Math.min(amt,limit());if(x){if(!S.loan)S.due=S.day+360;S.loan+=x;S.gold+=x;SFX.bank();toast(`대출 +${krw(x)}`,'dn');news(`${krw(x)} 대출`)}else{SFX.err();news('대출 한도가 없습니다.')}}
+ if(a=='repay'){const x=Math.min(amt,S.gold,S.loan);if(x){S.loan-=x;S.gold-=x;if(S.loan<1){addMem(p,'bank','전액 상환','대출금을 깔끔히 완납',12);S.loan=0;S.strike=0}else addMem(p,'bank','성실 상환',`${krw(x)} 상환`,4);SFX.coin();toast(`상환 -${krw(x)}`,'up')}}
+ if(a=='inv'){const n=Math.min(+t.dataset.n,1000-S.dev[v]);S.gold-=n*40;S.dev[v]+=n;SFX.invest();addMem(v,'bank','항구 투자',`${PORT[v]}에 ${krw(n*40)} 투자`,n>=200?10:4);addMem(v,'port','항구 발전 기여',`발전도 ${S.dev[v]} 달성 기여`,n>=200?10:4);news(`🏛 ${PORT[v]} 발전도 ${S.dev[v]}`);if(S.dev[v]>=1000){SFX.bell();toast(`👑 ${PORT[v]} 히든 상품 출현!`,'gold');news(`👑 ${PORT[v]}에 히든 상품 출현!`)}else toast(`🏛 ${PORT[v]} 발전도 +${n}`,'gold')}
  if(a=='wait'){for(let i=0;i<10&&!S.over;i++)tick();last=null;toast('10일 경과 · 시세 변동','gold')}
- if(a=='toggleIns'){if(!S.insure){const fe=insFee();if(S.gold<fe){toast(`보험료 ${f(fe)} 두카트가 부족합니다.`,'dn');return}S.gold-=fe;S.insure=true;toast(`🛡 적하 보험 가입 (-${f(fe)} 두카트)`,'gold')}else{S.insure=false;toast('적하 보험을 해지했습니다.','gold')}save();render();return}
+ if(a=='toggleIns'){if(!S.insure){const fe=insFee();if(S.gold<fe){toast(`보험료 ${krw(fe)}가 부족합니다.`,'dn');return}S.gold-=fe;S.insure=true;toast(`🛡 적하 보험 가입 (-${krw(fe)})`,'gold')}else{S.insure=false;toast('적하 보험을 해지했습니다.','gold')}save();render();return}
  if(a==='strollExit'||a==='strollSpot'||a==='strollNpc'||a==='strollDrink'||a==='strollAsk'||a==='strollChoice'||a==='strollRelEv'){handleStrollAction(a,v,t.dataset.q);return}
  if(a=='sail')sail(t.dataset.v!==undefined?+t.dataset.v:undefined);
  if(a=='hire'){const n=Math.min(v,80-S.crew),cost=n*35;if(n>0&&S.gold>=cost){S.gold-=cost;S.crew+=n;toast(`선원 +${n}명 고용 (-${f(cost)})`,'up');news(`👥 선원 ${n}명 고용 (현재 ${S.crew}명)`)}else toast('금화가 부족하거나 정원이 가득 찼습니다.','dn')}
  if(a=='officer'){const o=OFFICERS.find(x=>x.id===t.dataset.v);if(o&&!hasOff(o.id)&&S.gold>=o.fee){S.gold-=o.fee;S.officers.push(o.id);toast(`🧭 ${o.role} ${o.name} 합류!`,'gold');news(`🧭 ${o.role} ${o.name} 승선 (${o.desc})`)}else toast('고용할 수 없습니다.','dn')}
- if(a=='patron'){const pt=PATRONS.find(x=>x.id===t.dataset.v);if(pt&&!S.patrons[pt.id]&&pt.check()){S.gold+=pt.grant;S.patrons[pt.id]={status:'active',day:S.day};toast(`👑 ${pt.tier} 후원 +${f(pt.grant)} 두카트!`,'gold');news(`👑 ${pt.tier}(${pt.name}) 원정 후원 계약! +${f(pt.grant)}두카트`)}else toast('후원 조건을 충족하지 못했습니다.','dn')}
+ if(a=='patron'){const pt=PATRONS.find(x=>x.id===t.dataset.v);if(pt&&!S.patrons[pt.id]&&pt.check()){S.gold+=pt.grant;S.patrons[pt.id]={status:'active',day:S.day};toast(`👑 ${pt.tier} 후원 +${krw(pt.grant)}!`,'gold');news(`👑 ${pt.tier}(${pt.name}) 원정 후원 계약! +${krw(pt.grant)}`)}else toast('후원 조건을 충족하지 못했습니다.','dn')}
  save();render()});
 try{S=JSON.parse(lsGet(KEY))}catch(e){S=null}
 try{if(!S)fresh();init();render();}catch(e){console.error('Boot recover:',e);fresh();init();try{save()}catch(_){}render();}
@@ -9448,7 +9478,7 @@ function npcReply(p,npc,topic){
   if(arch==='trade'){
     const aff=PORT_AFF[p]||PORT_AFF[0];
     if(topic==='항로·관세')return `${PORT[p]}은 ${ct.lbl}(번영도 ${cityProsp(p)})이라 신용과 관세 흐름이 꽤 명확하오. ${S.indiaUnlocked?'인도 항로까지 열려 있으니 대양 관세 계산을 치밀하게 하시오.':'아직 지중해 연안 단계이니 세비야·제노바 간 짧은 차익으로 자본을 먼저 불리시오.'}`;
-    if(topic==='교역 장부')return (hist.lastBigTrade&&hist.lastBigTrade.gain>0)?`기록에 ${hist.lastBigTrade.item} 거래 순익 ${f(hist.lastBigTrade.gain)} 두카트가 남아 있더군. 괜찮은 안목이오.`:`장부는 거짓말을 하지 않소. 매입가와 재고 희소성, 그리고 계절 배율을 함께 적어야 손해를 피할 수 있소.`;
+    if(topic==='교역 장부')return (hist.lastBigTrade&&hist.lastBigTrade.gain>0)?`기록에 ${hist.lastBigTrade.item} 거래 순익 ${krw(hist.lastBigTrade.gain)}가 남아 있더군. 괜찮은 안목이오.`:`장부는 거짓말을 하지 않소. 매입가와 재고 희소성, 그리고 계절 배율을 함께 적어야 손해를 피할 수 있소.`;
     if(topic==='대양 시세'){const t_=clueTier(npc,ensureStrollMem(npc.id));if(t_===1)return `이 항구는 바람 따라 잘 나가는 물건이 매번 달라지는 법이오.`;if(t_===2)return `${PORT[p]}에선 '${aff.tag}' 쪽 물건이 제법 움직이는 편이오.`;return `${PORT[p]}의 핵심 구조는 '${aff.tag}'이오. ${aff.desc} 재고와 계절 배율을 함께 견주어 판단하시오.`;}
     return `원산지 물량은 계절과 도시 번영도에 따라 크게 출렁이오. 한 번에 너무 많이 팔면 값이 꺾이니 분산 출하를 권하오.`;
   }
@@ -9854,14 +9884,14 @@ function buildRealIntel(p,npc,mem){
     const target=sp==='maritime'?bestHigh:bestLow;
     return{
       badge:'중간 · 항구/품목',cls:'',
-      txt:`${PORT[p]}에서는 '${target.name}' 쪽 물량 흐름을 눈여겨볼 만합니다 — 대략 ${f(target.est)} 두카트 선이라는 말도 있더군요.`
+      txt:`${PORT[p]}에서는 '${target.name}' 쪽 물량 흐름을 눈여겨볼 만합니다 — 대략 ${krw(target.est)} 선이라는 말도 있더군요.`
     };
   }
   if(tier===4){
     const cause=evInfo?`${evInfo} 영향`:`${sea.l} 계절·재고율 ${Math.round(bestHigh.stRatio*100)}%`;
     return{
       badge:'높음 · 시기/원인',cls:'high',
-      txt:`${PORT[p]}의 '${bestHigh.name}' 강세 원인은 ${cause}입니다. 요즘 ${f(bestHigh.est)} 두카트 안팎으로 거래되는 모양입니다.`
+      txt:`${PORT[p]}의 '${bestHigh.name}' 강세 원인은 ${cause}입니다. 요즘 ${krw(bestHigh.est)} 안팎으로 거래되는 모양입니다.`
     };
   }
   if(tier===5){
@@ -9881,7 +9911,7 @@ function buildRealIntel(p,npc,mem){
     if(bestSpread&&bestSpread.diff>0){
       return{
         badge:'비공개 · 독점/숨은 인물',cls:'priv',
-        txt:`${PORT[bestSpread.from]} '${bestSpread.name}'(${f(bestSpread.buy)}) → ${PORT[bestSpread.to]}(${f(bestSpread.sell)}), 개당 약 +${f(bestSpread.diff)} 두카트.`
+        txt:`${PORT[bestSpread.from]} '${bestSpread.name}'(${f(bestSpread.buy)}) → ${PORT[bestSpread.to]}(${f(bestSpread.sell)}), 개당 약 +${krw(bestSpread.diff)}.`
       };
     }
     return{badge:'비공개 · 독점/숨은 인물',cls:'priv',txt:`${PORT[p]} 번영도 ${cityProsp(p)}, 현재 보유 화물·선박 여건을 감안하면 현금 유동성 확보가 유리합니다.`};
@@ -9891,7 +9921,7 @@ function buildRealIntel(p,npc,mem){
   if(sp==='maritime'&&shipNext){
     return{
       badge:'비공개 · 독점/숨은 인물',cls:'priv',
-      txt:`다음 등급 '${shipNext[0]}'(적재 ${f(shipNext[2])}, 내구 ${f(shipNext[4])}) 건조 목표가 ${f(shipNext[1])} 두카트입니다.`
+      txt:`다음 등급 '${shipNext[0]}'(적재 ${f(shipNext[2])}t, 내구 ${f(shipNext[4])}) 건조 목표가 ${krw(shipNext[1])}입니다.`
     };
   }
   if(bestSpread&&bestSpread.diff>0){
@@ -10146,7 +10176,7 @@ function handleStrollAction(a,v,qArg){
   if(a==='strollDrink'){
     const cs=CITY_STROLL[p]||CITY_STROLL[0],tav=cs.tavern;
     if(!tav)return;
-    if(S.gold<tav.cost){toast(`금화가 부족합니다. (${tav.cost} 두카트 필요)`,'dn');return}
+    if(S.gold<tav.cost){toast(`금화가 부족합니다. (${krw(tav.cost)} 필요)`,'dn');return}
     S.gold-=tav.cost;setMood(Math.random()<0.5?'여유':'설렘');
     const sp=cs.spots[tav.spot],npc=sp.npc;
     S.strollMem=S.strollMem||{};
@@ -10183,7 +10213,7 @@ function handleStrollAction(a,v,qArg){
     const cur=ensureStrollMem(npc.id);
     const beat=tav.lines[(cur?cur.drinks:0)%tav.lines.length];
     const hostLine=chList[cur?cur.chapter:0]||'';
-    toast(`🍷 ${tav.drink} 한 잔 (-${tav.cost} 두카트)`,'gold');
+    toast(`🍷 ${tav.drink} 한 잔 (-${krw(tav.cost)})`,'gold');
     captureGoodRumors(p,npc.name,npc.role,"풍문",`${hostLine} ${extra||""}`);strollTalk={p,si:tav.spot,txt:`<b>${tav.drink}:</b> ${beat}<br><b>${npc.name}:</b> “${hostLine}”${extra}`};
     save();render();return
   }
