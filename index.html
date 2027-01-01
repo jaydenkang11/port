@@ -6078,7 +6078,8 @@ function v73RenderDepartureChart(p){
   const blocked=(dst===1&&p!==1&&!gate.ready)||cargoOver;
   const previewD=v73RoutePreviewD(p,dst,mode);
 
-  const subSwitch=`<div class="sub-switch">${btn('tab','sail',`${uiIco('sail')} 출항 준비`,true)}${btn('tab','crew','선원·간부',false)}${btn('tab','news','항해 일지',false)}</div>`;
+  const mkBtn=(a,v,t,on,dis,cls='')=>`<button type="button" data-a="${a}" data-v="${v}" class="${on?'on ':''}${cls}" ${dis?'disabled':''}>${t}</button>`;
+  const subSwitch=`<div class="sub-switch">${mkBtn('tab','sail',`${uiIco('sail')} 출항 준비`,true)}${mkBtn('tab','crew','선원·간부',false)}${mkBtn('tab','news','항해 일지',false)}</div>`;
 
   let svgHtml='';
   if(mode==='med'){
@@ -6153,7 +6154,7 @@ function v73RenderDepartureChart(p){
   return `${subSwitch}
   <div class="v73-dep-shell panel-anim">
     <div class="v73-dep-head">
-      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
+      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73.1</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
       <div class="v73-mode-togs" role="group" aria-label="해역 지도 전환">
         <button type="button" class="v73-mode-btn${mode==='med'?' on':''}" data-a="depmode" data-v="med">지중해</button>
         <button type="button" class="v73-mode-btn${mode==='ocean'?' on':''}" data-a="depmode" data-v="ocean">대서양·인도</button>
@@ -6398,7 +6399,7 @@ function render(){
           </div>
           <div class="voy-right">
             <div class="voy-map-card" id="voyMap">
-            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
+            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73.1</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
             <div class="vmap-svg-wrap" id="vmapBg" style="background-image:url(./assets/media/media_020_e6b14b9e878c.webp)">
               <svg id="voyMapSvg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" aria-label="16세기 항로 지도">
                 <defs>
@@ -8912,8 +8913,10 @@ document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.da
 document.addEventListener('change',e=>{const m=e.target&&e.target.dataset&&e.target.dataset.mat;if(m==='wood'||m==='sail'){if(m==='wood')selWood=e.target.value;else selSail=e.target.value;if(inspectedShip!==null&&tab==='yard'&&(sub==='build'||sub==='sell')){const ir=inspectShipText(S.port,inspectedShip,selWood,selSail);say(ir.txt,ir.mood);}render();}});
 document.addEventListener('keydown',e=>{if(e.target.id=='ask'&&e.key=='Enter'&&!e.isComposing){const v=e.target.value.trim();if(v){MENU='';MOOD=0;SAY_CHIPS='';selItem=null;hear(v);save();render()}}});
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-a]');if(!t)return;
- const a=t.dataset.a,v=+t.dataset.v,p=S.port,q=qsel,amt=Math.max(0,Math.floor(Q.bank??1000));
+ const t=e.target&&e.target.closest?e.target.closest('[data-a]'):null;if(!t)return;
+ const a=(t.dataset&&t.dataset.a!=null)?t.dataset.a:t.getAttribute('data-a');
+ const rawV=(t.dataset&&t.dataset.v!=null)?t.dataset.v:t.getAttribute('data-v');
+ const v=rawV!==null&&rawV!==''?+rawV:NaN,p=S.port,q=qsel,amt=Math.max(0,Math.floor(Q.bank??1000));
  if(a=='sfx'){sfxMode=bgmOn()?'off':'all';lsSet(SFX_KEY,sfxMode);if(bgmOn()){const ac_=ensureAC();if(ac_&&ac_.state==='suspended'){try{ac_.resume()}catch(er){}}syncBgm();toast('🎵 음악 ON','gold')}else{syncBgm();toast('🔇 음악 OFF','dn')}render();return}
  if(a=='reset'){$('resetModal').classList.add('open');SFX.click();return}
  if(a=='resetCancel'){$('resetModal').classList.remove('open');return}
@@ -8926,15 +8929,15 @@ document.addEventListener('click',e=>{
   render();return;
  }
  if(a=='vpause'){voyPaused=!voyPaused;if(voyPaused)clearInterval(timer);else if(S.voy)run();render();return}
- if(a=='ratmode'){sailRationMode=(t.dataset.v==='save'||t.dataset.v==='full')?t.dataset.v:'std';render();return}
+ if(a=='ratmode'){e.stopPropagation();const rv=(t.dataset&&t.dataset.v!=null)?t.dataset.v:t.getAttribute('data-v');sailRationMode=(rv==='save'||rv==='full')?rv:'std';render();return}
  if(a=='seachoice'){v48ResolveSeaChoice(t.dataset.v);return}
   if(a=='arriveenter'){v53ArrivePort(S.voy);return}
   if(a=='arrivehold'){v53HoldOutside();return}
   if(a=='arrivereopen'){v53ReopenArrive();return}
- if(a=='depmode'){const nm=t.dataset.v==='ocean'?'ocean':'med';depChartMode=nm;if(nm==='ocean'&&p!==1)depSelDst=1;else if(nm==='med'&&depSelDst===1){const vm=[0,2,3,4,5,6,7].filter(x=>x!==p);depSelDst=vm[0]??0;}SFX.click();render();return}
- if(a=='depOceanJump'){depChartMode='ocean';if(p!==1)depSelDst=1;SFX.click();render();return}
- if(a=='depSel'){if(Number.isInteger(v)&&v>=0&&v<PORT.length&&v!==p){depSelDst=v;if(v===1)depChartMode='ocean';SFX.click();render();}return}
- if(a=='rmode'){sailRouteMode=t.dataset.v==='direct'?'direct':'safe';SFX.click();render();return}
+ if(a=='depmode'){e.stopPropagation();const dv=(t.dataset&&t.dataset.v!=null)?t.dataset.v:t.getAttribute('data-v');const nm=dv==='ocean'?'ocean':'med';tab='sail';depChartMode=nm;if(nm==='ocean'&&p!==1)depSelDst=1;else if(nm==='med'&&depSelDst===1){const vm=[0,2,3,4,5,6,7].filter(x=>x!==p);depSelDst=vm[0]??0;}SFX.click();render();return}
+ if(a=='depOceanJump'){e.stopPropagation();tab='sail';depChartMode='ocean';if(p!==1)depSelDst=1;SFX.click();render();return}
+ if(a=='depSel'){e.stopPropagation();tab='sail';if(Number.isInteger(v)&&v>=0&&v<PORT.length&&v!==p){depSelDst=v;if(v===1)depChartMode='ocean';SFX.click();render();}return}
+ if(a=='rmode'){e.stopPropagation();const mv=(t.dataset&&t.dataset.v!=null)?t.dataset.v:t.getAttribute('data-v');sailRouteMode=mv==='direct'?'direct':'safe';SFX.click();render();return}
  if(a=='posture'){if(S.voy){S.voy.posture=(t.dataset.v==='full'||t.dataset.v==='def')?t.dataset.v:'bal';FURL=S.voy.posture==='full'?0:S.voy.posture==='def'?0.78:0.35;const lbl={full:'돛 펼치기(전속)',bal:'반접기(균형)',def:'돛 접기(방어)'}[S.voy.posture];toast(`⛵ ${lbl}`,'gold');save();render();}return}
  if(a=='helm'){if(S.voy&&(S.voy.drift||0)>=10&&((S.voy.done||0)>=(S.voy.helmCdDay||-99)+2)){S.voy.drift=0;S.voy.helmCdDay=S.voy.done||0;S.exp=Math.min(100,(S.exp||0)+1);S.voy.log.unshift(`${S.voy.done}일차 조타 보정 완료! 항로를 바로잡았습니다. (숙련도 +1)`);SFX.click();toast('조타 보정 완료 (숙련도 +1)','up');save();render();}else if(S.voy){toast('아직 조타를 다시 조정할 때가 아닙니다.','dn');}return}
  if(a=='cityInv'){if(investCity(p,v)){save();render();}return}
