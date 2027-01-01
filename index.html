@@ -2427,6 +2427,11 @@ table.mkt th,
 .mkt th:first-child,.mkt td:first-child{width:40%}
 .mkt th:last-child,.mkt td:last-child{width:24%}
 .pill.gold b{white-space:nowrap}
+
+/* v73.3 unified trade numeric typography */
+.mkt td.mkt-num{font-size:0.78rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;color:#3a2312;white-space:nowrap}
+.mkt td.mkt-num.pos{color:#1f6f43}
+.mkt td.mkt-num.neg{color:#9b281a}
 </style>
 </head>
 <body style="background:#1d1108;color:#26170b">
@@ -2530,7 +2535,12 @@ const PATRONS=[
   {id:'royal',tier:'왕족',name:'포르투갈 왕실 대리인',grant:18000,share:0.35,days:240,reqTxt:'등급 3단계 · 숙련도 45+ · 연체 없음',check:()=>rank()>=2&&S.exp>=45&&!S.strike}
 ];
 const hasOff=id=>Array.isArray(S.officers)&&S.officers.includes(id);
-const indiaFee=()=>Math.round(5500*(hasOff('doc')?0.82:1));
+const indiaFee=(from,to)=>{
+  const f_=Number.isInteger(from)?from:S.port;
+  const t_=Number.isInteger(to)?to:(f_===1?0:1);
+  const d=routeDays(f_,t_);
+  return Math.round((40+d*(0.65+0.14*cap())+1200+6*cap())*(hasOff('doc')?0.82:1));
+};
 const routeDays=(from,to)=>{
   if(from===to)return 0;
   const k=`${from}-${to}`;
@@ -2540,9 +2550,9 @@ const routeDays=(from,to)=>{
   return Math.max(40,Math.round((base+extra)*(hasOff('nav')?0.88:1)));
 };
 const routeFee=(from,to)=>{
-  if(to===1||from===1)return indiaFee();
+  if(to===1||from===1)return indiaFee(from,to);
   const d=routeDays(from,to);
-  return Math.max(120,Math.round(cap()*0.18*(d/4)*(hasOff('doc')?0.82:1)));
+  return Math.round((10+d*(0.65+0.14*cap()))*(hasOff('doc')?0.82:1));
 };
 function indiaGate(){
   const shipOk=S.ships.some(s=>s.t>=3);
@@ -4032,7 +4042,7 @@ const shipHull=s=>T[s.t][4]||(60+s.t*45);
 const shipMaxCrew=s=>T[s.t][5]||(10+s.t*8);
 const voyageRisk=()=>{const fs=flagship?flagship():S.ships[0];const st=fs?fs.t:0;const sk=(typeof curSeason==='function'?curSeason():{k:'spring'}).k;let r=(st===0?38:st===1?24:st===2?16:10)+(sk==='winter'?18:sk==='autumn'?8:0)-(Math.min(20,Math.floor((S.exp||0)/5)));return Math.max(5,Math.min(68,Math.round(r)))};
 const recordLastSeen=()=>{S.lastSeen=S.lastSeen||{};const p=S.port;S.lastSeen[p]=S.lastSeen[p]||{};for(let i=0;i<G.length;i++){S.lastSeen[p][i]=Math.round(quote(i,1,1).u)}};
-const insFee=()=>Math.max(40,Math.round(cargoVal()*0.04));
+const insFee=()=>Math.max(10,Math.round(cargoVal()*0.04));
 function quote(i,q,buy){const p=S.port,g=G[i],r=rank(),mo=mono(p,i)>=.6,x=.6*q/scap(p,i),ng=autoNeg(p);
  const baseP=(MED_PRICE[p]&&Number.isFinite(MED_PRICE[p][i]))?Math.round(g[3]*MED_PRICE[p][i]):(HOME_PRICE_01[p]&&Number.isFinite(HOME_PRICE_01[p][i])?Math.round(g[3]*HOME_PRICE_01[p][i]):(g[1]==p?g[3]:g[4]));const raw=baseP*S.m[p][i]*S.n[p][i]*evm(p,i)*seasonMult(i).m*stockInfo(p,i).m;
  const bu=raw*1.05*(1-.02*r)*(g[1]==p&&g[2]==1?1-.15*S.dev[p]/1000:1)*(mo?.95:1)*(1-ng.buyDisc);
@@ -6185,7 +6195,7 @@ function v73RenderDepartureChart(p){
   return `${subSwitch}
   <div class="v73-dep-shell panel-anim">
     <div class="v73-dep-head">
-      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73.2</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
+      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73.3</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
       <div class="v73-mode-togs" role="group" aria-label="해역 지도 전환">
         <button type="button" class="v73-mode-btn${mode==='med'?' on':''}" data-a="depmode" data-v="med">지중해</button>
         <button type="button" class="v73-mode-btn${mode==='ocean'?' on':''}" data-a="depmode" data-v="ocean">대서양·인도</button>
@@ -6430,7 +6440,7 @@ function render(){
           </div>
           <div class="voy-right">
             <div class="voy-map-card" id="voyMap">
-            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73.2</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
+            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73.3</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
             <div class="vmap-svg-wrap" id="vmapBg" style="background-image:url(./assets/media/media_020_e6b14b9e878c.webp)">
               <svg id="voyMapSvg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" aria-label="16세기 항로 지도">
                 <defs>
@@ -6633,9 +6643,9 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
             <span style="display:flex;gap:3px;flex-wrap:wrap;align-items:center">${gBadge}${stTag}${seaTag}${mo>=.6?'<span class="badge mo">독점</span>':mo>.2?`<small style="color:var(--gold-lo)">${Math.round(mo*100)}%</small>`:''}${mo>=.6?' '+btn('pump',i,'시세↑',0,S.day<S.cd[p][i],'act-btn'):''}</span>
           </div>
         </div></td>
-        <td><b>${krw(o.u)}</b></td>
-        <td class="${sub=='sell'?(gain>0?'pos':'neg'):''}">${sub=='buy'?f(S.st[p][i])+'t':(gain>0?'+':'')+krw(gain)}</td>
-        <td>${c?f(c.q)+'t':'-'}</td>
+        <td class="mkt-num">${krw(o.u)}</td>
+        <td class="mkt-num ${sub=='sell'?(gain>0?'pos':'neg'):''}">${sub=='buy'?f(S.st[p][i])+'t':(gain>0?'+':'')+krw(gain)}</td>
+        <td class="mkt-num">${c?f(c.q)+'t':'-'}</td>
         <td><div class="act-group">
           ${btn(sub,i,`${sub=='buy'?'매입':'매각'}<small>${subLabel}</small>`,0,qAct<1,'act-btn '+(sub=='buy'?'primary':''))}
           ${btn(sub=='buy'?'bmax':'smax',i,sub=='buy'?'최대':'전량',0,qMax<1,'quick-btn')}
