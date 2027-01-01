@@ -2367,6 +2367,60 @@ table.mkt th,
   .nav-remark{font-size:11.5px;bottom:6px;line-height:1.34}
   .arrive-hold-pill{bottom:28px}
 }
+
+/* v73 map-only departure chart */
+.v73-dep-shell{display:flex;flex-direction:column;gap:7px;min-height:0;flex:1}
+.v73-dep-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:rgba(244,228,186,.78);border:1px solid rgba(138,98,20,.45);border-radius:8px;color:#3d2413;font-size:.76rem}
+.v73-dep-title{font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.v73-dep-title small{font-weight:600;opacity:.7;font-size:.66rem}
+.v73-dep-cur{font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(139,46,36,.12);color:#7a231b;border:1px solid rgba(139,46,36,.32);white-space:nowrap}
+.v73-mode-togs{display:inline-flex;gap:3px;flex-shrink:0}
+.v73-mode-btn{appearance:none;border:1px solid rgba(110,76,28,.45);background:rgba(255,249,233,.9);color:#4a2e16;font-size:.66rem;font-weight:700;padding:3px 8px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.v73-mode-btn.on{background:#6d471f;color:#fff6e2;border-color:#4b2f12}
+.v73-dep-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:360px;min-height:190px;border:1.5px solid rgba(110,76,28,.62);border-radius:10px;overflow:hidden;background:#c8d6d6;box-shadow:inset 0 0 18px rgba(58,33,13,.22)}
+.v73-dep-stage.ocean{aspect-ratio:4/3;max-height:360px}
+.v73-dep-svg{width:100%;height:100%;display:block;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.v73-ocean-btn{position:absolute;right:8px;bottom:8px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1.5px solid #235946;background:rgba(24,78,61,.92);color:#f7f1de;font-size:.68rem;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+.v73-ocean-btn:hover{background:#1b624b}
+.v73-dep-hint{position:absolute;left:8px;bottom:8px;z-index:2;padding:3px 8px;border-radius:999px;background:rgba(46,29,14,.74);color:#f7ecd2;font-size:.63rem;font-weight:600;pointer-events:none}
+.v73-pin{cursor:pointer;outline:none}
+.v73-pin.cur{cursor:default}
+.v73-pin-hit{fill:transparent;stroke:transparent;pointer-events:all}
+.v73-pin-ring{transition:r .15s ease,stroke-width .15s ease}
+.v73-pin:hover .v73-pin-dot,.v73-pin:focus-visible .v73-pin-dot{stroke:#ffe08a;stroke-width:3}
+.v73-pin-lbl{font-family:inherit;font-weight:800;paint-order:stroke fill;stroke:rgba(248,237,210,.95);stroke-width:4.5px;stroke-linejoin:round;pointer-events:none}
+.v73-pin-badge{font-family:inherit;font-weight:800;pointer-events:none}
+@keyframes v73Pulse{0%{opacity:.85;transform:scale(1)}50%{opacity:.22;transform:scale(1.42)}100%{opacity:.85;transform:scale(1)}}
+.v73-pulse{transform-box:fill-box;transform-origin:center;animation:v73Pulse 1.9s ease-in-out infinite;pointer-events:none}
+@keyframes v73Dash{to{stroke-dashoffset:-28}}
+.v73-route-anim{animation:v73Dash 1.4s linear infinite;pointer-events:none}
+.v73-fc-card{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:linear-gradient(180deg,rgba(252,243,218,.96),rgba(239,221,179,.94));border:1px solid rgba(138,98,20,.55);border-radius:10px;color:#3a2210;box-shadow:0 3px 10px rgba(58,33,13,.14)}
+.v73-fc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v73-fc-route{font-size:.82rem;font-weight:800;color:#2f1a0a;display:flex;align-items:center;gap:5px}
+.v73-fc-badge{font-size:.64rem;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(138,98,20,.14);color:#6e4a14;border:1px solid rgba(138,98,20,.38)}
+.v73-fc-badge.ok{background:rgba(38,112,72,.14);color:#1f613d;border-color:rgba(38,112,72,.38)}
+.v73-fc-badge.warn{background:rgba(155,58,36,.12);color:#8a2a16;border-color:rgba(155,58,36,.38)}
+.v73-fc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.v73-stat{display:flex;flex-direction:column;align-items:center;padding:4px 3px;background:rgba(255,250,236,.78);border:1px solid rgba(138,98,20,.26);border-radius:7px;text-align:center}
+.v73-stat span{font-size:.60rem;color:#6f5032;font-weight:600}
+.v73-stat b{font-size:.76rem;color:#2d1a0b;font-weight:800;margin-top:1px}
+.v73-fc-opts{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.v73-opt-grp{display:flex;align-items:center;gap:3px;font-size:.66rem;color:#4a2e16}
+.v73-opt-grp > span{font-weight:700;margin-right:2px}
+.v73-opt-btn{appearance:none;border:1px solid rgba(110,76,28,.4);background:rgba(255,249,233,.88);color:#4a2e16;font-size:.65rem;font-weight:700;padding:3px 7px;border-radius:6px;cursor:pointer}
+.v73-opt-btn.on{background:#6d471f;color:#fff6e2;border-color:#4b2f12}
+.v73-gate-row{display:flex;flex-wrap:wrap;gap:4px;padding:4px 6px;background:rgba(255,248,230,.65);border:1px dashed rgba(138,98,20,.38);border-radius:7px;font-size:.63rem}
+.v73-gate-it{padding:1px 6px;border-radius:999px;background:rgba(130,108,82,.12);color:#5c4530;font-weight:600}
+.v73-gate-it.ok{background:rgba(38,112,72,.14);color:#1f613d;font-weight:700}
+.v73-fc-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v73-sail-btn{flex:1;min-width:150px;padding:7px 10px;font-size:.76rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.v73-sub-btn{padding:6px 9px;font-size:.68rem;font-weight:700;border-radius:7px;border:1px solid rgba(110,76,28,.45);background:rgba(255,249,233,.9);color:#3d2413;cursor:pointer;white-space:nowrap}
+.v73-sub-btn.ins-on{background:linear-gradient(#4c9a67,#2b6b42);color:#fff;border-color:#225534}
+@media (max-width:720px){
+  .v73-dep-stage{max-height:260px;min-height:175px}
+  .v73-fc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v73-dep-head{flex-wrap:wrap;gap:5px}
+}
 </style>
 </head>
 <body style="background:#1d1108;color:#26170b">
@@ -5927,6 +5981,215 @@ function v49DrawMedCoastline(c,W,H,hz,shift,alpha,isMed,phase,nightAmt,evenAmt,m
   c.restore();
 }
 
+
+/* ── v73 지도 전용 출항 해도 ── */
+let depChartMode=null; // 'med' | 'ocean'
+let depSelDst=null;    // selected destination port id (0..7)
+let depLastPort=null;
+
+function v73EnsureDepState(p){
+  const validMed=[0,2,3,4,5,6,7].filter(x=>x!==p);
+  if(depLastPort!==p||depChartMode==null){
+    depChartMode=(p===1?'ocean':'med');
+    depLastPort=p;
+  }
+  if(!Number.isInteger(depSelDst)||depSelDst<0||depSelDst>=PORT.length||depSelDst===p){
+    depSelDst=(p===1?0:(validMed[0]??0));
+  }
+  if(depChartMode==='med'&&depSelDst===1){
+    depSelDst=(validMed[0]??0);
+  }
+}
+
+function v73BuildHitPoly(cx,cy,allPts,maxR,sides){
+  const N=sides||24;
+  let poly=[];
+  for(let i=0;i<N;i++){
+    const a=(Math.PI*2*i)/N;
+    poly.push([cx+Math.cos(a)*maxR,cy+Math.sin(a)*maxR]);
+  }
+  const clipHalf=(pts,nx,ny,c)=>{
+    const out=[];
+    for(let i=0;i<pts.length;i++){
+      const p1=pts[i],p2=pts[(i+1)%pts.length];
+      const d1=nx*p1[0]+ny*p1[1]-c;
+      const d2=nx*p2[0]+ny*p2[1]-c;
+      const in1=d1<=0,in2=d2<=0;
+      if(in1&&in2)out.push(p2);
+      else if(in1&&!in2){
+        const t=d1/(d1-d2);
+        out.push([p1[0]+(p2[0]-p1[0])*t,p1[1]+(p2[1]-p1[1])*t]);
+      }else if(!in1&&in2){
+        const t=d1/(d1-d2);
+        out.push([p1[0]+(p2[0]-p1[0])*t,p1[1]+(p2[1]-p1[1])*t]);
+        out.push(p2);
+      }
+    }
+    return out;
+  };
+  for(let k=0;k<allPts.length;k++){
+    const q=allPts[k];
+    const dx=q[0]-cx,dy=q[1]-cy;
+    const dist=Math.hypot(dx,dy);
+    if(dist<0.5)continue;
+    const nx=dx/dist,ny=dy/dist;
+    // Perpendicular bisector shrunk by 2px margin so neighbor hitboxes never overlap
+    const half=Math.max(8,dist*0.5-2);
+    const c=nx*(cx+nx*half)+ny*(cy+ny*half);
+    poly=clipHalf(poly,nx,ny,c);
+    if(!poly.length)break;
+  }
+  if(!poly.length)return '';
+  return poly.map(pt=>`${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ');
+}
+
+function v73RoutePreviewD(from,to,mode){
+  if(from===to)return '';
+  const k=`${from}-${to}`;
+  if(mode==='med'){
+    return MED_ROUTES_42[k]||'';
+  }
+  const isOcean=(from===1||to===1);
+  if(!isOcean){
+    const wk=WORLD_MED_ROUTES_42[k];
+    if(wk)return ptsToD(wk);
+    const pf=WORLD_PIN_COORDS[from],pt=WORLD_PIN_COORDS[to];
+    return (pf&&pt)?ptsToD([[pf[0],pf[1]],[pt[0],pt[1]]]):'';
+  }
+  if((from===0&&to===1)||(from===1&&to===0)){
+    return OCEAN_D;
+  }
+  const mp=(from===1?to:from);
+  const leg=WORLD_MED_ROUTES_42[`0-${mp}`];
+  if(!leg)return OCEAN_D;
+  return ptsToD(leg.slice().reverse())+' '+OCEAN_D.replace(/^M\s+\S+/,'L 99,144');
+}
+
+function v73RenderDepartureChart(p){
+  v73EnsureDepState(p);
+  const mode=depChartMode;
+  const dst=depSelDst;
+  const gate=indiaGate();
+  const isOceanDst=(dst===1||p===1);
+  const fc=buildDepartureForecast(p,dst,sailRouteMode,sailRationMode);
+  const fee=routeFee(p,dst);
+  const vr=voyageRisk();
+  const cargoOver=used()>cap();
+  const blocked=(dst===1&&p!==1&&!gate.ready)||cargoOver;
+  const previewD=v73RoutePreviewD(p,dst,mode);
+
+  const subSwitch=`<div class="sub-switch">${btn('tab','sail',`${uiIco('sail')} 출항 준비`,true)}${btn('tab','crew','선원·간부',false)}${btn('tab','news','항해 일지',false)}</div>`;
+
+  let svgHtml='';
+  if(mode==='med'){
+    const ids=Object.keys(MED_PIN_COORDS).map(Number);
+    const allPts=ids.map(id=>[MED_PIN_COORDS[id][0],MED_PIN_COORDS[id][1]]);
+    const pinsHtml=ids.map(id=>{
+      const info=MED_PIN_COORDS[id];
+      const cx=info[0],cy=info[1],name=info[2],col=info[3];
+      const off=MED_LABEL_OFF[id]||[14,-10,'start'];
+      const isCur=(id===p),isSel=(id===dst);
+      const others=ids.filter(x=>x!==id).map(x=>[MED_PIN_COORDS[x][0],MED_PIN_COORDS[x][1]]);
+      const hitPoly=v73BuildHitPoly(cx,cy,others,64,24);
+      const lx=cx+off[0],ly=cy+off[1],anc=off[2];
+      const estW=Math.max(54,name.length*15+16);
+      const rx=anc==='end'?lx-estW+4:(anc==='middle'?lx-estW/2:lx-4);
+      const ry=ly-17;
+      const ringCol=isCur?'#8b2e24':isSel?'#f2be3e':'#fff8e6';
+      const dotR=isCur?12:(isSel?11.5:8.5);
+      const tagTxt=isCur?'현재':(isSel?'선택':'');
+      return `<g class="v73-pin${isCur?' cur':''}${isSel?' sel':''}" data-a="depSel" data-v="${id}" role="button" tabindex="${isCur?'-1':'0'}" aria-label="${name}${isCur?' (현재 항구)':isSel?' (선택된 목적지)':' (목적지 선택)'}">
+        ${hitPoly?`<polygon class="v73-pin-hit" points="${hitPoly}"/>`:`<circle class="v73-pin-hit" cx="${cx}" cy="${cy}" r="28"/>`}
+        <rect class="v73-pin-hit" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${estW}" height="28" rx="8"/>
+        ${isCur?`<circle class="v73-pulse" cx="${cx}" cy="${cy}" r="20" fill="none" stroke="#8b2e24" stroke-width="3.2"/>`:''}
+        ${isSel?`<circle cx="${cx}" cy="${cy}" r="20" fill="rgba(242,190,62,0.34)" stroke="#8a5a10" stroke-width="2"/>`:''}
+        <circle class="v73-pin-dot" cx="${cx}" cy="${cy}" r="${dotR}" fill="${isCur?'#8b2e24':(isSel?'#205f46':col)}" stroke="${ringCol}" stroke-width="${isCur||isSel?'3.2':'2.2'}"/>
+        <circle cx="${cx}" cy="${cy}" r="3.4" fill="#fff7df"/>
+        <text class="v73-pin-lbl" x="${lx}" y="${ly}" text-anchor="${anc}" font-size="${isCur||isSel?'21':'18'}" fill="${isCur?'#6e1e16':(isSel?'#174532':'#2e1c0e')}">${name}</text>
+        ${tagTxt?`<text class="v73-pin-badge" x="${cx}" y="${cy+(id===5?31:(id===4?-19:27))}" text-anchor="middle" font-size="13" fill="#fff8e6" stroke="${isCur?'#6e1e16':'#1a4d38'}" stroke-width="4" paint-order="stroke fill">${tagTxt}</text>`:''}
+      </g>`;
+    }).join('');
+    svgHtml=`<svg class="v73-dep-svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid meet" aria-label="지중해 출항 해도">
+      ${MED_CHART_BG_SVG}
+      ${previewD?`<path d="${previewD}" fill="none" stroke="rgba(46,24,8,0.45)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+      <path class="v73-route-anim" d="${previewD}" fill="none" stroke="#f7cb52" stroke-width="5" stroke-dasharray="14,14" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+      ${pinsHtml}
+    </svg>`;
+  }else{
+    const ids=Object.keys(WORLD_PIN_COORDS).map(Number);
+    const pinsHtml=ids.map(id=>{
+      const info=WORLD_PIN_COORDS[id];
+      const cx=info[0],cy=info[1],name=info[2],col=info[3],ox=info[4],oy=info[5],anc=info[6];
+      const isCur=(id===p),isSel=(id===dst);
+      const others=ids.filter(x=>x!==id).map(x=>[WORLD_PIN_COORDS[x][0],WORLD_PIN_COORDS[x][1]]);
+      const hitPoly=v73BuildHitPoly(cx,cy,others,id===1?46:24,20);
+      const dotR=isCur?8:(isSel?8:(id===1?7.5:4.8));
+      const tagTxt=isCur?'현재':(isSel?'선택':'');
+      return `<g class="v73-pin${isCur?' cur':''}${isSel?' sel':''}" data-a="depSel" data-v="${id}" role="button" tabindex="${isCur?'-1':'0'}" aria-label="${name}${isCur?' (현재 항구)':isSel?' (선택된 목적지)':' (목적지 선택)'}">
+        ${hitPoly?`<polygon class="v73-pin-hit" points="${hitPoly}"/>`:`<circle class="v73-pin-hit" cx="${cx}" cy="${cy}" r="14"/>`}
+        ${isCur?`<circle class="v73-pulse" cx="${cx}" cy="${cy}" r="14" fill="none" stroke="#8b2e24" stroke-width="2.2"/>`:''}
+        ${isSel?`<circle cx="${cx}" cy="${cy}" r="14" fill="rgba(242,190,62,0.36)" stroke="#8a5a10" stroke-width="1.5"/>`:''}
+        <circle class="v73-pin-dot" cx="${cx}" cy="${cy}" r="${dotR}" fill="${isCur?'#8b2e24':(isSel?'#1f5c44':col)}" stroke="#fff7df" stroke-width="${isCur||isSel?'2.2':'1.4'}"/>
+        <text class="v73-pin-lbl" x="${cx+ox}" y="${cy+oy}" text-anchor="${anc}" font-size="${id===1||isCur||isSel?'13.5':'10.5'}" fill="${isCur?'#6e1e16':(isSel?'#164431':'#2e1c0e')}" style="stroke-width:3px">${name}</text>
+        ${tagTxt?`<text class="v73-pin-badge" x="${cx}" y="${cy+(id===4?-12:17)}" text-anchor="middle" font-size="8.8" fill="#fff8e6" stroke="${isCur?'#6e1e16':'#1a4d38'}" stroke-width="2.8" paint-order="stroke fill">${tagTxt}</text>`:''}
+      </g>`;
+    }).join('');
+    svgHtml=`<svg class="v73-dep-svg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" aria-label="대서양·인도 원양 출항 해도">
+      <image href="./assets/media/media_020_e6b14b9e878c.webp" x="0" y="0" width="640" height="480" preserveAspectRatio="xMidYMid slice"/>
+      ${previewD?`<path d="${previewD}" fill="none" stroke="rgba(46,24,8,0.45)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+      <path class="v73-route-anim" d="${previewD}" fill="none" stroke="#f7cb52" stroke-width="3" stroke-dasharray="10,10" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+      <text class="v73-pin-lbl" x="220" y="458" text-anchor="end" font-size="10" fill="#1e4959" style="stroke-width:2.6px">희망봉</text>
+      ${pinsHtml}
+    </svg>`;
+  }
+
+  const badgeCls=(dst===1&&p!==1&&!gate.ready)?'warn':'ok';
+  const badgeTxt=dst===1&&p!==1?(gate.ready?`원정 준비 완료 (${gate.count}/5)`:`원정 조건 미달 (${gate.count}/5)`):(p===1?'원양 귀환 가능':'바로 출항 가능');
+  const gateHtml=(dst===1&&p!==1)?`<div class="v73-gate-row">${gate.checks.map(c=>`<span class="v73-gate-it${c.ok?' ok':''}">${c.ok?'[완료]':'[미달]'} ${c.k}</span>`).join('')}</div>`:'';
+  const oceanCornerBtn=(mode==='med'&&p!==1)?`<button type="button" class="v73-ocean-btn" data-a="depOceanJump">칼리컷 (원양) &rarr;</button>`:'';
+  const hintTxt=mode==='med'?'항구를 탭해 목적지와 예상 항로를 선택하세요':'칼리컷·희망봉 원양 항로 및 전 항구 선택';
+  const sailLbl=cargoOver?'화물 적재 초과':(dst===1&&p!==1&&!gate.ready?`원정 조건 미달 (${gate.count}/5)`:`${PORT[dst]} 출항 (${fc.days}일 · ${f(fee)})`);
+
+  return `${subSwitch}
+  <div class="v73-dep-shell panel-anim">
+    <div class="v73-dep-head">
+      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
+      <div class="v73-mode-togs" role="group" aria-label="해역 지도 전환">
+        <button type="button" class="v73-mode-btn${mode==='med'?' on':''}" data-a="depmode" data-v="med">지중해</button>
+        <button type="button" class="v73-mode-btn${mode==='ocean'?' on':''}" data-a="depmode" data-v="ocean">대서양·인도</button>
+      </div>
+    </div>
+    <div class="v73-dep-stage${mode==='ocean'?' ocean':''}">
+      ${svgHtml}
+      <div class="v73-dep-hint">${hintTxt}</div>
+      ${oceanCornerBtn}
+    </div>
+    <div class="v73-fc-card" aria-live="polite">
+      <div class="v73-fc-top">
+        <div class="v73-fc-route">${PORT[p]} &rarr; ${PORT[dst]} <small style="font-weight:600;opacity:.7">${isOceanDst?'(원양)':'(근해)'}</small></div>
+        <span class="v73-fc-badge ${badgeCls}">${badgeTxt}</span>
+      </div>
+      <div class="v73-fc-stats">
+        <div class="v73-stat"><span>소요일</span><b>${fc.days}일</b></div>
+        <div class="v73-stat"><span>보급비</span><b>${f(fee)} 두카트</b></div>
+        <div class="v73-stat"><span>위험도</span><b>${fc.stormRisk} (${vr}%)</b></div>
+        <div class="v73-stat"><span>필요 보급 · 바람</span><b>${fc.neededRations} · ${fc.windLbl}</b></div>
+      </div>
+      <div class="v73-fc-opts">
+        <div class="v73-opt-grp"><span>항로</span><button type="button" class="v73-opt-btn${sailRouteMode!=='direct'?' on':''}" data-a="rmode" data-v="safe">연안 안전</button><button type="button" class="v73-opt-btn${sailRouteMode==='direct'?' on':''}" data-a="rmode" data-v="direct">외해 직항</button></div>
+        <div class="v73-opt-grp"><span>배급</span><button type="button" class="v73-opt-btn${sailRationMode==='save'?' on':''}" data-a="ratmode" data-v="save">절약</button><button type="button" class="v73-opt-btn${sailRationMode==='std'?' on':''}" data-a="ratmode" data-v="std">표준</button><button type="button" class="v73-opt-btn${sailRationMode==='full'?' on':''}" data-a="ratmode" data-v="full">여유</button></div>
+        <span style="font-size:.63rem;color:#5c4228;font-weight:700">선체 ${fc.hullPct}%</span>
+      </div>
+      ${gateHtml}
+      <div class="v73-fc-actions">
+        <button type="button" class="primary v73-sail-btn" data-a="sail" data-v="${dst}" ${blocked?'disabled':''}>${uiIco('ship')}<span>${sailLbl}</span></button>
+        <button type="button" class="v73-sub-btn" data-a="wait">10일 대기</button>
+        <button type="button" class="v73-sub-btn${S.insure?' ins-on':''}" data-a="toggleIns">${S.insure?'보험 가입 중':`보험 (${f(insFee())})`}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
 function sail(dst){
   if(S.port===1&&!S.indiaUnlocked){S.port=0;S.voy=null;toast('인도 항로가 해금되지 않아 리스본으로 복귀했습니다.','dn');save();render();return;}
   const to=(Number.isInteger(dst)&&dst>=0&&dst<PORT.length)?dst:oppPort(S.port);
@@ -6135,7 +6398,7 @@ function render(){
           </div>
           <div class="voy-right">
             <div class="voy-map-card" id="voyMap">
-            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v72</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
+            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
             <div class="vmap-svg-wrap" id="vmapBg" style="background-image:url(./assets/media/media_020_e6b14b9e878c.webp)">
               <svg id="voyMapSvg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" aria-label="16세기 항로 지도">
                 <defs>
@@ -6842,32 +7105,7 @@ const subLabel=qEst?(sub=='buy'?`총 ${f(qEst.total)}`:`${estProfit>=0?'+':''}${
     h+=`<div class="panel-anim" style="padding:18px;text-align:center;color:#4a2e16"><b>🌿 ${PORT[p]} 산책 중…</b><br><small>전체 화면으로 도시를 둘러보고 있습니다.</small><br><br><button data-a="strollExit">항구로</button></div>`;
   }
   if(tab=='sail'){
-    const gate=indiaGate();
-    const others=[0,2,3,4,5,6,7].filter(x=>x!==p);
-    h+=`<div class="sub-switch">${btn('tab','sail','⚓ 출항 준비',true)}${btn('tab','crew','👥 선원·간부',false)}${btn('tab','news','📜 항해 일지',false)}</div>
-    <div class="route-mode-row"><span><b>항로 선택:</b></span><button data-a="rmode" data-v="safe" class="${sailRouteMode!=='direct'?'on':''}">연안 안전</button><button data-a="rmode" data-v="direct" class="${sailRouteMode==='direct'?'on':''}">외해 직항</button></div>
-    <div class="route-mode-row sail-ration-row"><span><b>보급 설정:</b></span><button data-a="ratmode" data-v="save" class="${sailRationMode==='save'?'on':''}">절약</button><button data-a="ratmode" data-v="std" class="${sailRationMode==='std'?'on':''}">표준</button><button data-a="ratmode" data-v="full" class="${sailRationMode==='full'?'on':''}">여유</button></div>
-    ${(()=>{const _dst=others[0]??oppPort(p);const _fc=buildDepartureForecast(p,_dst,sailRouteMode,sailRationMode);return `<div class="dep-forecast"><span><b>예보</b> (${PORT[_dst]})</span><span>예상 <b>${_fc.days}일</b></span><span>바람 <b>${_fc.windLbl}</b></span><span>파도 <b>${_fc.stormRisk}</b></span><span>보급 <b>${_fc.neededRations}</b></span><span>선체 <b>${_fc.hullPct}%</b></span></div>`;})()}<div class="route-list panel-anim">`+
-      others.map(dst=>`<div class="route-card">
-        <div class="route-hd"><span>⛵ ${PORT[dst]} (근해)</span><span class="gate-badge ok">바로 출항 가능</span></div>
-        <div class="route-meta"><span>소요 <b>${buildDepartureForecast(p,dst,sailRouteMode,sailRationMode).days}일</b></span><span>보급비 <b>${f(routeFee(p,dst))}</b></span><span>숙련도 <b>+${Math.round(10*(hasOff('bosun')?1.4:1))}</b></span></div>
-        <div class="row" style="gap:4px">
-          <button class="primary" style="flex:1;padding:4px 6px;font-size:.70rem" data-a="sail" data-v="${dst}" ${used()>cap()?'disabled':''}>${uiIco('ship')} ${PORT[dst]} 출항</button>
-          <button class="ghost" style="padding:4px 8px;font-size:.68rem" data-a="wait">10일 대기</button>
-        </div>
-      </div>`).join('')+
-      (p===1
-        ?`<div class="route-card grand">
-          <div class="route-hd"><span>⚓ 리스본 귀환 (원양)</span><span class="gate-badge ok">귀환 가능</span></div>
-          <div class="route-meta"><span>소요 <b>${buildDepartureForecast(1,0,sailRouteMode,sailRationMode).days}일</b></span><span>보급비 <b>${f(routeFee(1,0))}</b></span></div>
-          <button class="primary" style="padding:5px 8px;font-size:.72rem" data-a="sail" data-v="0" ${used()>cap()?'disabled':''}>리스본으로 귀환</button>
-        </div>`
-        :`<div class="route-card grand">
-          <div class="route-hd"><span>🌏 인도 · 칼리컷 (대항해 원정)</span><span class="gate-badge ${gate.ready?'ok':''}">${gate.count}/5 준비 완료</span></div>
-          <div class="gate-list">${gate.checks.map(c=>`<div class="gate-it ${c.ok?'ok':''}">${c.ok?'✅':'⬜'} ${c.k}</div>`).join('')}</div>
-          <div class="route-meta"><span>예상 <b>${buildDepartureForecast(p,1,sailRouteMode,sailRationMode).days}일</b></span><span>원양 출항비 <b>${f(gate.fee)}</b></span></div>
-          <button class="primary" style="padding:5px 8px;font-size:.72rem" data-a="sail" data-v="1" ${(!gate.ready||used()>cap())?'disabled':''}>${gate.ready?'⛵ 칼리컷 대항해 출항!':'🔒 원정 조건 미달'}</button>
-        </div>`)+`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-top:4px;background:rgba(244,228,186,.62);border:1px solid rgba(138,98,20,.35);border-radius:7px;font-size:.7rem;color:#3d2413"><span>🛡 적하 보험 (폭풍·부패 손실 85% 보상) · 항해 위험도 <b>${voyageRisk()}%</b></span><button data-a="toggleIns" style="padding:3px 9px;font-size:.69rem;font-weight:700;border-radius:6px;border:1px solid #8a6214;background:${S.insure?'linear-gradient(#53a66f,#2d7246)':'rgba(255,248,228,.9)'};color:${S.insure?'#fff':'#3d2413'}">${S.insure?'가입 중 ✓':`가입 (${f(insFee())} 두카트)`}</button></div></div>`;
+    h+=v73RenderDepartureChart(p);
   }
   M.innerHTML=h;
 }
@@ -8693,6 +8931,9 @@ document.addEventListener('click',e=>{
   if(a=='arriveenter'){v53ArrivePort(S.voy);return}
   if(a=='arrivehold'){v53HoldOutside();return}
   if(a=='arrivereopen'){v53ReopenArrive();return}
+ if(a=='depmode'){const nm=t.dataset.v==='ocean'?'ocean':'med';depChartMode=nm;if(nm==='ocean'&&p!==1)depSelDst=1;else if(nm==='med'&&depSelDst===1){const vm=[0,2,3,4,5,6,7].filter(x=>x!==p);depSelDst=vm[0]??0;}SFX.click();render();return}
+ if(a=='depOceanJump'){depChartMode='ocean';if(p!==1)depSelDst=1;SFX.click();render();return}
+ if(a=='depSel'){if(Number.isInteger(v)&&v>=0&&v<PORT.length&&v!==p){depSelDst=v;if(v===1)depChartMode='ocean';SFX.click();render();}return}
  if(a=='rmode'){sailRouteMode=t.dataset.v==='direct'?'direct':'safe';SFX.click();render();return}
  if(a=='posture'){if(S.voy){S.voy.posture=(t.dataset.v==='full'||t.dataset.v==='def')?t.dataset.v:'bal';FURL=S.voy.posture==='full'?0:S.voy.posture==='def'?0.78:0.35;const lbl={full:'돛 펼치기(전속)',bal:'반접기(균형)',def:'돛 접기(방어)'}[S.voy.posture];toast(`⛵ ${lbl}`,'gold');save();render();}return}
  if(a=='helm'){if(S.voy&&(S.voy.drift||0)>=10&&((S.voy.done||0)>=(S.voy.helmCdDay||-99)+2)){S.voy.drift=0;S.voy.helmCdDay=S.voy.done||0;S.exp=Math.min(100,(S.exp||0)+1);S.voy.log.unshift(`${S.voy.done}일차 조타 보정 완료! 항로를 바로잡았습니다. (숙련도 +1)`);SFX.click();toast('조타 보정 완료 (숙련도 +1)','up');save();render();}else if(S.voy){toast('아직 조타를 다시 조정할 때가 아닙니다.','dn');}return}
