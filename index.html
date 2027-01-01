@@ -30,7 +30,8 @@
   --bevel:inset 0 2px 6px rgba(105,68,24,.18), inset 0 0 0 1px rgba(120,78,24,.28);
 }
 *{box-sizing:border-box;margin:0}
-html{font-size:clamp(12px,0.9vw,14px)}
+html{font-size:clamp(12px,0.9vw,14px);word-break:keep-all;overflow-wrap:break-word}
+body,button,input,select,textarea,p,div,span,td,th,li,h1,h2,h3,h4,small,b,strong{word-break:keep-all;overflow-wrap:break-word}
 body{
   font-family:'Noto Serif KR','Gowun Batang',serif;
   color:var(--ink);
@@ -2049,7 +2050,6 @@ table.mkt th,
   box-shadow: 0 0 0 2px rgba(242,202,94,.75), 0 4px 12px rgba(0,0,0,.55);
 }
 .h-spot/* v73.5: 여관 스팟 SVG 및 여관 체류 패널 */
-body,button,.bubble,.box,.card,.p1-card,.p1-info,.p1-sub,.v735-inn-wrap,.v73-dep-card,.news,.log,.sea-pill,.toast,.dlg{word-break:keep-all;overflow-wrap:break-word;}
 .h-spot-art > svg {
   position: absolute;
   top: 4px;
@@ -2615,10 +2615,7 @@ function lsDel(k){delete _LS_MEM[k];try{const s=window.localStorage;if(s)s.remov
 
 const KRW_SCALE=200000;
 const KRW_PER_DUCAT=KRW_SCALE;
-const toKmh=k=>+(Math.max(0,Number(k)||0)*1.852).toFixed(1);
-const PORT_LON=[-9.14,75.78,-5.98,8.95,12.33,11.25,29.92,28.98];
-function invPointCost(dv){return dv<200?55:dv<400?90:dv<600?140:dv<800?210:300;}
-function invCost(curDev,n){let tot=0;const s=Math.max(0,Math.floor(curDev||0));const cnt=Math.max(0,Math.min(1000-s,Math.floor(n||0)));for(let i=0;i<cnt;i++)tot+=invPointCost(s+i);return Math.round(tot);}
+const kmh=n=>Number.isFinite(Number(n))?(Number(n)*1.852).toFixed(1):'0.0';
 function krw(d){
   const n=Number(d);
   if(!Number.isFinite(n))return '0원';
@@ -2678,7 +2675,7 @@ const indiaFee=(from,to)=>{
   const f_=Number.isInteger(from)?from:S.port;
   const t_=Number.isInteger(to)?to:(f_===1?0:1);
   const d=routeDays(f_,t_);
-  return Math.round((40+d*(0.65+0.14*cap())+1200+6*cap())*(hasOff('doc')?0.82:1));
+  return Math.round((40+d*(0.50+0.12*cap())+1200+6*cap())*(hasOff('doc')?0.82:1));
 };
 const routeDays=(from,to)=>{
   if(from===to)return 0;
@@ -2691,7 +2688,8 @@ const routeDays=(from,to)=>{
 const routeFee=(from,to)=>{
   if(to===1||from===1)return indiaFee(from,to);
   const d=routeDays(from,to);
-  return Math.round((16+d*(0.58+0.13*cap()))*(hasOff('doc')?0.82:1));
+  const baseFee=cap()<=30?20:20+Math.min(25,Math.max(0,Math.round((cap()-24)*0.45)));
+  return Math.round((baseFee+d*(0.50+0.12*cap()))*(hasOff('doc')?0.82:1));
 };
 function indiaGate(){
   const shipOk=S.ships.some(s=>s.t>=3);
@@ -2993,7 +2991,7 @@ function renderGoodModal(){
     <div class="gm-hero">
       <div class="gm-img-frame"><img src="${GOOD_IMGS[i]||''}" alt="${g[0]}"></div>
       <div class="gm-prices">
-        <div><small>${PORT[S.port]} 매입</small><b>${canB?krw(qB.u):'-'}</b></div>
+        <div><small>${PORT[S.port]} 매입</small><b>${canB?f(qB.u)+'g':'-'}</b></div>
         <div><small>${PORT[S.port]} 매각</small><b>${f(qS.u)+'g'}</b></div>
       </div>
       <p class="gm-desc">${inf.desc}</p>
@@ -3022,8 +3020,8 @@ function renderGoodModal(){
 }
 
 const G=[
-['밀',0,0,8,14,500],['소금',0,0,6,15,500],['포도주',0,0,20,42,300],['철광석',0,0,25,55,300],['포르투 와인',0,1,75,165,180],['황금 나침반',0,2,1000,1900,8],
-['면화',1,0,12,24,500],['쌀',1,0,9,15,500],['비단',1,0,95,185,180],['후추',1,0,75,195,220],['정향',1,1,115,275,160],['황금 향신료 함',1,2,1400,2600,8],
+['밀',0,0,8,14,500],['소금',0,0,6,15,500],['포도주',0,0,20,42,300],['철광석',0,0,25,55,300],['포르투 와인',0,1,75,165,180],['황금 나침반',0,2,900,1800,8],
+['면화',1,0,12,24,500],['쌀',1,0,9,15,500],['비단',1,0,95,175,180],['후추',1,0,75,180,220],['정향',1,1,110,250,160],['황금 향신료 함',1,2,1200,2300,8],
 ['무라노 유리공예',4,0,130,265,160],['베네치아 레이스',4,0,105,210,180],
 ['피렌체 염색 모직',5,0,95,195,220],['토스카나 가죽 공예',5,0,78,160,240],
 ['이집트 면직물',6,0,52,108,300],['향유·몰약',6,0,145,300,150],
@@ -3040,7 +3038,7 @@ const EV=[['대서양의 대폭풍','향신료 선단이 막혀 리스본 향신
 ['왕실의 연회','리스본에서 비단과 와인 폭등',[[8,0,1.8],[2,0,1.6],[4,0,1.7]],1],
 ['말라바르 향신료 풍작','칼리컷 향신료 폭락',[[9,1,.55],[10,1,.6]],1],
 ['인도 제후들의 전쟁','칼리컷의 철과 포도주 폭등',[[3,1,1.9],[2,1,1.5]],1]];
-const RANK=['견습 상인','소상인','대상인','무역왕','전설의 거상'],XP=[0,60,400,2000,8000];
+const RANK=['견습 상인','소상인','대상인','무역왕','전설의 거상'],XP=[0,220,1600,9000,40000];
 
 /* ── Inline SVG Icons & Commodity Artwork ── */
 const NAV_ICO={
@@ -3698,7 +3696,9 @@ function regionWind(v){
   const vf=v&&v.from!=null?v.from:S.port;
   const vt=v&&v.to!=null?v.to:oppPort(vf);
   const med=isMedRoute(vf,vt);
-  const goingEast=(PORT_LON[vt]??0)>=(PORT_LON[vf]??0);
+  const _srcX=(WORLD_PIN_COORDS[vf]?WORLD_PIN_COORDS[vf][0]:0);
+ const _dstX=(WORLD_PIN_COORDS[vt]?WORLD_PIN_COORDS[vt][0]:0);
+ const goingEast=(_dstX>=_srcX);
   if(med){
     if(s.k==='spring'||s.k==='summer'){
       return goingEast
@@ -3735,11 +3735,24 @@ const cityMaxShipTier=p=>{
   if(lv===2)return 3;
   return 1;
 };
+function invCost(curDev,addN){
+  const cur=Math.max(0,Math.min(1000,Math.round(curDev||0)));
+  const n=Math.max(0,Math.min(1000-cur,Math.round(addN||0)));
+  if(!n)return 0;
+  let sum=0;
+  for(let pt=cur;pt<cur+n;pt++){
+    const tierMult=pt<250?1.2:(pt<500?2.0:(pt<750?3.2:4.8));
+    sum+=40*tierMult*(1+(pt/1000)*0.8);
+  }
+  return Math.round(sum);
+}
 function investCity(p,goldAmt){
   if(!S||S.gold<goldAmt){toast(`자금 ${krw(goldAmt)}가 부족합니다.`,'dn');return false}
   const oldLv=cityTier(p).lv;
   S.gold-=goldAmt;
-  const gain=Math.max(2,Math.round(goldAmt/320));
+  const _prCur=cityProsp(p);
+  const _prDiv=_prCur<45?520:(_prCur<65?820:(_prCur<82?1250:1800));
+  const gain=Math.max(1,Math.round(goldAmt/_prDiv));
   S.cityProsp[p]=Math.min(100,cityProsp(p)+gain);
   S.dev[p]=Math.min(1000,(S.dev[p]||0)+Math.round(gain*12));
   S.history=S.history||{};
@@ -4120,9 +4133,9 @@ function ensureMedStock(){
   });
 }
 function fresh(){
-  S={aff:PORT.map(()=>0),deal:PORT.map(()=>null),cool:{},req:PORT.map(()=>null),mem:PORT.map(()=>null),crew:6,crewMorale:75,exp:8,officers:[],patrons:{},indiaUnlocked:false,medTrips:0,insure:false,lastSeen:{},cityProsp:PORT.map((_,i)=>CITY_META[i].baseProsp),history:{lastVoy:null,lastBigTrade:null,stormsSurvived:0,totalProfit:0,investedCities:{},voyCount:0},mood:'평온',day:0,gold:2500,dep:0,loan:0,due:0,strike:0,xp:0,port:0,ships:[{t:0,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}],cargo:{},m:two(()=>1),n:two(()=>rnd(.94,1.06)),st:two(g=>g[5]),vol:two(()=>0),cd:two(()=>0),dev:PORT.map(()=>0),ev:[],log:[],voy:null,over:0};
+  S={aff:PORT.map(()=>0),deal:PORT.map(()=>null),cool:{},req:PORT.map(()=>null),mem:PORT.map(()=>null),crew:6,crewMorale:75,exp:8,officers:[],patrons:{},indiaUnlocked:false,medTrips:0,insure:false,lastSeen:{},cityProsp:PORT.map((_,i)=>CITY_META[i].baseProsp),history:{lastVoy:null,lastBigTrade:null,stormsSurvived:0,totalProfit:0,investedCities:{},voyCount:0},mood:'평온',day:0,gold:250,dep:0,loan:0,due:0,strike:0,xp:0,port:0,ships:[{t:0,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}],cargo:{},m:two(()=>1),n:two(()=>rnd(.94,1.06)),st:two(g=>g[5]),vol:two(()=>0),cd:two(()=>0),dev:PORT.map(()=>0),ev:[],log:[],voy:null,over:0};
   S.hist=two((g,i,p)=>{const base=(g[1]==p?g[3]:g[4])*S.m[p][i]*S.n[p][i];return[Math.round(base*rnd(.94,1.06)),Math.round(base)]});
-  S.npcMem={};S.next=nextEv();prevGold=2500;voyPaused=false;ensureMedStock();
+  S.npcMem={};S.next=nextEv();prevGold=250;voyPaused=false;ensureMedStock();
   news('리스본에서 첫 장사를 시작합니다. 세비야·제노바에서 밑천과 숙련도를 쌓아 인도(칼리컷) 원정에 도전하세요!')
 }
 function save(){lsSet(KEY,JSON.stringify(S))}
@@ -4175,7 +4188,7 @@ const shipMaxCrew=s=>T[s.t][5]||(10+s.t*8);
 const voyageRisk=()=>{const fs=flagship?flagship():S.ships[0];const st=fs?fs.t:0;const sk=(typeof curSeason==='function'?curSeason():{k:'spring'}).k;let r=(st===0?38:st===1?24:st===2?16:10)+(sk==='winter'?18:sk==='autumn'?8:0)-(Math.min(20,Math.floor((S.exp||0)/5)));return Math.max(5,Math.min(68,Math.round(r)))};
 const recordLastSeen=()=>{S.lastSeen=S.lastSeen||{};const p=S.port;S.lastSeen[p]=S.lastSeen[p]||{};for(let i=0;i<G.length;i++){S.lastSeen[p][i]=Math.round(quote(i,1,1).u)}};
 const insFee=()=>Math.max(10,Math.round(cargoVal()*0.04));
-function quote(i,q,buy){const p=S.port,g=G[i],r=rank(),mo=mono(p,i)>=.6,x=(buy?0.65:1.15)*q/Math.max(1,scap(p,i)),ng=autoNeg(p);
+function quote(i,q,buy){const p=S.port,g=G[i],r=rank(),mo=mono(p,i)>=.6,x=(buy?0.6:1.15)*q/scap(p,i),ng=autoNeg(p);
  const baseP=(MED_PRICE[p]&&Number.isFinite(MED_PRICE[p][i]))?Math.round(g[3]*MED_PRICE[p][i]):(HOME_PRICE_01[p]&&Number.isFinite(HOME_PRICE_01[p][i])?Math.round(g[3]*HOME_PRICE_01[p][i]):(g[1]==p?g[3]:g[4]));const raw=baseP*S.m[p][i]*S.n[p][i]*evm(p,i)*seasonMult(i).m*stockInfo(p,i).m;
  const bu=raw*1.05*(1-.02*r)*(g[1]==p&&g[2]==1?1-.15*S.dev[p]/1000:1)*(mo?.95:1)*(1-ng.buyDisc);
  let u=buy?bu:raw*.95*(1+.02*r)*(mo?1.1:1)*(1+ng.sellBonus);
@@ -4190,7 +4203,7 @@ function trade(i,q,buy){const p=S.port,c=S.cargo[i]||{q:0,cost:0};q=Math.min(q,b
  :(buy?(used()>=cap()?`어허 ${a_}, 배가 이미 꽉 찼구먼! 조선소에 가거나 먼저 팔게나.`:S.st[p][i]<1?`그 물건은 창고가 텅 비었네. 며칠 묵었다 다시 오게.`:`그 푼돈으론 어림없지. ${npcMeta(p,'bank').name}한테라도 다녀오게나.`):`없는 물건을 팔 수는 없는 노릇이지, ${a_}!`),-1)}
  const o=quote(i,q,buy),was=mono(p,i)>=.6,gain=buy?0:o.total-c.cost*q,r0=rank();
  if(buy){S.gold-=o.total;c.cost=(c.cost*c.q+o.total)/(c.q+q);c.q+=q;S.st[p][i]-=q;S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;SFX.coin();toast(`-${krw(o.total)} (${G[i][0]} ${f(q)}t)`,'dn')}
- else{S.gold+=o.total;c.q-=q;S.st[p][i]=Math.min(scap(p,i)*1.8,Math.round((S.st[p][i]||0)+q*0.85));S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;if(gain>0)SFX.profit();else SFX.loss();toast(`+${krw(o.total)}`+(gain>0?` (순익 +${f(gain)})`:gain<0?` (손실 ${f(gain)})`:''),gain>=0?'up':'dn');
+ else{S.gold+=o.total;c.q-=q;S.st[p][i]=Math.min(scap(p,i)*1.8,Math.round((S.st[p][i]||0)+q*0.85));S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;if(gain>0)SFX.profit();else SFX.loss();toast(`+${krw(o.total)}`+(gain>0?` (순익 +${krw(gain)})`:gain<0?` (손실 ${krw(gain)})`:''),gain>=0?'up':'dn');
   if(gain>0){S.history=S.history||{};S.history.totalProfit=(S.history.totalProfit||0)+Math.round(gain);if(!S.history.lastBigTrade||gain>=S.history.lastBigTrade.gain)S.history.lastBigTrade={p,item:G[i][0],q,gain:Math.round(gain),day:S.day};checkCluePayoff(p,i,gain);const r=rank();S.xp+=Math.round(gain/100);if(rank()>r){SFX.bell();toast(`🎖 ${RANK[rank()]} 승급!`,'gold');news(`🎖 ${RANK[rank()]}(으)로 승급! 매매가와 관세 혜택이 늘었습니다.`)}}}
  recordGoodTrade(i,q,p);S.m[p][i]=o.m;S.vol[p][i]+=q;if(buy&&S.st[p][i]<scap(p,i)*.1)S.vol[p][i]=Math.max(S.vol[p][i],scap(p,i)*3);
  react(i,q,buy,o.total,gain,rank()>r0);
@@ -4623,7 +4636,7 @@ const CITY_STROLL={
     title:'리스본',
     subtitle:'대서양을 여는 황금 항구',
     mood:'하얀 회벽과 붉은 기와 위로 대서양의 햇살이 부서집니다. 멀리서 들려오는 종소리와 짠 바닷바람이 출항의 설렘을 깨웁니다.',
-    tavern:{spot:4,label:'술 한 잔 사기',cost:0.8,drink:'포르투 포도주',lines:[
+    tavern:{spot:4,label:'술 한 잔 사기',cost:1.2,drink:'포르투 포도주',lines:[
       '오래된 캐러벨 선원들이 웃으며 잔을 부딪칩니다. “지브롤터 안쪽에선 바람이 늘 마음을 바꾼다네!”',
       '이네스가 오크통에서 붉은 포도주를 따라 줍니다. “오늘 세비야 배들이 밀 시세를 두고 수군거리더군요.”',
       '촛불 아래 선장들이 젖은 해도를 펼쳐 보이며 대서양의 계절풍을 논합니다. 듣기만 해도 감각이 트입니다.'
@@ -4740,7 +4753,7 @@ const CITY_STROLL={
     title:'칼리컷',
     subtitle:'향신료와 계절풍의 도시',
     mood:'뜨겁고 향긋한 후추와 정향 내음이 골목을 가득 채웁니다. 형형색색의 천막 아래, 동방 항로의 열기가 살아 숨 쉽니다.',
-    tavern:{spot:4,label:'향신료 차 한 잔',cost:0.6,drink:'카다멈 향신료 차',lines:[
+    tavern:{spot:4,label:'향신료 차 한 잔',cost:0.8,drink:'카다멈 향신료 차',lines:[
       '라티카가 건넨 놋쇠 잔에서 따뜻한 계피와 카다멈 향이 피어오릅니다. 해변의 밤바람이 부드럽게 스칩니다.',
       '야자수 너머 다우선 돛이 흔들리고, 옆자리 아랍 상인들이 서방 시세를 나지막이 주고받습니다.',
       '찻잔 바닥에 가라앉은 향료를 보며 오래된 항로 이야기를 듣다 보니, 마음속까지 맑아지는 기분입니다.'
@@ -4857,7 +4870,7 @@ const CITY_STROLL={
     title:'세비야',
     subtitle:'황금의 탑과 오렌지 광장',
     mood:'오렌지 꽃 향기와 시원한 분수 물소리가 따뜻한 황금빛 회랑을 적십니다. 이베리아의 열정과 바다의 꿈이 살아 숨 쉽니다.',
-    tavern:{spot:4,label:'술 한 잔 사기',cost:0.8,drink:'헤레스 셰리주',lines:[
+    tavern:{spot:4,label:'술 한 잔 사기',cost:1.0,drink:'헤레스 셰리주',lines:[
       '카르멘이 따라 준 호박빛 셰리주와 기타 소리가 촛불 아래로 번집니다. 선원들이 제노바의 소문을 나눕니다.',
       '“지중해에서 살아남으려면 서두르기보다 정을 쌓아라!” 누군가 잔을 높이 들어 건배를 외칩니다.',
       '지브롤터를 넘어온 항해사들의 농담 속에, 다음 출항에 쓸 만한 시세 힌트가 자연스레 섞여 흐릅니다.'
@@ -4974,7 +4987,7 @@ const CITY_STROLL={
     title:'제노바',
     subtitle:'대리석 회랑과 란테르나의 도시',
     mood:'웅장한 석조 아치 너머로 반짝이는 리구리아 해가 펼쳐집니다. 대리석 도시의 기품과 수백 년 이어진 무역의 맥박이 느껴집니다.',
-    tavern:{spot:4,label:'술 한 잔 사기',cost:0.8,drink:'리구리아 백포도주',lines:[
+    tavern:{spot:4,label:'술 한 잔 사기',cost:1.2,drink:'리구리아 백포도주',lines:[
       '비안카가 건넨 서늘한 백포도주 잔 위로 항구 등불이 비칩니다. “서두르는 상인보다 읽는 상인이 이기죠.”',
       '목재 탁자 위에서 상인들이 제노바 직물과 동방 향신료 값을 비교하며 흥겨운 웃음을 터뜨립니다.',
       '창밖으로 번지는 은은한 항구 등불을 바라보며 선원들과 술잔을 기울이는 동안 마음이 든든해집니다.'
@@ -5091,7 +5104,7 @@ const CITY_STROLL={
     title:'베네치아',
     subtitle:'석호와 유리 공방의 해상 공화국',
     mood:'초록빛 석호 위로 붉은 기와와 대리석 궁전이 비칩니다. 리알토 다리의 흥정 소리와 노 젓는 물결이 도시의 맥박을 전합니다.',
-    tavern:{spot:5,label:'술 한 잔 사기',cost:1.0,drink:'베네토 백포도주',lines:[
+    tavern:{spot:5,label:'술 한 잔 사기',cost:1.5,drink:'베네토 백포도주',lines:[
       '석호 바람이 스며드는 선술집에서 상인들이 무라노 유리 시세를 두고 열띤 이야기를 나눕니다.',
       '잔에 담긴 맑은 베네토 포도주 위로 운하의 저녁 등불이 잔잔히 흔들립니다.',
       '아르세날레의 조선 장인들이 새로 진수한 선체 설계에 대해 자랑스럽게 웃어 보입니다.'
@@ -5154,7 +5167,7 @@ const CITY_STROLL={
     title:'피렌체',
     subtitle:'리보르노 외항과 메디치 금융의 도시',
     mood:'리보르노 외항에 닻을 내리고 내륙 길을 오르면 붉은 돔과 모직물 공방의 활기가 펼쳐집니다.',
-    tavern:{spot:5,label:'술 한 잔 사기',cost:1.0,drink:'키안티 포도주',lines:[
+    tavern:{spot:5,label:'술 한 잔 사기',cost:1.5,drink:'키안티 포도주',lines:[
       '상인들과 은행 서기들이 모직물 품질과 어음 이자를 따지며 저녁 잔을 기울입니다.',
       '향긋한 키안티 포도주 잔 위로 토스카나의 저녁 노을이 길게 번집니다.'
     ]},
@@ -5215,7 +5228,7 @@ const CITY_STROLL={
     title:'알렉산드리아',
     subtitle:'홍해와 지중해를 잇는 향신료 환적항',
     mood:'눈부신 햇살 아래 야자수와 석회암 부두가 어우러지고, 동방의 향신료 내음이 바닷바람을 가득 채웁니다.',
-    tavern:{spot:5,label:'차 한 잔 사기',cost:0.7,drink:'민트 향차',lines:[
+    tavern:{spot:5,label:'차 한 잔 사기',cost:0.9,drink:'민트 향차',lines:[
       '홍해 대상과 지중해 선장들이 카펫 위에 둘러앉아 후추와 면화 시세를 주고받습니다.',
       '시원한 민트 향차와 대추야자의 단맛이 긴 항해의 갈증을 말끔히 씻어 줍니다.'
     ]},
@@ -5276,7 +5289,7 @@ const CITY_STROLL={
     title:'이스탄불',
     subtitle:'금각만과 비단길 대시장의 제국 수도',
     mood:'수많은 둥근 지붕과 첨탑이 금각만 물결 위로 장엄하게 비치고, 대시장의 활기가 항구까지 번집니다.',
-    tavern:{spot:5,label:'차 한 잔 사기',cost:0.8,drink:'진한 터키 차',lines:[
+    tavern:{spot:5,label:'차 한 잔 사기',cost:1.1,drink:'진한 터키 차',lines:[
       '비단길 대상들과 흑해 선원들이 대시장 골목에서 붉은 양탄자와 구리 그릇을 펼쳐 보입니다.',
       '작은 유리잔에 담긴 뜨거운 차가 선선한 보스포루스 바람을 녹여 줍니다.'
     ]},
@@ -5861,7 +5874,7 @@ function v734UpdateShipMap(v,rm,progVal,spInfoOpt){
   const ml=$('vmapLeg');
   if(ml){const leg=voyLeg(v);ml.textContent=`${leg.name} · ${sp.stateLbl}`;}
   const ms=$('vmapStats');
-  if(ms){const vf=(Number.isInteger(v.from)&&v.from>=0&&v.from<PORT.length)?v.from:S.port,vt=(Number.isInteger(v.to)&&v.to>=0&&v.to<PORT.length)?v.to:oppPort(vf);ms.innerHTML=`<span>${PORT[vf]} → ${PORT[vt]}</span><span><b>${Math.round(clamped*100)}%</b> <small>· ${toKmh(sp.knots).toFixed(1)} km/h · ${Math.max(0,v.left)}일</small></span>`;}
+  if(ms){const vf=(Number.isInteger(v.from)&&v.from>=0&&v.from<PORT.length)?v.from:S.port,vt=(Number.isInteger(v.to)&&v.to>=0&&v.to<PORT.length)?v.to:oppPort(vf);ms.innerHTML=`<span>${PORT[vf]} → ${PORT[vt]}</span><span><b>${Math.round(clamped*100)}%</b> <small>· ${kmh(sp.knots)} km/h · ${Math.max(0,v.left)}일</small></span>`;}
   if(_shipPt)window.__v72LastShipPt=_shipPt;
   const vFrom=(Number.isInteger(v.from)&&v.from>=0&&v.from<PORT.length)?v.from:S.port,vTo=(Number.isInteger(v.to)&&v.to>=0&&v.to<PORT.length)?v.to:oppPort(vFrom);
   if(!v.camUid)v.camUid=`v72-legacy-${vFrom}-${vTo}-${v.total||0}`;
@@ -6369,7 +6382,7 @@ function v73RenderDepartureChart(p){
   return `${subSwitch}
   <div class="v73-dep-shell panel-anim">
     <div class="v73-dep-head">
-      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73.6</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
+      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v73.8</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
       <div class="v73-mode-togs" role="group" aria-label="해역 지도 전환">
         <button type="button" class="v73-mode-btn${mode==='med'?' on':''}" data-a="depmode" data-v="med">지중해</button>
         <button type="button" class="v73-mode-btn${mode==='ocean'?' on':''}" data-a="depmode" data-v="ocean">대서양·인도</button>
@@ -6534,7 +6547,7 @@ function render(){
       <span class="pill" title="은행 예금">🏦 ${krw(S.dep)}</span>
       <span class="pill loan ${S.loan?'':'ok'}" title="은행 대출">📜 ${krw(S.loan)}${S.strike?` <b>(${S.strike}/3)</b>`:''}</span>
       <span class="pill rank" title="상인 등급 및 경험치">🎖 ${RANK[r]} <span class="xp-mini"><i style="width:${xpPct}%"></i></span> <small>${f(S.xp)}${r<4?'/'+f(XP[r+1]):''}</small></span>
-      <span class="pill" title="함대 척수 및 최소 속력">⛵ ${S.ships.length}척 · <b>${speed().toFixed(1)}</b></span>
+      <span class="pill" title="함대 척수 및 최소 속력">⛵ ${S.ships.length}척 · <b>${kmh(speed())} km/h</b></span>
       <span class="pill" title="화물 적재율">📦 <span class="cargo-mini ${cPct>=95?'full':''}"><i style="width:${cPct}%"></i></span> ${f(used())}/${f(cap())}t</span>
     </div>
     <div class="hud-actions">
@@ -6614,7 +6627,7 @@ function render(){
           </div>
           <div class="voy-right">
             <div class="voy-map-card" id="voyMap">
-            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73.6</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
+            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v73.8</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
             <div class="vmap-svg-wrap" id="vmapBg" style="background-image:url(./assets/media/media_020_e6b14b9e878c.webp)">
               <svg id="voyMapSvg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" aria-label="16세기 항로 지도">
                 <defs>
@@ -6670,7 +6683,7 @@ function render(){
     }
     const pEl=$('seaPills');
     if(pEl){const rw_=regionWind(v);const _wxCur=(v.wxT>v.done&&v.wx==='storm')?'폭풍우':(v.wxT>v.done&&v.wx==='fog')?'안개':(v.wxT>v.done&&v.wx==='wind')?'강풍':'';const _tod=typeof window!=='undefined'&&window.__v50Tod?` · ${window.__v50Tod}`:'';const _zm=v53ZoneMeta(leg);
-      pEl.innerHTML=`<span class="sea-pill"><b>${leg.name}</b><small class="sea-pill-sub"> · ${_zm.sub}</small></span><span class="sea-pill ${rw_.dir==='순풍'?'good':rw_.dir==='역풍'?'warn':''}">${rw_.name} · ${rw_.dir} ${rw_.arrow}</span>${_wxCur?`<span class="sea-pill warn">${_wxCur}</span>`:''}<span class="sea-pill"><b>${voyKnots(v).toFixed(1)}  km/h</b></span><span class="sea-pill"><b>${v.done}일차</b>${_tod} · 남음 ${Math.max(0,v.left)}일</span>`;
+      pEl.innerHTML=`<span class="sea-pill"><b>${leg.name}</b><small class="sea-pill-sub"> · ${_zm.sub}</small></span><span class="sea-pill ${rw_.dir==='순풍'?'good':rw_.dir==='역풍'?'warn':''}">${rw_.name} · ${rw_.dir} ${rw_.arrow}</span>${_wxCur?`<span class="sea-pill warn">${_wxCur}</span>`:''}<span class="sea-pill"><b>${kmh(voyKnots(v))} km/h</b></span><span class="sea-pill"><b>${v.done}일차</b>${_tod} · 남음 ${Math.max(0,v.left)}일</span>`;
       const _nr=$('navRemark');
       if(_nr){
         const _cd=v.curDialog;
@@ -6712,7 +6725,7 @@ function render(){
     const mapProg=Math.max(0,Math.min(1,v.animP!=null?v.animP:prog));
     const ml=$('vmapLeg');if(ml)ml.textContent=`${leg.name} · ${_v734Sp.stateLbl}`;
     const vFrom=(Number.isInteger(v.from)&&v.from>=0&&v.from<PORT.length)?v.from:p,vTo=(Number.isInteger(v.to)&&v.to>=0&&v.to<PORT.length)?v.to:oppPort(vFrom),rm=routeMeta(vFrom,vTo);
-    const ms=$('vmapStats');if(ms)ms.innerHTML=`<span>${PORT[vFrom]} → ${PORT[vTo]}</span><span><b>${Math.round(mapProg*100)}%</b> <small>· ${toKmh(_v734Sp.knots).toFixed(1)} km/h · ${Math.max(0,v.left)}일</small></span>`;
+    const ms=$('vmapStats');if(ms)ms.innerHTML=`<span>${PORT[vFrom]} → ${PORT[vTo]}</span><span><b>${Math.round(mapProg*100)}%</b> <small>· ${kmh(_v734Sp.knots)} km/h · ${Math.max(0,v.left)}일</small></span>`;
     const mBg=$('vmapBg'),mSvg=$('voyMapSvg'),pGrp=$('vMapPins'),bgLayer=$('vMapBgLayer');
     const isMed=!!rm.med;
     document.querySelectorAll('[data-a="vmapmode"]').forEach(el=>el.classList.toggle('on',el.dataset.v===(isMed?'med':'world')));
@@ -6750,7 +6763,7 @@ function render(){
     const lEl=$('vsLog');if(lEl)lEl.innerHTML=v.log.slice(0,12).map(x=>`<div class="log-item">${x}</div>`).join('');
     document.querySelectorAll('[data-a="vspd"]').forEach(el=>el.classList.toggle('on',+el.dataset.v==voySpeed));
     document.querySelectorAll('[data-a="posture"]').forEach(el=>el.classList.toggle('on',el.dataset.v===(v.posture||'bal')));
-    const hBtn=$('helmBtn');if(hBtn){const need=(v.drift||0)>=26;hBtn.style.display=need?'inline-flex':'none';hBtn.classList.toggle('warn',need);hBtn.innerHTML=`${uiIco('wind')} 해류·풍향 영향 (${Math.round(v.drift||0)}%)`;}
+    const hBtn=$('helmBtn');if(hBtn){const need=(v.drift||0)>=26;hBtn.style.display=need?'inline-flex':'none';hBtn.classList.toggle('warn',need);hBtn.innerHTML=`${uiIco('wind')} 항로 바로잡기 (${Math.round(v.drift||0)}%)`;}
     const gEl=$('sailGauges');if(gEl){const hp_=Math.max(0,Math.min(100,Math.round(((v.hull??60)/Math.max(1,v.hullMax??60))*100)));const rp_=Math.max(0,Math.min(100,Math.round(((v.rations??10)/Math.max(1,v.rationsMax??10))*100)));gEl.innerHTML=`<span class="sail-g">내구 <span class="bar"><i style="width:${hp_}%;background:${hp_<35?'#e0523c':'#78c86e'}"></i></span><b>${hp_}%</b></span><span class="sail-g">식수 <span class="bar"><i style="width:${rp_}%;background:${rp_<25?'#e08a3c':'#58b4e3'}"></i></span><b>${rp_}%</b></span><span class="sail-g" style="color:${S.insure?'#8be5a6':'#e6b89c'}">${S.insure?'🛡 보험':'⚠ 무보험'}</span>`;}
     const vp=document.querySelector('[data-a="vpause"]');if(vp)vp.textContent=voyPaused?'▶':'⏸';
     syncBgm();return;
@@ -6873,7 +6886,7 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
           <div class="fslot-thumb"><img src="${thumb(b)}" alt="${T[b.t][0]}" style="--wf:${shipMatFilter(b.wood,b.sailMat)}"></div>
           <div class="fslot-nm">${bf?'<span class="fslot-flag">👑</span>':''}<span>${T[b.t][0]}</span></div>
           <div class="hull-bar"><i class="${bhc}" style="width:${bh}%"></i></div>
-          <div class="fslot-meta">${bh}% · 적재 ${bx.cap}t · ${toKmh(bx.spd).toFixed(1)} km/h</div>
+          <div class="fslot-meta">${bh}% · 적재 ${bx.cap}t · ${kmh(bx.spd)} km/h</div>
         </button>`;
       }).join('');
 
@@ -6883,7 +6896,7 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
           <div class="fleet-tiles">
             <div class="ftile"><small>보유 함대</small><b>${S.ships.length} / 8척</b></div>
             <div class="ftile"><small>총 적재</small><b>${f(totalCap)}t</b></div>
-            <div class="ftile"><small>평균 속력</small><b>${toKmh(avgSpd).toFixed(1)} km/h</b></div>
+            <div class="ftile"><small>평균 속력</small><b>${kmh(avgSpd)} km/h</b></div>
             <div class="ftile"><small>총 선원</small><b>${totalCrew}명</b></div>
           </div>
           <button type="button" class="fleet-rep-cta" data-a="repairAll" ${totalRep===0||S.gold<totalRep?'disabled':''}>${totalRep===0?'전 함선 완치 (100%)':`전체 일괄 수리 (-${krw(totalRep)})`}</button>
@@ -6906,7 +6919,7 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
               <div class="hull-bar-wrap"><span>선체 상태</span><div class="hull-bar"><i class="${hpCls}" style="width:${selHp}%"></i></div><span>${selHp}%</span></div>
               <div class="fleet-hero-stats">
                 <div class="fhs-box"><small>적재</small><b>${sx.cap}t</b></div>
-                <div class="fhs-box"><small>속력</small><b>${toKmh(sx.spd).toFixed(1)} km/h</b></div>
+                <div class="fhs-box"><small>속력</small><b>${kmh(sx.spd)} km/h</b></div>
                 <div class="fhs-box"><small>내구</small><b>${sx.hull}</b></div>
                 <div class="fhs-box"><small>최대 선원</small><b>${shipCrewCap(selShip)}명</b></div>
               </div>
@@ -6927,8 +6940,8 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
               </div>
               <div class="fd-grp">
                 <span class="fd-grp-tag">개량</span>
-                ${btn('upS',fleetSelIdx,`속력 +0.4<small>${selShip.s>=5?'MAX':krw(cCost(selShip.s))}</small>`,0,selShip.s>=5||S.gold<cCost(selShip.s),'primary')}
-                ${btn('upC',fleetSelIdx,`적재 +${capGain}<small>${selShip.c>=5?'MAX':krw(cCost(selShip.c))}</small>`,0,selShip.c>=5||S.gold<cCost(selShip.c),'primary')}
+                ${btn('upS',fleetSelIdx,`속력 +${kmh(0.4)} km/h<small>${selShip.s>=5?'MAX':krw(cCost(selShip.s))}</small>`,0,selShip.s>=5||S.gold<cCost(selShip.s),'primary')}
+                ${btn('upC',fleetSelIdx,`적재 +${capGain}t<small>${selShip.c>=5?'MAX':krw(cCost(selShip.c))}</small>`,0,selShip.c>=5||S.gold<cCost(selShip.c),'primary')}
                 ${btn('refitW',fleetSelIdx,`목재 개량<small>${selShip.wood==='teak'?'MAX':krw(Math.round(T[selShip.t][1]*0.22))}</small>`,0,selShip.wood==='teak'||S.gold<Math.round(T[selShip.t][1]*0.22),'ghost')}
                 ${btn('refitS',fleetSelIdx,`돛 교체<small>${selShip.sailMat==='silk'?'MAX':krw(Math.round(T[selShip.t][1]*0.20))}</small>`,0,selShip.sailMat==='silk'||S.gold<Math.round(T[selShip.t][1]*0.20),'ghost')}
               </div>
@@ -7002,7 +7015,7 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
           body=`<div style="padding:8px;background:#fffaf0;border-radius:8px;border:1px solid rgba(138,98,20,.4);font-size:11.5px;line-height:1.5;color:#3b240c">
             <b>📋 ${T[k][0]} 맞춤 건조 계약서</b> (길이 ${sp.l}m · 높이 ${sp.h}m · ${sp.w}톤)<br>
             목재: <b>${SHIP_WOODS[wiz.wood].n}</b> · 돛대: <b>${MAST_OPTS[wiz.mastCount].n}</b> · 돛: <b>${SAIL_TYPES[wiz.sailType].n} / ${SHIP_SAILS[wiz.sailMat].n}</b><br>
-            배분: <b>화물 ${cw.cap} / 선원 ${cw.maxCrew}명</b> · 선저: <b>${KEEL_OPTS[wiz.keel].n}</b> · 무장: <b>${ARM_OPTS[wiz.arm].n}</b> · 장식: <b>${ORN_OPTS[wiz.orn].n}</b><br>
+            배분: <b>화물 ${cw.cap}t / 선원 ${cw.maxCrew}명</b> · 선저: <b>${KEEL_OPTS[wiz.keel].n}</b> · 무장: <b>${ARM_OPTS[wiz.arm].n}</b> · 장식: <b>${ORN_OPTS[wiz.orn].n}</b><br>
             예상 품질: <b style="color:${cw.qual.col}">${cw.qual.lbl}</b> · 소요 기간: <b>${cw.days}일</b> · 최종 견적: <b style="color:#8b2e24">${krw(cw.cost)}</b>
           </div>`;
         }
@@ -7013,7 +7026,7 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
           <div class="ship-meta-strip" style="border-radius:6px;border:1px solid rgba(138,98,20,.32)"><span class="m-left"><span class="m-cond new">맞춤 설계</span><span class="mat-dot" style="background:${(WOOD_VIS[wiz.wood]||WOOD_VIS.oak).sw}"></span><span class="mat-dot ${wiz.sailMat==='silk'?'silk':''}" style="background:${(SAIL_VIS[wiz.sailMat]||SAIL_VIS.linen).sw}"></span></span><span class="m-spec">${shipSpecTag(k)}</span></div>
           <div class="wiz-master">${wizMasterComment(wiz.step,wiz)}</div>
           ${body}
-          <div class="wiz-sum"><span>💰 ${krw(cw.cost)}</span><span>⏳ ${cw.days}일</span><span>📦 ${cw.cap}t</span><span>💨 ${toKmh(cw.spd).toFixed(1)} km/h</span><span>🛡 ${cw.hull}</span><span>👥 ${cw.maxCrew}명</span></div>
+          <div class="wiz-sum"><span>💰 ${krw(cw.cost)}</span><span>⏳ ${cw.days}일</span><span>📦 ${cw.cap}t</span><span>💨 ${kmh(cw.spd)} km/h</span><span>🛡 ${cw.hull}</span><span>👥 ${cw.maxCrew}명</span></div>
           <div class="wiz-nav">
             <button data-a="wizPrev" ${wiz.step<=1?'disabled':''}>← 이전</button>
             ${wiz.step<7?`<button data-a="wizNext" class="primary">다음 →</button>`:`<button data-a="wizConfirm" class="primary" ${S.gold<cw.cost?'disabled':''}>${S.gold<cw.cost?'금화 부족':'✍ 최종 계약 & 건조 발주'}</button>`}
@@ -7035,8 +7048,8 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
             <div class="ship-body">
               <div class="ship-title"><span>${t[0]}<span class="ship-role-tag ${k>=9?'legend':''}">${SHIP_ROLE[k]||'균형'}</span></span><b style="color:var(--gold-lo)">${krw(mCost)}</b></div>
               <div class="ship-stat-bars">
-                <div class="sbar-row"><span>적재</span><div class="sbar"><i class="cap" style="width:${pCap}%"></i></div><span>${pv.cap}</span></div>
-                <div class="sbar-row"><span>속력</span><div class="sbar"><i class="spd" style="width:${pSpd}%"></i></div><span>${toKmh(pv.spd).toFixed(1)} km/h</span></div>
+                <div class="sbar-row"><span>적재</span><div class="sbar"><i class="cap" style="width:${pCap}%"></i></div><span>${pv.cap}t</span></div>
+                <div class="sbar-row"><span>속력</span><div class="sbar"><i class="spd" style="width:${pSpd}%"></i></div><span>${kmh(pv.spd)} km/h</span></div>
                 <div class="sbar-row"><span>내구</span><div class="sbar"><i class="hull" style="width:${pHull}%"></i></div><span>${pv.hull}</span></div>
               </div>
               <div class="ship-btns">${btn('openWiz',k,fleetFull?'함대·건조 만석':`${uiIco('hammer')} 건조 상담 / 발주 (${bd}일)`,0,fleetFull,'primary')}</div>
@@ -7055,8 +7068,8 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
             <div class="ship-body">
               <div class="ship-title"><span>${t[0]}<span class="ship-role-tag">${SHIP_ROLE[u.t]||'균형'}</span></span><b style="color:#8b2e24">${krw(u.price)}</b></div>
               <div class="ship-stat-bars">
-                <div class="sbar-row"><span>적재</span><div class="sbar"><i class="cap" style="width:${pCap}%"></i></div><span>${pv.cap}</span></div>
-                <div class="sbar-row"><span>속력</span><div class="sbar"><i class="spd" style="width:${pSpd}%"></i></div><span>${toKmh(pv.spd).toFixed(1)} km/h</span></div>
+                <div class="sbar-row"><span>적재</span><div class="sbar"><i class="cap" style="width:${pCap}%"></i></div><span>${pv.cap}t</span></div>
+                <div class="sbar-row"><span>속력</span><div class="sbar"><i class="spd" style="width:${pSpd}%"></i></div><span>${kmh(pv.spd)} km/h</span></div>
                 <div class="sbar-row"><span>내구</span><div class="sbar"><i class="hull" style="width:${pHull}%"></i></div><span>${pv.hull}</span></div>
               </div>
               <div class="ship-btns">${btn('buyUsed',ui,S.ships.length>=8?'함대 만석':`즉시 매입 · ${krw(u.price)}`,0,S.gold<u.price||S.ships.length>=8,'ghost')}</div>
@@ -7137,7 +7150,7 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
             <span class="perk">재고 +${Math.round(S.dev[k]/10)}%</span>
             <span class="perk ${unlocked?'unlock':''}">${unlocked?'👑 히든 상품 개방됨':'1000에서 히든 상품'}</span>
           </div>
-          <div class="row">${[50,200,1000].map(n=>{const a=Math.min(n,1000-S.dev[k]),ic=invCost(S.dev[k],a);return`<button data-a="inv" data-v="${k}" data-n="${n}" ${!a||S.gold<ic?'disabled':''}>+${n} (${krw(ic)})</button>`}).join('')}</div>
+          <div class="row">${[50,200,1000].map(n=>{const a=Math.min(n,1000-S.dev[k]),c=invCost(S.dev[k],a);return`<button data-a="inv" data-v="${k}" data-n="${n}" ${!a||S.gold<c?'disabled':''}>+${n} (${krw(c)})</button>`}).join('')}</div>
         </div>
       </div>`;
     }).join('')+'</div>';
@@ -7168,7 +7181,7 @@ const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)}`:`${estProfit>=0?'+':''}${kr
     const ic=innCostCalc(innTier,innDays);
     const curMor=innMorale();
     const cantAfford=S.gold<ic.total;
-    const dockDailyKrw=Math.round(ic.dockPerDay*KRW_PER_DUCAT);
+    const dockDailyKrw=Math.round(ic.dockPerDay*KRW_SCALE);
     const tierCards=['ship','tavern','inn'].map(tid=>{
       const tr=INN_TIERS[tid];
       const tc=innCostCalc(tid,innDays);
@@ -7725,8 +7738,8 @@ function react(i,q,buy,total,gain,up){const p=S.port,n=G[i][0],L=p==0,a_=addr(p,
  if(up)return say(L?`어허, 이제 ${RANK[rank()]}이라 불러야겠구먼! 부두가 온통 자네 얘기일세.`:`와아, 이제 ${RANK[rank()]}이네! 부두가 온통 자네 얘기로 시끌벅적해!`,2);
  if(buy){if(mono(p,i)>=.6)return say(L?`${n}을 통째로 삼키다니… 이제 값은 ${a_} 마음일세.`:`${n} 씨를 말렸네! 시장 주인이 바뀌었지!`,2);
   if(S.gold<total*.1)return say(L?'전 재산을 다 거는가? 배짱은 좋다만 잠이나 오겠나.':'주머니를 탈탈 털었네! 폭풍이 비켜 가길 빌어 주지.',2);
-  if(big)return say(L?`${n} ${f(q)}개라니! 일꾼을 더 불러야겠구먼. 고맙네!`:`${n} ${f(q)}개! 올해 내 장사는 다 했네, ${a_}!`,1);
-  return say(one(L?[`${n} ${f(q)}개, 장부에 적었네.`,'조금씩 사는구먼. 신중함도 밑천이지.','눈썰미가 좋구먼. 상자 밑까지 챙겨 주겠네.']:[`${n} ${f(q)}개! 덤으로 향 주머니 하나 넣어 뒀어.`,'맛만 보는 거야? 다음엔 배를 꽉 채워 가!','좋아, 좋아! 내 물건은 배신 안 하지.']),1)}
+  if(big)return say(L?`${n} ${f(q)}개라니! 일꾼을 더 불러야겠구먼. 고맙네!`:`${n} ${f(q)}t! 올해 내 장사는 다 했네, ${a_}!`,1);
+  return say(one(L?[`${n} ${f(q)}t, 장부에 적었네.`,'조금씩 사는구먼. 신중함도 밑천이지.','눈썰미가 좋구먼. 상자 밑까지 챙겨 주겠네.']:[`${n} ${f(q)}t! 덤으로 향 주머니 하나 넣어 뒀어.`,'맛만 보는 거야? 다음엔 배를 꽉 채워 가!','좋아, 좋아! 내 물건은 배신 안 하지.']),1)}
  const rate=gain/Math.max(1,total-gain);
  if(rate>1)return say(L?`허허, ${krw(gain)}를 남기다니! 그 항로 지도 내게 넘기게나.`:`${krw(gain)}나 남겼어?! 자네 배엔 행운의 신이 탔구먼!`,2);
  if(gain>0)return say(L?`${krw(gain)} 이문이라. 착실하구먼, ${a_}.`:`${krw(gain)} 벌었네! 한턱낼 만하지?`,1);
@@ -7911,7 +7924,11 @@ const INN_TIERS={
 };
 const INN_DAYS=[1,7,15,30];
 function innCrewCount(){
-  return Math.max(1,Number.isFinite(S.crew)?Math.round(S.crew):Math.max(6,Math.round(cap()*0.45)));
+  const fleetCrew=(S&&Array.isArray(S.ships)&&typeof shipCrewCap==='function')
+    ?S.ships.reduce((a,b)=>a+shipCrewCap(b),0)
+    :0;
+  const sc=(S&&Number.isFinite(S.crew))?Math.round(S.crew):0;
+  return Math.max(1,Math.max(fleetCrew,sc));
 }
 function innMorale(){
   return Math.max(0,Math.min(100,Math.round(Number.isFinite(S.crewMorale)?S.crewMorale:75)));
@@ -7933,9 +7950,9 @@ function innCostCalc(tierId,days){
     dockTotal:Math.round(dockTotal),
     stayTotal:Math.round(stayTotal),
     rawTotal,total,
-    dockKrw:Math.round(dockTotal*KRW_PER_DUCAT),
-    stayKrw:Math.round(stayTotal*KRW_PER_DUCAT),
-    totalKrw:Math.round(rawTotal*KRW_PER_DUCAT)
+    dockKrw:Math.round(dockTotal*KRW_SCALE),
+    stayKrw:Math.round(stayTotal*KRW_SCALE),
+    totalKrw:Math.round(rawTotal*KRW_SCALE)
   };
 }
 function innMarketHint(tierLvl){
@@ -8030,8 +8047,8 @@ const NPC_INFO={
        if(m.visits===0){addMem(0,'harbor','','',0);return`처음 보는 얼굴이군, ${a_}. 나는 항만장 돈 미겔이다. 규율과 물때를 지키는 배에만 벨렝 탑 수문을 열어 준다.`;}
        if(m.trust<0)return`또 왔군, ${a_}. 항구 규율은 장난이 아니다. 볼일만 짧게 말해라.`;
        if(lm&&lm.tag=='폭풍 생환')return`폭풍을 뚫고 살아온 배가 다시 왔군. 그 항해술은 인정하지, ${a_}. 칼리컷행은 약 ${days()}일이다.`;
-       if(gt>=2)return`경례하겠소, ${a_}. 대함대가 닻을 올릴 준비가 됐다. 칼리컷까지 ${days()}일, 보급비 ${krw(routeFee(p,oppPort(p)))}다.`;
-       return`리스본 항만청이다, ${a_}. 칼리컷행 ${days()}일, 보급비 ${krw(routeFee(p,oppPort(p)))}. 출항 전 점검은 필수다.`;
+       if(gt>=2)return`경례하겠소, ${a_}. 대함대가 닻을 올릴 준비가 됐다. 칼리컷까지 ${days()}일, 보급비 ${krw(cap()*.4)}다.`;
+       return`리스본 항만청이다, ${a_}. 칼리컷행 ${days()}일, 보급비 ${krw(cap()*.4)}. 출항 전 점검은 필수다.`;
      }},
     {name:'마니칸단',short:'마니칸단',role:'샤반다르',key:'harbor_1',
      greet:()=>{
@@ -8039,8 +8056,8 @@ const NPC_INFO={
        if(m.visits===0){addMem(1,'harbor','','',0);return`자모린 궁정의 명으로 항구를 살피는 마니칸단이오. 칼리컷에 오신 걸 환영하오, ${a_}.`;}
        if(m.trust<0)return`${a_}, 항구의 질서는 상호 존중에서 나오오. 오늘은 차분히 말씀하시구려.`;
        if(lm&&lm.tag=='항구 발전 기여')return`우리 항구를 키워 주신 은인이시구려! 덕분에 부두가 눈부시오. 리스본행은 약 ${days()}일이오.`;
-       if(gt>=2)return`오오, ${a_}! 궁정에서도 귀하의 명성이 자자하오. 리스본행 ${days()}일, 보급비 ${krw(routeFee(p,oppPort(p)))}가 준비되어 있소.`;
-       return`칼리컷 부두는 질서와 신뢰로 움직이오, ${a_}. 리스본행 ${days()}일, 보급비 ${krw(routeFee(p,oppPort(p)))}요.`;
+       if(gt>=2)return`오오, ${a_}! 궁정에서도 귀하의 명성이 자자하오. 리스본행 ${days()}일, 보급비 ${krw(cap()*.4)}가 준비되어 있소.`;
+       return`칼리컷 부두는 질서와 신뢰로 움직이오, ${a_}. 리스본행 ${days()}일, 보급비 ${krw(cap()*.4)}요.`;
      }},
     {name:'돈 알론소',short:'돈 알론소',role:'항만장',key:'harbor_0',
      greet:()=>{
@@ -8098,7 +8115,7 @@ const NPC_INFO={
        if(m.visits===0){addMem(0,'yard','','',0);return`…조앙이야. 배 험하게 굴릴 거면 다른 데 가라, ${a_}. 손볼 배 있으면 말해.`;}
        if(m.trust<0||(lm&&lm.tag=='선박 매각'))return`흥, 전에 애써 손봐 준 배를 팔아치우더니… 새 배는 좀 아껴 줄 거냐?`;
        if(gt>=2)return`왔나, ${a_}. 네 함대만 보면 뱃사람 피가 끓는다. 어디 손볼 데 있냐?`;
-       return`${S.ships.length}척, 적재 ${f(cap())}t, 최저 속력 ${speed().toFixed(1)}. 느린 배부터 손보는 게 맞아.`;
+       return`${S.ships.length}척, 적재 ${f(cap())}t, 최저 속력 ${kmh(speed())} km/h. 느린 배부터 손보는 게 맞아.`;
      }},
     {name:'아르준',short:'아르준',role:'조선 장인',key:'yard_1',
      greet:()=>{
@@ -8106,21 +8123,21 @@ const NPC_INFO={
        if(m.visits===0){addMem(1,'yard','','',0);return`하하! 처음 보네, ${a_}! 티크 나무로 우루를 빚는 아르준이야. 바다 냄새 좋다!`;}
        if(lm&&lm.tag=='선박 매각')return`아이고, 정든 배 팔아서 좀 섭섭했잖아! 그래도 더 큰 배 만들 거면 내가 제대로 짜 보자고!`;
        if(gt>=2)return`오오 ${a_}! 네 함대 띄울 생각만 해도 망치가 저절로 움직인다니까!`;
-       return`지금 ${S.ships.length}척, 적재 ${f(cap())}t, 속력 ${toKmh(speed()).toFixed(1)} km/h! 뭐부터 손봐 볼까?`;
+       return`지금 ${S.ships.length}척, 적재 ${f(cap())}t, 속력 ${kmh(speed())} km/h! 뭐부터 손봐 볼까?`;
      }},
     {name:'루이스',short:'루이스',role:'조선 장인',key:'yard_0',
      greet:()=>{
        const {m}=relInfo(2,'yard'),a_=addr(2,'yard'),gt=gTier();
        if(m.visits===0){addMem(2,'yard','','',0);return`안녕하신가, ${a_}. 안달루시아 참나무로 배를 짜는 조선 장인 루이스일세.`;}
        if(gt>=2)return`대단한 함대구먼, ${a_}! 세비야 조선소에서 손볼 배가 있으면 언제든 대령하게.`;
-       return`지금 ${S.ships.length}척, 적재 ${f(cap())}t, 최저 속력 ${toKmh(speed()).toFixed(1)} km/h. 돛부터 볼 텐가?`;
+       return`지금 ${S.ships.length}척, 적재 ${f(cap())}t, 최저 속력 ${kmh(speed())} km/h. 돛부터 볼 텐가?`;
      }},
     {name:'안토니오',short:'안토니오',role:'조선 장인',key:'yard_0',
      greet:()=>{
        const {m}=relInfo(3,'yard'),a_=addr(3,'yard'),gt=gTier();
        if(m.visits===0){addMem(3,'yard','','',0);return`반갑네, ${a_}. 제노바 조선소의 안토니오라네. 날렵한 카라벨과 나오라면 내게 맡기게.`;}
        if(gt>=2)return`제노바 조선소 최고의 단골이 왔구먼, ${a_}! 새 배를 올릴 때가 되었는가?`;
-       return`함대 ${S.ships.length}척, 적재 ${f(cap())}t, 속력 ${toKmh(speed()).toFixed(1)} km/h. 어디부터 손볼까?`;
+       return`함대 ${S.ships.length}척, 적재 ${f(cap())}t, 속력 ${kmh(speed())} km/h. 어디부터 손볼까?`;
      }}
   ]
 };
@@ -8128,8 +8145,8 @@ function npcAction(role,act){
   const p=S.port,fs=flagship(),a_=addr(p,role);
   if(role=='harbor'){
     if(act=='route')return say(p
-      ?`${PORT[p]}에서 ${PORT[oppPort(p)]}까지 직항은 현재 속력 ${toKmh(speed()).toFixed(1)} km/h 기준으로 약 ${days()}일이오. 보급비는 ${krw(routeFee(p,oppPort(p)))}가 필요하오.`
-      :`${PORT[p]}~${PORT[oppPort(p)]} 직항, 속력 ${toKmh(speed()).toFixed(1)} km/h 기준 약 ${days()}일 걸린다. 보급비는 ${krw(routeFee(p,oppPort(p)))}다. 준비하라.`,1);
+      ?`${PORT[p]}에서 ${PORT[oppPort(p)]}까지 직항은 현재 속력 ${kmh(speed())} km/h 기준으로 약 ${routeDays(p,oppPort(p))}일이오. 보급비는 ${krw(routeFee(p,oppPort(p)))}가 필요하오.`
+      :`${PORT[p]}~${PORT[oppPort(p)]} 직항, 속력 ${kmh(speed())} km/h 기준 약 ${routeDays(p,oppPort(p))}일 걸린다. 보급비는 ${krw(routeFee(p,oppPort(p)))}다. 준비하라.`,1);
     if(act=='wx'){const e=S.ev[0];return say(p
       ?(e?`지금 "${EV[e.i][0]}" 여파가 ${e.end-S.day}일쯤 남아 있소. ${EV[e.i][3]>1?'뱃길이 길어질 수 있으니 단단히 대비하시구려.':'항해 자체는 무난할 것이오.'}`:'지금은 인도양과 대서양 모두 계절풍이 잔잔하오. 좋은 물때요.')
       :(e?`"${EV[e.i][0]}" 여파가 ${e.end-S.day}일 남았다. ${EV[e.i][3]>1?'지연을 감안해 만기와 보급을 확인해라!':'뱃길은 버틸 만하다.'}`:'바다가 잔잔하다. 출항하기 좋은 물때군.'),e?2:1)}
@@ -8143,16 +8160,16 @@ function npcAction(role,act){
       :`예금 이자는 월 0.6% 복리네. 현재 ${krw(S.dep)} 기준, 다음 달엔 약 ${krw(Math.round(S.dep*.006))}가 붙지.`,1);
     if(act=='loan')return say(p
       ?(S.loan?`대출 ${krw(S.loan)}에 월 2%(${krw(Math.round(S.loan*.02))})가 붙지요. 만기 ${S.due-S.day}일을 넘기거나 3회 연체하면 곤란해집니다.`:`부채가 전혀 없어 신용이 아주 좋군요. 최대 ${krw(limit())}까지 빌려드릴 수 있답니다.`)
-      :(S.loan?`대출 ${krw(S.loan)}, 월 이자 ${f(Math.round(S.loan*.02))}. 만기 ${S.due-S.day}일 초과나 3회 연체 시 함대를 압류한다, ${a_}.`:`부채가 없군. 신용이 깨끗하니 최대 ${krw(limit())}까지 열어 주지.`),S.strike?-1:1);
+      :(S.loan?`대출 ${krw(S.loan)}, 월 이자 ${krw(Math.round(S.loan*.02))}. 만기 ${S.due-S.day}일 초과나 3회 연체 시 함대를 압류한다, ${a_}.`:`부채가 없군. 신용이 깨끗하니 최대 ${krw(limit())}까지 열어 주지.`),S.strike?-1:1);
     if(act=='inv'){tab='port';return say(p
-      ?`항구 투자는 구간별 ${krw(55)}~${krw(300)}예요 (단계가 높을수록 더 묵직). 발전도를 올리면 특산품 할인과 재고가 늘고, 1000에서 히든 상품이 열린답니다.`
-      :`항구 투자는 포인트당 ${krw(55)}~${krw(300)}네. 특산품 할인과 재고가 영구히 늘고, 1000에서 히든 상품이 열리지.`,1)}
+      ?`항구 투자는 현재 단계 기준 포인트당 ${krw(invCost(S.dev[p],1))}부터 단계별로 올라가요. 발전도를 올리면 특산품 할인과 재고가 늘고, 1000에서 히든 상품이 열린답니다.`
+      :`항구 투자는 현재 단계 기준 포인트당 ${krw(invCost(S.dev[p],1))}부터 단계별로 오르네. 특산품 할인과 재고가 영구히 늘고, 1000에서 히든 상품이 열리지.`,1)}
   }
   if(role=='yard'){
     const next=T.find((t,i)=>i>fs.t&&t[1]<=S.gold*1.4);
     if(act=='rec')return say(p
-      ?(next?`지금 돈이면 ${next[0]}(${krw(next[1])}) 딱이지! 적재 ${next[2]}t, 속력 ${toKmh(next[3])} km/h라니 신나잖아!`:`지금 기함 ${T[fs.t][0]} 강화(속력 ${fs.s}/5, 적재 ${fs.c}/5)부터 올리자고!`)
-      :(next?`지금 자금이면 ${next[0]}(${krw(next[1])}) 노려 볼 만해. 적재 ${next[2]}t, 속력 ${toKmh(next[3])} km/h.`:`기함 ${T[fs.t][0]} 강화(속력 ${fs.s}/5, 적재 ${fs.c}/5)부터 채워라.`),1);
+      ?(next?`지금 돈이면 ${next[0]}(${krw(next[1])}) 딱이지! 적재 ${next[2]}t, 속력 ${kmh(next[3])} km/h이라니 신나잖아!`:`지금 기함 ${T[fs.t][0]} 강화(속력 ${fs.s}/5, 적재 ${fs.c}/5)부터 올리자고!`)
+      :(next?`지금 자금이면 ${next[0]}(${krw(next[1])}) 노려 볼 만해. 적재 ${next[2]}t, 속력 ${kmh(next[3])} km/h.`:`기함 ${T[fs.t][0]} 강화(속력 ${fs.s}/5, 적재 ${fs.c}/5)부터 채워라.`),1);
     if(act=='spd'){const slow=S.ships.find(s=>ship(s).spd==speed());return say(p
       ?`함대는 제일 느린 배(${speed().toFixed(1)}) 속력을 따라가잖아! 지금 ${T[slow.t][0]}부터 손봐 보자고!`:`함대는 제일 느린 배(${speed().toFixed(1)})를 따라가. 지금 ${T[slow.t][0]}이 발목을 잡고 있다.`,1)}
     if(act=='cap')return say(p
@@ -8611,7 +8628,9 @@ function anim(now){
  const _rmA=routeMeta(v.from??S.port,v.to??oppPort(S.port));
  v734UpdateShipMap(v,_rmA,v.animP,_v734SpA);
  const vf=v.from??S.port,vt=v.to??oppPort(S.port);
- const goingEast=(PORT_LON[vt]??0)>=(PORT_LON[vf]??0);
+ const _srcX=(WORLD_PIN_COORDS[vf]?WORLD_PIN_COORDS[vf][0]:0);
+ const _dstX=(WORLD_PIN_COORDS[vt]?WORLD_PIN_COORDS[vt][0]:0);
+ const goingEast=(_dstX>=_srcX);
  const dir=goingEast?1:-1;
  const wrap=(x,s)=>((x%s)+s)%s;
  const aft=(sp,span,off=0)=>dir>0?span-wrap(flow*sp+off,span):wrap(flow*sp+off,span);
@@ -8949,7 +8968,8 @@ function anim(now){
  const tierScale=ABS_SHIP_SCALE[s.t]??1.0;
  const size=Math.min(W*0.15,H*0.18)*tierScale;
  const z=size/len,load=Math.min(1,used()/cap());
- const x=W*(goingEast?0.48:0.52);
+ const _pProg=Math.max(0,Math.min(1,Number.isFinite(v.animP)?v.animP:shown));
+ const x=W*(goingEast?(0.36+0.28*_pProg):(0.64-0.28*_pProg));
  const WL=H*0.70;
  const heave=Math.sin(bob*1.45)*(1.8+storm*3.6)*(1-load*.3);
  const pitchBias=dir*0.018*(0.7+wind*0.4);
@@ -9312,14 +9332,14 @@ document.addEventListener('click',e=>{
  if(a=='refitS'){const s=normShip(S.ships[v]),order=['hemp','linen','canvas','silk'],ni=order.indexOf(s.sailMat)+1,cost=Math.round(T[s.t][1]*0.20);if(ni<order.length&&S.gold>=cost){const ns=order[ni];if(SHIP_SAILS[ns].cal&&p!==1&&cityTier(p).lv<4){toast('비단 혼합 돛은 칼리컷 또는 황금기 조선소에서 제작 가능합니다.','dn');return}S.gold-=cost;s.sailMat=ns;SFX.hammer();toast(`돛 교체: ${SHIP_SAILS[ns].n}`,'up');news(`⛵ ${T[s.t][0]} 돛을 ${SHIP_SAILS[ns].n}(으)로 교체했습니다.`)}}
  if(a==='selectFleet'){fleetSelIdx=Math.max(0,Math.min(S.ships.length-1,v));render();return}
  if(a==='setFlag'){if(v>=0&&v<S.ships.length){S.flagshipIdx=v;fleetSelIdx=v;SFX.bell();toast(`👑 ${T[S.ships[v].t][0]} 기함으로 지정!`,'gold');save();render();}return}
- if(a==='repShip'){const sp_=S.ships[v];if(!sp_)return;const rc=shipRepairCost(sp_);if(rc<=0)return;if(S.gold<rc){toast('금화가 부족합니다.','dn');return}S.gold-=rc;sp_.hullPct=100;SFX.hammer();toast(`🔧 ${T[sp_.t][0]} 수리 완료 (-${krw(rc)})`,'up');save();render();return}
- if(a==='repairAll'){const tr=fleetTotalRepairCost();if(tr<=0)return;if(S.gold<tr){toast('금화가 부족합니다.','dn');return}S.gold-=tr;for(const sp_ of S.ships)sp_.hullPct=100;SFX.hammer();toast(`🔧 전체 함선 일괄 수리 완료 (-${krw(tr)})`,'gold');save();render();return}
+ if(a==='repShip'){const sp_=S.ships[v];if(!sp_)return;const rc=shipRepairCost(sp_);if(rc<=0)return;if(S.gold<rc){toast('금화가 부족합니다.','dn');return}S.gold-=rc;sp_.hullPct=100;SFX.hammer();toast(`🔧 ${T[sp_.t][0]} 수리 완료 (-${f(rc)})`,'up');save();render();return}
+ if(a==='repairAll'){const tr=fleetTotalRepairCost();if(tr<=0)return;if(S.gold<tr){toast('금화가 부족합니다.','dn');return}S.gold-=tr;for(const sp_ of S.ships)sp_.hullPct=100;SFX.hammer();toast(`🔧 전체 함선 일괄 수리 완료 (-${f(tr)})`,'gold');save();render();return}
  if(a=='sold'){if(S.ships.length<2){toast('마지막 배는 매각할 수 없습니다.','dn');return}const sName=T[S.ships[v].t][0],gain=Math.round(T[S.ships[v].t][1]/2);S.gold+=gain;S.ships.splice(v,1);if(Number.isInteger(S.flagshipIdx)){if(S.flagshipIdx===v)S.flagshipIdx=0;else if(S.flagshipIdx>v)S.flagshipIdx--;}fleetSelIdx=Math.max(0,Math.min(S.ships.length-1,v));addMem(p,'ship','선박 매각',`${sName} 처분`,-4);SFX.coin();toast(`선박 매각 +${krw(gain)}`,'up')}
  if(a=='dep'){const x=Math.min(amt,Math.floor(S.gold));if(x){S.gold-=x;S.dep+=x;SFX.bank();toast(`예금 +${krw(x)}`,'up')}}
  if(a=='wd'){const x=Math.min(amt,S.dep);if(x){S.dep-=x;S.gold+=x;SFX.bank();toast(`인출 +${krw(x)}`,'gold')}}
  if(a=='borrow'){const x=Math.min(amt,limit());if(x){if(!S.loan)S.due=S.day+360;S.loan+=x;S.gold+=x;SFX.bank();toast(`대출 +${krw(x)}`,'dn');news(`${krw(x)} 대출`)}else{SFX.err();news('대출 한도가 없습니다.')}}
  if(a=='repay'){const x=Math.min(amt,S.gold,S.loan);if(x){S.loan-=x;S.gold-=x;if(S.loan<1){addMem(p,'bank','전액 상환','대출금을 깔끔히 완납',12);S.loan=0;S.strike=0}else addMem(p,'bank','성실 상환',`${krw(x)} 상환`,4);SFX.coin();toast(`상환 -${krw(x)}`,'up')}}
- if(a=='inv'){const n=Math.min(+t.dataset.n,1000-S.dev[v]),ic=invCost(S.dev[v],n);if(!n||S.gold<ic){toast('투자 자금이 부족합니다.','dn');return}S.gold-=ic;S.dev[v]+=n;SFX.invest();addMem(v,'bank','항구 투자',`${PORT[v]}에 ${krw(ic)} 투자`,n>=200?10:4);addMem(v,'port','항구 발전 기여',`발전도 ${S.dev[v]} 달성 기여`,n>=200?10:4);news(`🏛 ${PORT[v]} 발전도 ${S.dev[v]}`);if(S.dev[v]>=1000){SFX.bell();toast(`👑 ${PORT[v]} 히든 상품 출현!`,'gold');news(`👑 ${PORT[v]}에 히든 상품 출현!`)}else toast(`🏛 ${PORT[v]} 발전도 +${n}`,'gold')}
+ if(a=='inv'){const n=Math.min(+t.dataset.n,1000-S.dev[v]),c=invCost(S.dev[v],n);if(!n||S.gold<c){toast(`자금 ${krw(c)}가 부족합니다.`,'dn');return}S.gold-=c;S.dev[v]+=n;SFX.invest();addMem(v,'bank','항구 투자',`${PORT[v]}에 ${krw(c)} 투자`,n>=200?10:4);addMem(v,'port','항구 발전 기여',`발전도 ${S.dev[v]} 달성 기여`,n>=200?10:4);news(`🏛 ${PORT[v]} 발전도 ${S.dev[v]}`);if(S.dev[v]>=1000){SFX.bell();toast(`👑 ${PORT[v]} 히든 상품 출현!`,'gold');news(`👑 ${PORT[v]}에 히든 상품 출현!`)}else toast(`🏛 ${PORT[v]} 발전도 +${n}`,'gold')}
  if(a=='wait'){for(let i=0;i<10&&!S.over;i++)tick();last=null;toast('10일 경과 · 시세 변동','gold')}
  if(a=='innTier'){if(INN_TIERS[t.dataset.v])innTier=t.dataset.v;render();return}
  if(a=='innDays'){const dd=+t.dataset.v;if(INN_DAYS.includes(dd))innDays=dd;render();return}
