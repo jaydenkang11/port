@@ -1466,7 +1466,7 @@ main *{min-width:0}
   word-break:keep-all!important;overflow-wrap:break-word!important;line-height:1.18!important;
 }
 table.mkt{width:100%!important;table-layout:fixed!important}
-/* v75.2 Parchment 2-Row Trade Card List (Zero Horizontal Scroll at 360px-430px & Desktop) */
+/* v75.4 Parchment 2-Row Trade Card List (Zero Horizontal Scroll at 360px-430px & Desktop) */
 .mkt-list{
   display:flex;flex-direction:column;gap:6px;
   width:100%;max-width:100%;min-width:0;box-sizing:border-box;
@@ -1503,6 +1503,9 @@ table.mkt{width:100%!important;table-layout:fixed!important}
 .mkt-price-sub{font-size:.66rem;font-weight:600;color:var(--ink-soft);white-space:nowrap}
 .mkt-price-sub.pos{color:#1f6a37}
 .mkt-price-sub.neg{color:#8f2419}
+.mkt-obs-note{display:block;font-size:.64rem;color:#5a4326;font-weight:600;line-height:1.2;word-break:keep-all;min-width:0;max-width:100%}
+.mkt-obs-note.stale{color:#846a46;font-style:italic}
+.mkt-tariff-pill{display:inline-flex;align-items:center;padding:0 5px;border-radius:999px;font-size:.60rem;font-weight:700;background:rgba(138,98,20,.11);border:1px solid rgba(138,98,20,.30);color:#5c3d18;white-space:nowrap}
 .mkt-r2{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   padding-top:5px;border-top:1px dashed rgba(138,98,20,.28);
@@ -1524,6 +1527,39 @@ table.mkt{width:100%!important;table-layout:fixed!important}
   color:#2b5329;background:rgba(43,83,41,.11);border:1px solid rgba(43,83,41,.3);
   border-radius:4px;padding:1px 4px;white-space:nowrap;
 }
+.mkt-mono-pill{
+  display:inline-flex;align-items:center;gap:2px;
+  font-size:.57rem;font-weight:700;line-height:1.15;
+  color:#7a4408;background:rgba(158,107,6,.14);
+  border:1px solid rgba(158,107,6,.42);
+  border-radius:4px;padding:1px 4px;white-space:nowrap;
+}
+.mkt-mono-pill.tight{color:#8f2419;background:rgba(155,40,26,.11);border-color:rgba(155,40,26,.38)}
+.mkt-mono-pill.open{color:#235b32;background:rgba(43,107,62,.11);border-color:rgba(43,107,62,.36)}
+.bank-meta-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+  width:100%;box-sizing:border-box;
+}
+.bank-meta-cell{
+  display:flex;flex-direction:column;gap:1px;
+  padding:5px 7px;border-radius:6px;
+  background:rgba(255,249,232,.66);
+  border:1px solid rgba(138,98,20,.28);
+  min-width:0;box-sizing:border-box;word-break:keep-all;
+}
+.bank-meta-cell small{font-size:.62rem;color:var(--ink-soft);font-weight:600}
+.bank-meta-cell b{font-size:.78rem;color:var(--wood);font-variant-numeric:tabular-nums}
+.bank-meta-cell b.neg{color:#8f2419}
+.bank-meta-cell b.pos{color:#1f6a37}
+.bank-status-note{
+  margin-top:5px;padding:5px 7px;border-radius:6px;font-size:.71rem;line-height:1.35;
+  background:rgba(244,228,186,.58);border:1px solid rgba(138,98,20,.30);
+  color:#4f351f;word-break:keep-all;
+}
+.bank-status-note.warn{
+  background:rgba(155,40,26,.09);border-color:rgba(155,40,26,.38);color:#7a1f16;
+}
+
 @media(max-width:430px){
   .mkt-card{padding:6px 7px;gap:4px}
   .mkt-r1 .item-ico.good-ico-wrap,.mkt-r1 .good-thumb{width:40px!important;height:40px!important}
@@ -2768,8 +2804,9 @@ const routeDays=(from,to)=>{
 const routeFee=(from,to)=>{
   if(to===1||from===1)return indiaFee(from,to);
   const d=routeDays(from,to);
-  const baseFee=cap()<=30?20:20+Math.min(25,Math.max(0,Math.round((cap()-24)*0.45)));
-  return Math.round((baseFee+d*(0.50+0.12*cap()))*(hasOff('doc')?0.82:1));
+  const c=cap();
+  const baseFee=c<=12?8:c<=20?13:c<=30?18:18+Math.min(25,Math.max(0,Math.round((c-24)*0.45)));
+  return Math.round((baseFee+d*(0.30+0.10*c))*(hasOff('doc')?0.82:1));
 };
 function indiaGate(){
   const shipOk=S.ships.some(s=>s.t>=3);
@@ -3109,7 +3146,9 @@ const G=[
 // 구버전(20품목) 세이브 호환 매핑: 구 인덱스 -> 신 인덱스
 const OLD_MAP={0:0,1:1,2:2,3:3,6:4,9:5,10:6,11:7,14:8,15:9,16:10,18:11};
 // [이름, 값, 적재, 속력]
-const T=[['소형 바르카',2500,24,4,60,10],['타르타나',9000,42,5.5,95,16],['카라벨 라티나',32000,80,7,130,24],['나오',150000,200,6,220,45],['갤리온',320000,340,6,320,65],['프리깃',420000,220,9,260,55],['대형 갤리온',650000,560,5,440,80],['플류트',115000,480,4.2,240,32],['전열함급 무역선',1200000,900,8,650,120],['황실 쾌속 클리퍼',2500000,780,12.5,760,145],['비룡 보물선',3500000,1450,8.5,1150,180],['황금 왕실 기함',5000000,1300,11.5,1350,210],['베네치아 상선 갤리',240000,260,8.8,280,72],['지중해형 라틴 삼각범 다우',175000,210,9.2,230,44],['대형 갤리아스급 무장 상선',780000,640,6.2,560,98]];
+const STARTER_SHIP_IDX=15; // v75.4: 리우토(10t) — indices 0..14 preserved for safe v74.5-v75.3 save migration
+const COASTAL_LADDER=[15,0,1]; // 리우토(10t) -> 바르카(18t) -> 타르타나(25t)
+const T=[['바르카',2200,18,4.3,52,9],['타르타나',5200,25,5.2,75,12],['카라벨 라티나',32000,80,7,130,24],['나오',150000,200,6,220,45],['갤리온',320000,340,6,320,65],['프리깃',420000,220,9,260,55],['대형 갤리온',650000,560,5,440,80],['플류트',115000,480,4.2,240,32],['전열함급 무역선',1200000,900,8,650,120],['황실 쾌속 클리퍼',2500000,780,12.5,760,145],['비룡 보물선',3500000,1450,8.5,1150,180],['황금 왕실 기함',5000000,1300,11.5,1350,210],['베네치아 상선 갤리',240000,260,8.8,280,72],['지중해형 라틴 삼각범 다우',175000,210,9.2,230,44],['대형 갤리아스급 무장 상선',780000,640,6.2,560,98],['리우토',900,10,3.8,36,6]];
 // 이벤트 [이름, 설명, [[품목,항구,배율]], 항해일 배율]
 const EV=[['대서양의 대폭풍','향신료 선단이 막혀 리스본 향신료 극심한 품귀',[[9,0,2.8],[10,0,2.6]],1.1],
 ['유럽의 페스트','약재로 쓰는 향신료 극심한 품귀',[[9,0,2.5],[10,0,3.0]],1],
@@ -3668,10 +3707,10 @@ const cityPop=p=>{
   const scale=0.65+(cityProsp(p)/100)*0.85;
   return Math.round(m.basePop*scale/100)*100;
 };
-const ABS_SHIP_SCALE=[0.52,0.72,0.96,1.26,1.54,1.40,1.62,1.66,1.74,1.82,1.90,2.00,1.46,1.34,1.70];
+const ABS_SHIP_SCALE=[0.52,0.72,0.96,1.26,1.54,1.40,1.62,1.66,1.74,1.82,1.90,2.00,1.46,1.34,1.70,0.44];
 const SHIP_SPECS=[
-  {l:9,h:6,w:12},   // 0 소형 바르카
-  {l:15,h:11,w:38}, // 1 타르타나
+  {l:9,h:6,w:12},   // 0 바르카
+  {l:13,h:10,w:22}, // 1 타르타나
   {l:21,h:15,w:75}, // 2 카라벨 라티나
   {l:28,h:22,w:160},// 3 나오
   {l:39,h:30,w:460},// 4 갤리온
@@ -3684,7 +3723,8 @@ const SHIP_SPECS=[
   {l:54,h:42,w:1100},// 11 황금 왕실 기함 (꿈의 최상위 기함)
   {l:40,h:24,w:420}, // 12 베네치아 상선 갤리 (베네치아 전용)
   {l:32,h:25,w:260}, // 13 지중해형 라틴 삼각범 다우 (알렉산드리아 전용)
-  {l:49,h:37,w:820}  // 14 대형 갤리아스급 무장 상선 (이스탄불 전용)
+  {l:49,h:37,w:820}, // 14 대형 갤리아스급 무장 상선 (이스탄불 전용)
+  {l:7,h:5,w:8}      // 15 리우토 (리구리아·카탈루냐 연안 소형 삼각돛)
 ];
 function shipSpecTag(t){const sp=SHIP_SPECS[t]||SHIP_SPECS[0];return `길이 ${sp.l}m · 높이 ${sp.h}m · ${sp.w}톤`;}
 /* ── v16: Ship Material Visuals & Click-to-Inspect Shipyard Master ── */
@@ -3721,7 +3761,11 @@ const SHIP_LORE=[
   '왕실 함대 기함으로나 쓰일 최상급 거함이다. 화물·내구·속력 어느 하나 빠지지 않지만 주머니와 명성이 뒷받침돼야 주인이 될 수 있어.',
   '대양의 바람을 찢고 달리는 전설의 쾌속 클리퍼다. 현존 최고의 항해 속도를 자랑하며, 장거리 무역 시간을 극적으로 단축한다.',
   '동방의 용두와 붉은 대나무 돛을 단 보물선이다. 압도적인 적재량과 태풍도 튕겨내는 거대한 선체로 한 번의 항해로 거부가 된다.',
-  '황금 장식과 왕실 문장을 두른 꿈의 최상위 기함이다. 적재·속력·내구 모든 면에서 바다의 정점에 선 단 하나의 전설이지.'
+  '황금 장식과 왕실 문장을 두른 꿈의 최상위 기함이다. 적재·속력·내구 모든 면에서 바다의 정점에 선 단 하나의 전설이지.',
+  '베네치아 전용 쾌속 상선 갤리다. 돛과 노를 겸해 무풍지대에서도 꾸준하다.',
+  '알렉산드리아 연안을 누비는 날렵한 삼각범 다우다.',
+  '오스만 해역을 호령하는 중장 갑판의 갤리아스급 상선이다.',
+  '리구리아와 카탈루냐 해안을 오가던 10t급 작은 삼각돛 연안선이다. 짐은 적지만 항비와 보급이 가벼워 첫 밑천을 모으기에 알맞다.'
 ];
 function inspectShipText(p,k,wId,sId){
   const t=T[k]||T[0],sp=SHIP_SPECS[k]||SHIP_SPECS[0];
@@ -3879,7 +3923,7 @@ const SHIP_SAILS={
 };
 
 /* ── v17: Build Orders (신조 건조), Used Market (중고 매입), Dream Ships & Roles ── */
-const SHIP_BUILD_DAYS=[14,24,38,75,105,92,140,68,185,230,270,320,88,72,155];
+const SHIP_BUILD_DAYS=[14,20,38,75,105,92,140,68,185,230,270,320,88,72,155,9];
 /* ── v19: Drydock Backdrop, True Proportional Scale & 7-Step Custom Commissioning ── */
 const DOCK_BG_URI='./assets/media/media_007_ccf6b6420785.webp';
 function shipLenPct(k){
@@ -3892,7 +3936,7 @@ const MAST_OPTS={
   3:{n:'3본 돛대',spd:1.10,agil:0.97,costMul:0.14,days:10,desc:'원양 속력 상승, 숙련 조타 필요'},
   4:{n:'4본 돛대',spd:1.20,agil:0.92,costMul:0.24,days:18,desc:'최대 추진력, 강풍 시 관리 까다로움'}
 };
-function maxMastsFor(k){return k<=0?1:k<=1?2:k<=3?3:4;}
+function maxMastsFor(k){return (k===15||k<=0)?1:k<=1?2:k<=3?3:4;}
 const SAIL_TYPES={
   lateen:{id:'lateen',n:'삼각 돛 (라티나)',spd:0.98,stormRes:1.06,costMul:0.04,days:3,desc:'역풍·연안 기동성 우수'},
   square:{id:'square',n:'사각 돛 (스퀘어)',spd:1.08,stormRes:0.96,costMul:0.05,days:4,desc:'순풍 최고 속력 특화'},
@@ -3997,7 +4041,8 @@ const SHIP_ROLE=[
   '연안 소형','균형','고속 특화','균형','방어·폭풍 특화',
   '고속 특화','화물 특화','화물 특화','방어·폭풍 특화',
   '전설 · 고속 특화','전설 · 화물·내구','전설 기함',
-  '베네치아 전용 · 쾌속 갤리','알렉산드리아 전용 · 민첩 삼각범','이스탄불 전용 · 중장 화물·방어'
+  '베네치아 전용 · 쾌속 갤리','알렉산드리아 전용 · 민첩 삼각범','이스탄불 전용 · 중장 화물·방어',
+  '연안 입문 · 삼각돛'
 ];
 function shipyardSkill(p){
   const base=(p===0||p===1||p===3||p===4||p===7)?3:2;
@@ -4013,7 +4058,7 @@ function _v63ShipProgressOK(k){
   const rk=(typeof rank==='function')?rank():0;
   const tr=(typeof S!=='undefined'&&S&&Number.isFinite(S.trades))?S.trades:0;
   const g=(typeof S!=='undefined'&&S&&Number.isFinite(S.gold))?S.gold:0;
-  if(k<=1)return{ok:true,why:''};
+  if(k===15||k<=1)return{ok:true,why:''};
   if(k===2)return(rk>=1||tr>=6)?{ok:true,why:''}:{ok:false,why:'소상인 또는 거래 6회+'};
   if(k===7)return(rk>=1||tr>=12||g>=80000)?{ok:true,why:''}:{ok:false,why:'거래 12회+ 또는 8만 D'};
   if(k===3)return(rk>=1||tr>=15||g>=100000)?{ok:true,why:''}:{ok:false,why:'거래 15회+ 또는 10만 D'};
@@ -4033,7 +4078,7 @@ function canBuildShipAt(p,k){
   const lv=cityTier(p).lv;
   const prog=_v63ShipProgressOK(k);
   if(!prog.ok)return prog;
-  if(k<=1)return{ok:true,why:''};
+  if(k===15||k<=1)return{ok:true,why:''};
   if(k===2)return lv>=2?{ok:true,why:''}:{ok:false,why:'도시 Lv.2+'};
   if(k<=5)return lv>=3?{ok:true,why:''}:{ok:false,why:'도시 Lv.3+'};
   if(k<=8)return(lv>=3&&(p===0||p===1||p===3||p===4||p===7))||lv>=4?{ok:true,why:''}:{ok:false,why:'대도시 Lv.3~4'};
@@ -4051,9 +4096,9 @@ function usedStockForPort(p){
     if(p===2&&k>3)continue;
     if(_v63ShipProgressOK(k).ok)eligible.push(k);
   }
-  const pool=eligible.length?eligible:[0,1];
+  const pool=eligible.length?eligible:[15,0,1];
   const picks=[];
-  for(const starter of [0,1]){
+  for(const starter of [15,0,1]){
     if(pool.includes(starter))picks.push(starter);
   }
   const rest=pool.filter(k=>!picks.includes(k));
@@ -4150,7 +4195,7 @@ const days=()=>Math.round(270/speed()*S.ev.reduce((m,e)=>m*EV[e.i][3],1));
 const mono=(p,i)=>S.vol[p][i]/(S.vol[p][i]+scap(p,i)*1.5);
 const cargoVal=()=>Object.values(S.cargo).reduce((a,c)=>a+c.q*c.cost,0);
 const net=()=>S.gold+S.dep+cargoVal()+S.ships.reduce((a,s)=>a+T[s.t][1]/2,0)-S.loan;
-const limit=()=>{const pm=(0.70+(cityProsp(S.port)/100)*0.55)*(S.port===5?1.20:1);return Math.floor(Math.max(0,(3000+rank()*10000+Math.max(0,net())*.5)*pm-S.loan))};
+const limit=()=>typeof LweBank==='object'&&LweBank.creditLimit?LweBank.creditLimit():Math.floor(Math.max(0,S.ships.reduce((a,s)=>a+T[s.t][1]*0.5,0)*0.45-S.loan));
 const dateStr=()=>{const d=new Date(Date.UTC(1522,2,1+S.day));return`${d.getUTCMonth()+1}/${d.getUTCDate()}`};
 function news(t){const d=new Date(Date.UTC(1522,2,1+S.day));S.log.unshift(`${d.getUTCMonth()+1}/${d.getUTCDate()} ${t}`);S.log.length=Math.min(S.log.length,60)}
 function nextEv(){return{i:int(0,EV.length-1),at:S.day+int(12,35)}}
@@ -4237,10 +4282,10 @@ function ensureMedStock(){
   });
 }
 function fresh(){
-  S={aff:PORT.map(()=>0),deal:PORT.map(()=>null),cool:{},req:PORT.map(()=>null),mem:PORT.map(()=>null),crew:6,crewMorale:75,exp:8,officers:[],patrons:{},indiaUnlocked:false,medTrips:0,insure:false,lastSeen:{},cityProsp:PORT.map((_,i)=>CITY_META[i].baseProsp),history:{lastVoy:null,lastBigTrade:null,stormsSurvived:0,totalProfit:0,investedCities:{},voyCount:0},mood:'평온',day:0,gold:250,mktRipples:[],firstIndiaCargo:false,routeHeat:{},tradeHist:[],recentLines:[],lw:null,dep:0,loan:0,due:0,strike:0,xp:0,port:0,ships:[{t:0,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}],cargo:{},m:two(()=>1),n:two(()=>rnd(.94,1.06)),st:two(g=>g[5]),vol:two(()=>0),cd:two(()=>0),dev:PORT.map(()=>0),ev:[],log:[],voy:null,over:0};
+  S={saveVer:'v75.4',aff:PORT.map(()=>0),deal:PORT.map(()=>null),cool:{},req:PORT.map(()=>null),mem:PORT.map(()=>null),crew:4,crewMorale:75,exp:8,officers:[],patrons:{},indiaUnlocked:false,medTrips:0,insure:false,lastSeen:{},priceObs:{},routeBest:{},analysisWins:0,milestones:{firstProfit:false,firstUpgrade:false,firstRepaid:false,seenStarterHull:true},cityProsp:PORT.map((_,i)=>CITY_META[i].baseProsp),history:{lastVoy:null,lastBigTrade:null,stormsSurvived:0,totalProfit:0,investedCities:{},voyCount:0},mood:'평온',day:0,gold:350,mktRipples:[],firstIndiaCargo:false,routeHeat:{},tradeHist:[],recentLines:[],lw:null,dep:0,loan:0,due:0,strike:0,repaidCount:0,creditFrozen:false,loanOverdue:false,overdueDays:0,seizureCount:0,loanRate:0.022,loanTerm:240,xp:0,port:0,ships:[{t:STARTER_SHIP_IDX,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}],cargo:{},m:two(()=>1),n:two(()=>rnd(.94,1.06)),st:two(g=>g[5]),vol:two(()=>0),cd:two(()=>0),dev:PORT.map(()=>0),ev:[],log:[],voy:null,over:0};
   S.hist=two((g,i,p)=>{const base=(g[1]==p?g[3]:g[4])*S.m[p][i]*S.n[p][i];return[Math.round(base*rnd(.94,1.06)),Math.round(base)]});
-  S.npcMem={};S.next=nextEv();prevGold=250;voyPaused=false;ensureMedStock();if(typeof WorldStateManager==='object'&&WorldStateManager.ensure)WorldStateManager.ensure();
-  news('리스본에서 첫 장사를 시작합니다. 세비야·제노바에서 밑천과 숙련도를 쌓아 인도(칼리컷) 원정에 도전하세요!')
+  S.npcMem={};S.next=nextEv();prevGold=350;voyPaused=false;ensureMedStock();if(typeof WorldStateManager==='object'&&WorldStateManager.ensure)WorldStateManager.ensure();if(typeof recordPriceObs==='function')recordPriceObs(0);
+  news('리스본 부두에서 10t급 리우토 한 척으로 첫 장사를 시작합니다. 가까운 연안 항구를 돌며 시세와 계절을 살펴 밑천을 모으십시오.')
 }
 function save(){lsSet(KEY,JSON.stringify(S))}
 // 자연 자동 협상: 상인과의 관계 + 선장/항해사 교역 숙련도 + 거래 노련함 (동일 항구 차익거래 불가 가드 유지)
@@ -4289,13 +4334,84 @@ const seasonMult=(i)=>{const sk=(typeof curSeason==='function'?curSeason():{k:'s
 const stockInfo=(p,i)=>{const r=Math.max(0,(S.st&&S.st[p]?S.st[p][i]:0)/Math.max(1,scap(p,i)));if(r<0.35)return{m:1.14,lbl:'귀함',cls:'neg'};if(r>0.85)return{m:0.93,lbl:'풍부',cls:'pos'};return{m:1,lbl:'보통',cls:''}};
 const shipHull=s=>T[s.t][4]||(60+s.t*45);
 const shipMaxCrew=s=>T[s.t][5]||(10+s.t*8);
-const voyageRisk=()=>{const fs=flagship?flagship():S.ships[0];const st=fs?fs.t:0;const sk=(typeof curSeason==='function'?curSeason():{k:'spring'}).k;let r=(st===0?38:st===1?24:st===2?16:10)+(sk==='winter'?18:sk==='autumn'?8:0)-(Math.min(20,Math.floor((S.exp||0)/5)));return Math.max(5,Math.min(68,Math.round(r)))};
-const recordLastSeen=()=>{S.lastSeen=S.lastSeen||{};const p=S.port;S.lastSeen[p]=S.lastSeen[p]||{};for(let i=0;i<G.length;i++){S.lastSeen[p][i]=Math.round(quote(i,1,1).u)}};
+const voyageRisk=()=>{const fs=flagship?flagship():S.ships[0];const st=fs?fs.t:STARTER_SHIP_IDX;const sk=(typeof curSeason==='function'?curSeason():{k:'spring'}).k;let r=(st===STARTER_SHIP_IDX?42:st===0?32:st===1?22:st===2?16:10)+(sk==='winter'?18:sk==='autumn'?8:0)-(Math.min(20,Math.floor((S.exp||0)/5)));return Math.max(5,Math.min(68,Math.round(r)))};
+const recordLastSeen=()=>{S.lastSeen=S.lastSeen||{};const p=S.port;S.lastSeen[p]=S.lastSeen[p]||{};for(let i=0;i<G.length;i++){S.lastSeen[p][i]=Math.round(quote(i,1,1).u)}if(typeof recordPriceObs==='function')recordPriceObs(p);};
+function recordPriceObs(portIdx){
+  if(!S||!Number.isInteger(portIdx)||portIdx<0||portIdx>=PORT.length)return;
+  if(!S.priceObs||typeof S.priceObs!=='object')S.priceObs={};
+  const prevPort=S.port;
+  // Strictly record only the port the player is physically at right now (never leak unvisited ports)
+  if(portIdx!==prevPort)return;
+  if(!S.vol||!S.vol[portIdx]||!S.st||!S.st[portIdx])return;
+  S.priceObs[portIdx]=S.priceObs[portIdx]||{};
+  for(let i=0;i<G.length;i++){
+    const bQ=canBuyAt(portIdx,i)?Math.round(quote(i,1,1).u):null;
+    const sQ=Math.round(quote(i,1,0).u);
+    S.priceObs[portIdx][i]={buy:bQ,sell:sQ,day:S.day||0,qty:Math.round((S.st&&S.st[portIdx]&&S.st[portIdx][i])||0)};
+  }
+}
+function priceObsBestOther(curPort,goodIdx,mode){
+  if(!S||!S.priceObs||typeof S.priceObs!=='object')return null;
+  let best=null;
+  for(const pk of Object.keys(S.priceObs)){
+    const p=+pk;
+    if(!Number.isInteger(p)||p===curPort||p<0||p>=PORT.length)continue;
+    const rec=S.priceObs[p]&&S.priceObs[p][goodIdx];
+    if(!rec||!Number.isFinite(rec.day))continue;
+    const val=mode==='buy'?rec.sell:rec.buy;
+    if(!Number.isFinite(val)||val<=0)continue;
+    const age=Math.max(0,(S.day||0)-rec.day);
+    if(!best||(mode==='buy'?val>best.val:val<best.val)){
+      best={port:p,portName:PORT[p],val,day:rec.day,age,stale:age>45};
+    }
+  }
+  return best;
+}
+function evaluateTradeSignals(p,i,originPort,buyUnit){
+  const signals=[];
+  // 1) Observed price memory differential across visited ports (aged within 60 days)
+  const obsHere=S.priceObs&&S.priceObs[p]&&S.priceObs[p][i];
+  const obsOrig=(Number.isInteger(originPort)&&originPort>=0&&originPort!==p&&S.priceObs&&S.priceObs[originPort])?S.priceObs[originPort][i]:null;
+  const bestAlt=priceObsBestOther(p,i,'sell');
+  if(obsOrig&&Number.isFinite(obsOrig.buy)&&((S.day||0)-obsOrig.day)<=60){
+    const curSell=Math.round(quote(i,1,0).u);
+    if(curSell>obsOrig.buy*1.08)signals.push('priceMemory');
+  }else if(bestAlt&&!bestAlt.stale&&buyUnit>0&&Math.round(quote(i,1,0).u)>bestAlt.val*1.08){
+    signals.push('priceMemory');
+  }else if(obsHere&&Number.isFinite(obsHere.sell)&&((S.day||0)-obsHere.day)<=60&&buyUnit>0&&obsHere.sell>buyUnit*1.08){
+    signals.push('priceMemory');
+  }
+  // 2) Origin/destination stock or village hinterland state
+  const stR=(S.st&&S.st[p])?(S.st[p][i]/Math.max(1,scap(p,i))):0.5;
+  let villageSignal=false;
+  if(S.lw&&S.lw.villages){
+    for(const vk of Object.keys(S.lw.villages)){
+      const v=S.lw.villages[vk];
+      if(!v)continue;
+      if((v.portId===p||v.portId===originPort)&&(v.harvestState==='poor'||v.harvestState==='bumper'||v.foodStatus==='scarce'||v.foodStatus==='abundant')){
+        villageSignal=true;break;
+      }
+    }
+  }
+  if(stR<0.45||villageSignal)signals.push('stockVillage');
+  // 3) Seasonal alignment
+  const sm=seasonMult(i).m;
+  if(sm>=1.08||(Number.isInteger(originPort)&&sm<=0.94))signals.push('season');
+  // 4) Market flow & unsaturated route heat
+  const rh=routeHeatVal(p,i);
+  const hasFavRipple=Array.isArray(S.mktRipples)&&S.mktRipples.some(r=>r&&r.expireDay>S.day&&r.i===i&&((r.p===p&&r.kind==='buy')||(r.p===originPort&&r.kind==='sell')));
+  if(rh<1.15||hasFavRipple)signals.push('flowHeat');
+  // 5) Active rumor (delayed hearsay) or historical/market event
+  const hasEv=Array.isArray(S.ev)&&S.ev.some(e=>e&&e.end>S.day&&EV[e.i]&&EV[e.i][2].some(([gi,gp,mult])=>gi===i&&gp===p&&mult>1.1));
+  const hasRum=Boolean((typeof findRumorForPort==='function'&&findRumorForPort(p)&&findRumorForPort(p).i===i)||(S.lw&&S.lw.rumors&&Object.values(S.lw.rumors).some(r=>r&&r.topicGoodIdx===i&&(r.originPortId===p||r.originPortId===originPort))));
+  if(hasEv||hasRum)signals.push('rumorEvent');
+  return{count:signals.length,signals};
+}
 const insFee=()=>Math.max(10,Math.round(cargoVal()*0.04));
 const stevedorePerTon=i=>{const b=G[i][3];return b<=15?0.25:(b<=80?0.45:0.75);};
 function quote(i,q,buy){const p=S.port,g=G[i],r=rank(),mo=mono(p,i)>=.6,x=(buy?0.40:0.24)*q/Math.max(1,buy?scap(p,i):Math.max(scap(p,i),g[5]*1.15)),ng=autoNeg(p);
  const baseP=(MED_PRICE[p]&&Number.isFinite(MED_PRICE[p][i]))?Math.round(g[3]*MED_PRICE[p][i]):(HOME_PRICE_01[p]&&Number.isFinite(HOME_PRICE_01[p][i])?Math.round(g[3]*HOME_PRICE_01[p][i]):(g[1]==p?g[3]:g[4]));const raw=baseP*S.m[p][i]*S.n[p][i]*evm(p,i)*seasonMult(i).m*stockInfo(p,i).m*routeHeatMult(p,i,buy);
- const bu=raw*1.05*(1-.02*r)*(g[1]==p&&g[2]==1?1-.15*S.dev[p]/1000:1)*(mo?.95:1)*(1-ng.buyDisc);
+ const _monoT=(typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(p,i):{active:false,surcharge:0,quota:null,remaining:Infinity,faction:'',tier:0};const _monoSur=buy?(_monoT.surcharge||0):0;const bu=raw*1.05*(1-.02*r)*(g[1]==p&&g[2]==1?1-.15*S.dev[p]/1000:1)*(mo?.95:1)*(1-ng.buyDisc)*(1+_monoSur);
  const _fiM=buy?1:firstIndiaBonusMult(p,i),_waM=buy?1:wineAgeMult(i);
  let u=buy?bu:raw*.95*(1+.02*r)*(mo?1.1:1)*(1+ng.sellBonus);
  if(!buy)u=Math.min(u,Math.max(0,Math.floor(bu*.94)));
@@ -4304,15 +4420,21 @@ function quote(i,q,buy){const p=S.port,g=G[i],r=rank(),mo=mono(p,i)>=.6,x=(buy?0
  const steve=Math.round(stevedorePerTon(i)*q);
  let total=buy?Math.round(amt*(1+tr))+steve:Math.max(0,Math.round(amt*(1-tr))-steve);
  if(!buy&&_fiM===1&&_waM===1){const buAmt=bu*q*(1+1/(1+x))/2,buTr=Math.max(.01,.05-.008*r)+Math.min(.08,buAmt/600000),buTotal=Math.round(buAmt*(1+buTr))+steve;total=Math.min(total,Math.max(0,Math.min(buTotal-1,Math.floor(buTotal*.94))))}
- return{u,tax:amt*tr,steve,total,m:buy?S.m[p][i]*(1+x):S.m[p][i]/(1+x)}}
-function maxBuy(i){let a=0,b=Math.max(0,Math.min(cap()-used(),Math.floor(S.st[S.port][i])));while(a<b){const c=Math.ceil((a+b)/2);quote(i,c,1).total<=S.gold?a=c:b=c-1}return a}
-function trade(i,q,buy){const p=S.port,c=S.cargo[i]||{q:0,cost:0};q=Math.min(q,buy?maxBuy(i):c.q);if(q<1){SFX.err();const a_=addr(p,'trade');return say(p
- ?(buy?(used()>=cap()?`${a_}, 배가 터지겠네! 조선소나 가든가 먼저 좀 팔고 오게.`:S.st[p][i]<1?`어이쿠, 그 물건은 벌써 바닥났어. 며칠 뒤에 다시 들러 줘.`:`그 주머니 사정으론 어림없지! 은행에라도 잠깐 다녀오지 그러나.`):`없는 물건을 어떻게 팔라는 거야, ${a_}!`)
- :(buy?(used()>=cap()?`어허 ${a_}, 배가 이미 꽉 찼구먼! 조선소에 가거나 먼저 팔게나.`:S.st[p][i]<1?`그 물건은 창고가 텅 비었네. 며칠 묵었다 다시 오게.`:`그 푼돈으론 어림없지. ${npcMeta(p,'bank').name}한테라도 다녀오게나.`):`없는 물건을 팔 수는 없는 노릇이지, ${a_}!`),-1)}
+ return{u,tax:amt*tr,steve,total,monoSurcharge:_monoSur,monoQuota:_monoT.quota,monoRemaining:_monoT.remaining,monoFaction:_monoT.faction,m:buy?S.m[p][i]*(1+x):S.m[p][i]/(1+x)}}
+function maxBuy(i){const _mt=(typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(S.port,i):null;const _qLim=(_mt&&_mt.active&&Number.isFinite(_mt.remaining))?_mt.remaining:Infinity;let a=0,b=Math.max(0,Math.min(cap()-used(),Math.floor(S.st[S.port][i]),_qLim));while(a<b){const c=Math.ceil((a+b)/2);quote(i,c,1).total<=S.gold?a=c:b=c-1}return a}
+function trade(i,q,buy){const p=S.port,c=S.cargo[i]||{q:0,cost:0};q=Math.min(q,buy?maxBuy(i):c.q);if(q<1){SFX.err();const a_=addr(p,'trade'),_mt=(buy&&typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(p,i):null;if(buy&&_mt&&_mt.active&&_mt.remaining<1){return say(`${a_}, ${PORT[p]}의 ${_mt.faction||'중계 조합'} 규약 때문에 이번 주기 ${_josa(G[i][0],'은는')} ${f(_mt.quota)}t까지만 내줄 수 있소. 신용을 쌓아 허가를 얻거나 주기가 지나길 기다리시오.`,-1);}return say(buy?(used()>=cap()?`어허 ${a_}, 배가 이미 꽉 찼구먼! 조선소에 가거나 먼저 팔게나.`:S.st[p][i]<1?`그 물건은 창고가 텅 비었네. 며칠 묵었다 다시 오게.`:`그 푼돈으론 어림없지. ${npcMeta(p,'bank').name}한테라도 다녀오게나.`):`없는 물건을 팔 수는 없는 노릇이지, ${a_}!`,-1)}
  const o=quote(i,q,buy),was=mono(p,i)>=.6,gain=buy?0:o.total-c.cost*q,r0=rank();
- if(buy){S.gold-=o.total;c.cost=(c.cost*c.q+o.total)/(c.q+q);c.q+=q;if(p===1&&isIndiaOriginGood(i))c.fromIndia=true;if((i===2||i===4)&&typeof c.seaDays!=='number')c.seaDays=0;S.st[p][i]-=q;S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;SFX.coin();toast(`-${krw(o.total)} (${G[i][0]} ${f(q)}t)`,'dn')}
- else{const _didFI=(p===0&&!S.firstIndiaCargo&&c.fromIndia&&isIndiaOriginGood(i));const _waDays=(i===2||i===4)?(c.seaDays||0):0;S.gold+=o.total;c.q-=q;if(c.q<=0){c.fromIndia=false;c.seaDays=0;}if(_didFI){S.firstIndiaCargo=true;SFX.bell();toast('첫 인도 직항 화물 입고!','gold');news(`벨렝 탑의 종소리가 울려 퍼진다! 인도의 ${G[i][0]}을 직항으로 들여온 첫 선단이라 리스본 상인들이 다투어 높은 값을 불렀소.`);}else if(_waDays>=30){toast(`원양 숙성 ${G[i][0]} (${_waDays}일)`,'gold');news(`긴 원양 항해(${_waDays}일)를 거치며 ${G[i][0]}이 깊게 숙성되어 항구 상인들이 귀한 값을 치렀소.`);}S.st[p][i]=Math.min(scap(p,i)*1.8,Math.round((S.st[p][i]||0)+q*0.85));S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;if(gain>0)SFX.profit();else SFX.loss();toast(`+${krw(o.total)}`+(gain>0?` (순익 +${krw(gain)})`:gain<0?` (손실 ${krw(gain)})`:''),gain>=0?'up':'dn');
-  if(gain>0){S.history=S.history||{};S.history.totalProfit=(S.history.totalProfit||0)+Math.round(gain);if(!S.history.lastBigTrade||gain>=S.history.lastBigTrade.gain)S.history.lastBigTrade={p,item:G[i][0],q,gain:Math.round(gain),day:S.day};checkCluePayoff(p,i,gain);const r=rank();S.xp+=Math.round(gain/100);if(rank()>r){SFX.bell();toast(`🎖 ${RANK[rank()]} 승급!`,'gold');news(`🎖 ${RANK[rank()]}(으)로 승급! 매매가와 관세 혜택이 늘었습니다.`)}}}
+ if(buy){S.gold-=o.total;c.cost=(c.cost*c.q+o.total)/(c.q+q);c.q+=q;if(!Number.isInteger(c.originPort))c.originPort=p;if(p===1&&isIndiaOriginGood(i))c.fromIndia=true;if((i===2||i===4)&&typeof c.seaDays!=='number')c.seaDays=0;S.st[p][i]-=q;S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;SFX.coin();toast(`-${krw(o.total)} (${G[i][0]} ${f(q)}t)`,'dn')}
+  else{const _origP=Number.isInteger(c.originPort)?c.originPort:p;const _buyBasis=Math.round(c.cost*q);const _didFI=(p===0&&!S.firstIndiaCargo&&c.fromIndia&&isIndiaOriginGood(i));const _waDays=(i===2||i===4)?(c.seaDays||0):0;S.gold+=o.total;c.q-=q;if(c.q<=0){c.fromIndia=false;c.seaDays=0;delete c.originPort;}if(_didFI){S.firstIndiaCargo=true;SFX.bell();toast('첫 인도 직항 화물 입고','gold');news(`벨렝 탑의 종소리가 울려 퍼진다! 인도의 ${G[i][0]}을 직항으로 들여온 첫 선단이라 리스본 상인들이 다투어 높은 값을 불렀소.`);}else if(_waDays>=30){toast(`원양 숙성 ${G[i][0]} (${_waDays}일)`,'gold');news(`긴 원양 항해(${_waDays}일)를 거치며 ${G[i][0]}이 깊게 숙성되어 항구 상인들이 귀한 값을 치렀소.`);}S.st[p][i]=Math.min(scap(p,i)*1.8,Math.round((S.st[p][i]||0)+q*0.85));S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;
+   S.routeBest=S.routeBest||{};const _rbKey=`${_origP}->${p}:${i}`;const _prevRb=S.routeBest[_rbKey];const _gRnd=Math.round(gain);
+   let _cmpNote='';if(_prevRb&&Number.isFinite(_prevRb.bestGain)){if(_gRnd>_prevRb.bestGain)_cmpNote=' · 최고 기록 갱신';else _cmpNote=` · 이전 최고 ${_prevRb.bestGain>=0?'+':''}${krw(_prevRb.bestGain)}`;}
+   S.routeBest[_rbKey]={bestGain:Math.max(_prevRb?_prevRb.bestGain:-Infinity,_gRnd),bestUnitGain:Math.max(_prevRb?_prevRb.bestUnitGain:-Infinity,Math.round(gain/Math.max(1,q))),lastGain:_gRnd,day:S.day,qty:q};
+   if(gain>0)SFX.profit();else SFX.loss();toast(`원가 ${krw(_buyBasis)} → 순수령 ${krw(o.total)} (${gain>=0?'+':''}${krw(gain)}${_cmpNote})`,gain>=0?'up':'dn');
+   if(gain>0){S.milestones=S.milestones||{};if(!S.milestones.firstProfit){S.milestones.firstProfit=true;news(`첫 흑자 거래를 마쳤습니다. (${PORT[_origP]}→${PORT[p]} ${G[i][0]}, 순익 +${krw(gain)})`);}
+    S.history=S.history||{};S.history.totalProfit=(S.history.totalProfit||0)+_gRnd;if(!S.history.lastBigTrade||gain>=S.history.lastBigTrade.gain)S.history.lastBigTrade={p,item:G[i][0],q,gain:_gRnd,day:S.day};
+    const _sig=(typeof evaluateTradeSignals==='function')?evaluateTradeSignals(p,i,_origP,c.cost):{count:0,signals:[]};
+    if(_sig.count>=3){S.analysisWins=(S.analysisWins||0)+1;addMem(p,'trade','시세 안목',`${G[i][0]} 종합 판단 거래 (+${krw(gain)})`,2);if(S.lw&&S.lw.npcs&&S.lw.npcs[`npc_p${p}_trade`]){const _tn=S.lw.npcs[`npc_p${p}_trade`];if(Array.isArray(_tn.memories)){_tn.memories.unshift({day:S.day,kind:'market_insight',text:`${G[i][0]} 시세를 여러 각도로 짚어 이문을 남김`});if(_tn.memories.length>12)_tn.memories.length=12;}}const _ta=resolvePlayerAddress('trade',wealthTier(),rank());news(`${npcMeta(p,'trade').name}: "${_ta}, 이번 ${G[i][0]} 선택은 물량과 계절, 오가는 시세를 두루 살핀 솜씨구려. 셈이 밝소."`);}
+    checkCluePayoff(p,i,gain);const r=rank();S.xp+=Math.round(gain/100);if(rank()>r){SFX.bell();toast(`${RANK[rank()]} 승급`,'gold');news(`${RANK[rank()]}(으)로 승급했습니다. 매매가와 관세 혜택이 늘었습니다.`)}}}
  recordGoodTrade(i,q,p);S.m[p][i]=o.m;S.vol[p][i]+=q;if(buy&&S.st[p][i]<scap(p,i)*.1)S.vol[p][i]=Math.max(S.vol[p][i],scap(p,i)*3);
  react(i,q,buy,o.total,gain,rank()>r0);
  const churn=last&&last.i===i&&last.buy!==buy&&!buy&&gain<=0;
@@ -4335,15 +4457,18 @@ function trade(i,q,buy){const p=S.port,c=S.cargo[i]||{q:0,cost:0};q=Math.min(q,b
  S.tradeHist=Array.isArray(S.tradeHist)?S.tradeHist:[];
  S.tradeHist.unshift({p,i,kind:buy?'buy':'sell',qty:q,unit:Math.round(o.u),day:S.day});
   if(S.tradeHist.length>30)S.tradeHist.length=30;
+  if(typeof LweMonopoly==='object'&&LweMonopoly.recordTrade)LweMonopoly.recordTrade(p,i,q,buy);
+  if(typeof recordPriceObs==='function')recordPriceObs(p);
   if(typeof LwePersonEngine==='object'&&LwePersonEngine.onPlayerTrade)LwePersonEngine.onPlayerTrade(p,i,q,buy,Math.round(o.total),Math.round(gain));
  if(!was&&mono(p,i)>=.6){SFX.bell();toast(`👑 ${G[i][0]} 독점 상인!`,'gold');news(`👑 ${PORT[p]} ${G[i][0]} 독점 상인! 판매 +10%, 매입 -5%, 시세 조작 가능`)}}
-function month(){const _depR=S.port===5?1.008:1.006, _loanR=S.port===5?0.016:0.02;S.dep*=_depR;
+function month(){const _depR=S.port===5?1.008:1.006;const _loanR=(typeof LweBank==='object'&&LweBank.monthlyRate)?LweBank.monthlyRate(S.loan):(S.port===5?0.016:0.022);S.dep*=_depR;
  const fee=Math.round(cargoVal()*.005);S.gold=Math.max(0,S.gold-fee);if(fee)news(`화물 보관료 ${krw(fee)}`);
- if(S.loan<=0){S.strike=0;return}
- let due=S.loan*_loanR;const a=Math.min(S.gold,due);S.gold-=a;due-=a;const b=Math.min(S.dep,due);S.dep-=b;due-=b;
- const late=S.day>S.due;if(late)S.loan*=1.05;S.loan+=due;
- if(due>0||late){S.strike++;addMem(S.port,'bank',late?'대출 만기 초과':'이자 연체',`${late?'만기 초과':'이자 연체'} 경고 ${S.strike}/3`,-14);news(`⚠ ${late?'대출 만기 초과':'이자 연체'} 경고 ${S.strike}/3. 상환하지 않으면 파산합니다.`)}else{S.strike=0;addMem(S.port,'bank','','',2);news(`대출 이자 ${krw(a+b)} 납부`)}
- if(S.strike>=3)S.over=1;
+ if(S.loan<=0){S.strike=0;S.loanOverdue=false;S.overdueDays=0;return}
+ let due=Math.round(S.loan*_loanR);const a=Math.min(S.gold,due);S.gold-=a;due-=a;const b=Math.min(S.dep,due);S.dep-=b;due-=b;
+ const late=S.day>S.due;S.loan+=due;
+ if(due>0||late){S.strike=(S.strike||0)+1;if(late){S.loanOverdue=true;S.creditFrozen=true;}addMem(S.port,'bank',late?'대출 만기 초과':'이자 연체',`${late?'만기 초과':'이자 연체'} 경고 ${S.strike}/3`,-12);news(`[은행] ${late?'대출 만기 초과':'이자 연체'} 경고 ${S.strike}/3. 미상환 시 담보 선박이 압류될 수 있습니다.`)}else{S.strike=0;addMem(S.port,'bank','','',2);news(`대출 이자 ${krw(a+b)} 납부 (월 ${(_loanR*100).toFixed(1)}%)`)}
+ if(S.strike>=3&&typeof LweBank==='object'&&LweBank.executeSeizure&&S.loan>0){LweBank.executeSeizure('repeated_default');}
+ else if(S.strike>=3&&S.loan>0)S.over=1;
  // 계절별 도시 번영·쇠퇴 변동
  if(S.cityProsp&&LweRng.next()<0.65){
   const cp=int(0,3);
@@ -4532,10 +4657,50 @@ function composeNpcLine(role,p,npcKey){
     else if(normRole==='tavern')cores.push(`아직도 술집에선 인도 직항 뚫던 날 이야기를 안주 삼아!`);
     else if(normRole==='inn')cores.push(`인도 직항 소식 이후로 리스본 여관이 손님들로 북적이고 있어요.`);
   }
+  const _onlyLiuto=(S&&Array.isArray(S.ships)&&S.ships.length===1&&S.ships[0].t===STARTER_SHIP_IDX);
+  if(_onlyLiuto){
+    if(normRole==='harbor')cores.push(`작은 리우토 한 척으로 바다를 여는 중이구려. 물때와 짐을 잘 고르시오.`);
+    else if(normRole==='trade')cores.push(`리우토는 적재가 작으니 단가보다 오가는 항구의 시세 차이를 두루 살피시오.`);
+    else if(normRole==='bank')cores.push(`리우토 한 척으로 시작하신 만큼 담보가 작으니 소액 회전부터 권합니다.`);
+    else if(normRole==='yard')cores.push(`리우토는 가벼워서 연안 다니기엔 제격이야. 밑천 좀 모이면 바르카로 올라가 봐.`);
+    else if(normRole==='tavern')cores.push(`리우토 한 척으로 시작하는 뱃사람들이 꽤 많지. 작은 배라고 무시할 게 아니야.`);
+    else cores.push(`작은 리우토로 항구를 오가시느라 고생이 많으세요. 천천히 발판을 다지시죠.`);
+  }
+  if(S&&S.milestones&&S.milestones.firstUpgrade){
+    if(normRole==='yard')cores.push(`리우토에서 큰 배로 올라온 거 기억해. 이제 물살이 달라졌을 거야.`);
+    else if(normRole==='harbor')cores.push(`예전 리우토 시절보다 배가 제법 듬직해졌구려.`);
+  }
+  if(S&&S.milestones&&S.milestones.firstProfit&&!hiTrust){
+    if(normRole==='trade')cores.push(`첫 흑자 맛을 보셨다니 장사 감각이 나쁘지 않소.`);
+    else if(normRole==='tavern')cores.push(`첫 장사로 돈 좀 남겼다면서? 한잔 돌릴 때가 된 것 같은데!`);
+  }
+  if(S&&((S.repaidCount||0)>=1)){
+    if(normRole==='bank')cores.push(`제때 빚을 갚으신 기록이 남아 있습니다. 다음 거래에도 좋은 조건으로 모시겠습니다.`);
+    else if(normRole==='trade'&&hiTrust)cores.push(`은행 신용도 탄탄해졌다고 들었소. 이제 단골 대접을 제대로 해 드려야겠구려.`);
+  }
   if(lastTr&&G[lastTr.i]){
     const tNm=G[lastTr.i][0];
     if(normRole==='trade')cores.push(lastTr.kind==='buy'?`아까 사 들인 ${_josa(tNm,'을를')} 어디에 푸느냐에 따라 이문이 크게 갈릴 거요.`:`방금 ${_josa(tNm,'을를')} 잘 정리하셨소. 다음 화물도 신중히 골라 보시오.`);
     else if(normRole==='bank')cores.push(`최근 ${_josa(tNm,'로으로')} 움직인 자금 흐름을 보니 운영이 점점 정교해지고 있습니다.`);
+  }
+  if(typeof LweMonopoly==='object'&&LweMonopoly.summaryForPort){
+    const _ms=LweMonopoly.summaryForPort(safeP);
+    if(_ms){
+      if(normRole==='trade'){
+        cores.push(_ms.cloveRemaining>0
+          ?`${_ms.faction} 규약상 이번 주기 정향은 ${_ms.cloveRemaining}t 남았고 부과율이 ${_ms.cloveSurchargePct}% 붙소.`
+          :`${_ms.faction} 규약으로 이번 주기 정향 할당은 다 찼소. 다음 주기나 거래 허가를 기다리시오.`);
+        if(_ms.alexShift1517&&safeP===6)cores.push(`오스만이 이집트를 장악한 뒤로 알렉산드리아 중계 규약이 한층 깐깐해졌소.`);
+      }else if(normRole==='harbor'){
+        cores.push(`${_ms.faction}이 향신료 반출을 엄격히 관리하고 있으니 부두에서 할당량을 확인하시오.`);
+        if(_ms.alexShift1517&&safeP===6)cores.push(`카이로 정변 이후로 오스만 세관이 중계 화물 장부를 다시 짜고 있소.`);
+      }
+    }
+  }
+  if(normRole==='bank'&&typeof LweBank==='object'){
+    if(S.creditFrozen)cores.push(`현재 연체 기록으로 신규 대출이 동결된 상태입니다. 상환을 우선하시기 바랍니다.`);
+    else if(S.loan>0)cores.push(`현재 대출 만기까지 ${S.due-S.day}일 남았으며 적용 이율은 월 ${(LweBank.monthlyRate(S.loan,safeP)*100).toFixed(1)}%입니다.`);
+    else if((S.repaidCount||0)>0)cores.push(`기한 내 완납 이력이 ${S.repaidCount}회 확인되어 금리와 한도 산정에 반영되고 있습니다.`);
   }
   if(typeof S==='object'&&S&&S.lw&&S.lw.npcs){
     const _lweNpc=S.lw.npcs[npcKey||`npc_p${safeP}_${normRole}`];
@@ -4676,7 +4841,7 @@ function composeNpcLine(role,p,npcKey){
 function _nmFallback(n){return n||'화물';}
 const npcDynamicLine=composeNpcLine;
 
-/* ── LIVING WORLD ENGINE — Stage 3 (v75.2) Clean-Room Original Implementation ── */
+/* ── LIVING WORLD ENGINE — Stage 4 (v75.4) Clean-Room Original Implementation ── */
 const HistoricalTimeline={
   ANCHORS:[
     {event_id:'pt_direct_route_1500',historical_date:'1500',day_offset:0,location:'리스본·칼리컷',historical_background:'희망봉을 돌아 인도로 향하는 직항 항로가 열리다.',involved_factions:['포르투갈 왕실','칼리컷 자모린'],major_historical_figures:['바스쿠 다 가마'],fixed_outcomes:'인도 직항 항로 정착',affected_regions:[0,1],affected_economy:'유럽-인도 향신료 직교역 개막',isHistoricalFact:true},
@@ -4698,6 +4863,7 @@ const HistoricalTimeline={
         const _ancEv=WorldStateManager.logEvent({eventType:'historical_anchor',source:'HistoricalTimeline',locationId:a.affected_regions[0]??0,causes:[],causeEventId:null,chainDepth:0,ruleId:'historical_anchor',participants:a.involved_factions.slice(),consequences:[a.fixed_outcomes],affectedEntities:a.affected_regions.slice(),status:'occurred',anchorId:a.event_id});
         if(typeof LweCausalityEngine==='object'&&LweCausalityEngine.onAnchorOccurred)LweCausalityEngine.onAnchorOccurred(a,_ancEv,d);
         if(typeof LwePersonEngine==='object'&&LwePersonEngine.onAnchorOccurred)LwePersonEngine.onAnchorOccurred(a,d);
+        if(typeof LweMonopoly==='object'&&LweMonopoly.onAnchorOccurred)LweMonopoly.onAnchorOccurred(a,_ancEv,d);
       }
     }
   }
@@ -4896,6 +5062,7 @@ const WorldStateManager={
       }
     }
     if(typeof LweVillageEngine==='object'&&LweVillageEngine.ensure)LweVillageEngine.ensure();
+    if(typeof LweMonopoly==='object'&&LweMonopoly.ensure)LweMonopoly.ensure();
     if(typeof LwePersonEngine==='object'&&LwePersonEngine.ensureInitialEdges)LwePersonEngine.ensureInitialEdges();
     HistoricalTimeline.sync(S.day||0);
   },
@@ -5588,12 +5755,359 @@ const LweCausalityEngine={
   }
 };
 
+/* ── v75.4 Clean-Room Faction Monopoly & Trade Privilege Engine ── */
+const LweMonopoly={
+  QUOTA_WINDOW_DAYS:30,
+  RULES:{
+    6:{ // Alexandria — Mamluk-Venetian middleman monopoly (shifts in 1517 Ottoman anchor)
+      faction:'맘루크·베네치아 조합',
+      faction1517:'오스만·베네치아 중계 조합',
+      goods:{
+        10:{baseQuota:2,baseSurcharge:0.34,strength:1.00}, // 정향
+        9: {baseQuota:3,baseSurcharge:0.28,strength:0.90}, // 후추
+        8: {baseQuota:3,baseSurcharge:0.22,strength:0.80}, // 비단
+        11:{baseQuota:1,baseSurcharge:0.38,strength:1.00}  // 황금 향신료 함
+      }
+    },
+    7:{ // Istanbul — secondary Ottoman transit levy
+      faction:'오스만 궁정 중계 조합',
+      goods:{
+        10:{baseQuota:4,baseSurcharge:0.14,strength:0.75},
+        9: {baseQuota:5,baseSurcharge:0.12,strength:0.70},
+        8: {baseQuota:5,baseSurcharge:0.10,strength:0.65}
+      }
+    }
+  },
+  ensure(){
+    if(!S||typeof S!=='object')return null;
+    if(!S.lw||typeof S.lw!=='object'){
+      S.lw={anchors:{},npcs:{},events:[],nextEventId:1,villages:{},rumors:[],cooldowns:{},ledger:{accounts:{},txCount:0,lastGrandSum:0},monopoly:null};
+    }
+    if(!S.lw.monopoly||typeof S.lw.monopoly!=='object'){
+      S.lw.monopoly={quotaUsed:{},quotaPeriod:{},portTrades:{},permits:{},alexShift1517:false,alexStrength:1.0};
+    }
+    const m=S.lw.monopoly;
+    if(!m.quotaUsed||typeof m.quotaUsed!=='object')m.quotaUsed={};
+    if(!m.quotaPeriod||typeof m.quotaPeriod!=='object')m.quotaPeriod={};
+    if(!m.portTrades||typeof m.portTrades!=='object')m.portTrades={};
+    if(!m.permits||typeof m.permits!=='object')m.permits={};
+    if(typeof m.alexShift1517!=='boolean')m.alexShift1517=false;
+    if(!Number.isFinite(m.alexStrength)||m.alexStrength<=0)m.alexStrength=m.alexShift1517?1.18:1.0;
+    return m;
+  },
+  _resetIfWindowElapsed(p,i){
+    const m=this.ensure();if(!m)return;
+    const k=`${p}:${i}`,cur=S.day||0;
+    const prev=m.quotaPeriod[k];
+    if(!Number.isFinite(prev)||cur-prev>=this.QUOTA_WINDOW_DAYS){
+      m.quotaUsed[k]=0;
+      m.quotaPeriod[k]=cur;
+    }
+  },
+  privilegeTier(p){
+    const m=this.ensure();if(!m)return 0;
+    const r=(typeof rank==='function')?rank():0;
+    const rel=(typeof relInfo==='function')?relInfo(p,'trade'):{m:{trust:0}};
+    const trust=Number.isFinite(rel?.m?.trust)?rel.m.trust:0;
+    const deals=Number.isFinite(m.portTrades[p])?m.portTrades[p]:0;
+    if(m.permits[p]||(r>=2&&trust>=25&&deals>=6)||(r>=3&&deals>=4)){
+      m.permits[p]=true;
+      return 3;
+    }
+    if(r>=2||(trust>=30&&deals>=5))return 2;
+    if(r>=1||trust>=15||deals>=3)return 1;
+    return 0;
+  },
+  privilegeLabel(tier){
+    return ['외래 상인','등록 거래인','준허가 상인','공인 특권 상인'][Math.max(0,Math.min(3,tier||0))];
+  },
+  getTerms(p,i){
+    const m=this.ensure();
+    const rule=this.RULES[p];
+    if(!rule||!rule.goods||!rule.goods[i]){
+      return{active:false,faction:'',tier:0,tierLabel:'',quota:null,used:0,remaining:Infinity,surcharge:0,windowDaysLeft:0,strength:0};
+    }
+    this._resetIfWindowElapsed(p,i);
+    const gRule=rule.goods[i];
+    const k=`${p}:${i}`;
+    const tier=this.privilegeTier(p);
+    const anchorMult=(p===6&&m&&m.alexShift1517)?(m.alexStrength||1.18):1.0;
+    const quotaAdd=[0,3,8,20][tier];
+    const surMult=[1.0,0.72,0.45,0.22][tier];
+    const quota=Math.max(1,Math.round(gRule.baseQuota+quotaAdd));
+    const used=Math.max(0,Math.floor(m.quotaUsed[k]||0));
+    const remaining=Math.max(0,quota-used);
+    const surcharge=Math.max(0,Math.min(0.65,Number((gRule.baseSurcharge*surMult*anchorMult).toFixed(4))));
+    const faction=(p===6&&m&&m.alexShift1517&&rule.faction1517)?rule.faction1517:rule.faction;
+    const lastP=Number.isFinite(m.quotaPeriod[k])?m.quotaPeriod[k]:(S.day||0);
+    const windowDaysLeft=Math.max(0,this.QUOTA_WINDOW_DAYS-((S.day||0)-lastP));
+    return{
+      active:true,faction,tier,tierLabel:this.privilegeLabel(tier),
+      quota,used,remaining,surcharge,windowDaysLeft,
+      strength:Number((gRule.strength*anchorMult).toFixed(2)),
+      shifted1517:Boolean(p===6&&m&&m.alexShift1517)
+    };
+  },
+  recordTrade(p,i,q,buy){
+    const m=this.ensure();if(!m)return;
+    const qty=Math.max(0,Math.floor(Number(q)||0));
+    if(qty<1)return;
+    m.portTrades[p]=(Number.isFinite(m.portTrades[p])?m.portTrades[p]:0)+1;
+    const rule=this.RULES[p];
+    if(buy&&rule&&rule.goods&&rule.goods[i]){
+      this._resetIfWindowElapsed(p,i);
+      const k=`${p}:${i}`;
+      m.quotaUsed[k]=(Number.isFinite(m.quotaUsed[k])?m.quotaUsed[k]:0)+qty;
+    }
+    const prevPermit=Boolean(m.permits[p]);
+    const t=this.privilegeTier(p);
+    if(rule&&!prevPermit&&m.permits[p]){
+      if(typeof WorldStateManager==='object'&&WorldStateManager.logEvent){
+        WorldStateManager.logEvent({
+          eventType:'trade_permit_earned',source:'LweMonopoly',locationId:p,
+          causeEventId:null,chainDepth:0,ruleId:'monopoly_permit_threshold',
+          participants:[rule.faction],consequences:[`${PORT[p]} 교역 특권 허가 획득`],
+          affectedEntities:[p],status:'occurred'
+        });
+      }
+      if(typeof news==='function')news(`${PORT[p]} 상인 조합에서 공인 특권 허가를 받았습니다. 할당량과 독점 부과율이 크게 완화됩니다.`);
+    }
+    return t;
+  },
+  onAnchorOccurred(anchor,ancEv,day){
+    if(!anchor||anchor.event_id!=='ottoman_egypt_1517')return;
+    const m=this.ensure();if(!m||m.alexShift1517)return;
+    m.alexShift1517=true;
+    m.alexStrength=1.18;
+    let monoEv=null;
+    if(typeof WorldStateManager==='object'&&WorldStateManager.logEvent){
+      monoEv=WorldStateManager.logEvent({
+        eventType:'monopoly_rebalance',source:'LweMonopoly',locationId:6,
+        causeEventId:(ancEv&&ancEv.eventId)?ancEv.eventId:null,chainDepth:1,
+        ruleId:'ottoman_egypt_1517_monopoly',
+        participants:['오스만 제국','맘루크 술탄국','베네치아'],
+        consequences:['알렉산드리아 중계 독점이 오스만 체제로 재편되어 부과율이 조정됨'],
+        affectedEntities:[6,7,4],status:'occurred',anchorId:'ottoman_egypt_1517',
+        rumorTopic:'알렉산드리아 향신료 중계 규약 재편'
+      });
+    }
+    if(typeof LweRumorEngine==='object'&&LweRumorEngine.ingestEvent&&monoEv){
+      LweRumorEngine.ingestEvent(monoEv);
+    }
+    if(typeof news==='function'){
+      news('오스만의 이집트 장악으로 알렉산드리아의 맘루크·베네치아 중계 독점이 재편되어 향신료 부과율이 상향 조정되었습니다.');
+    }
+  },
+  summaryForPort(p){
+    const rule=this.RULES[p];if(!rule)return null;
+    const m=this.ensure();
+    const t=this.getTerms(p,10);
+    return{
+      faction:t.faction,
+      tier:t.tier,
+      tierLabel:t.tierLabel,
+      cloveQuota:t.quota,
+      cloveRemaining:t.remaining,
+      cloveSurchargePct:Math.round((t.surcharge||0)*100),
+      alexShift1517:Boolean(m&&m.alexShift1517)
+    };
+  }
+};
+
+/* ── v75.4 Clean-Room Situational Bank Collateral, Rate & Default Engine ── */
+const LweBank={
+  SEIZURE_OVERDUE_DAYS:60,
+  bankTrust(p){
+    const idx=(Number.isInteger(p)&&p>=0&&p<PORT.length)?p:(S?S.port:0);
+    const rel=(typeof relInfo==='function')?relInfo(idx,'bank'):{m:{trust:0}};
+    return Number.isFinite(rel?.m?.trust)?rel.m.trust:0;
+  },
+  collateralValue(){
+    if(!S||!Array.isArray(S.ships))return 0;
+    const fleetVal=S.ships.reduce((sum,s)=>{
+      if(!s||!T[s.t])return sum;
+      const hullRatio=Number.isFinite(s.hullPct)?Math.max(0.5,Math.min(1,s.hullPct/100)):1;
+      return sum+Math.round(T[s.t][1]*0.50*hullRatio);
+    },0);
+    const depCol=Math.round(Math.max(0,Number(S.dep)||0)*0.50);
+    return Math.max(0,fleetVal+depCol);
+  },
+  ltvRatio(p){
+    const r=(typeof rank==='function')?rank():0;
+    const tr=Math.max(0,this.bankTrust(p));
+    const rep=Math.max(0,Math.floor(S&&S.repaidCount||0));
+    return Math.min(0.85,0.45+r*0.07+Math.min(0.12,tr*0.002)+Math.min(0.10,rep*0.02));
+  },
+  creditLimit(p){
+    if(!S)return 0;
+    if(S.creditFrozen)return 0;
+    const idx=(Number.isInteger(p)&&p>=0&&p<PORT.length)?p:(S.port||0);
+    const r=(typeof rank==='function')?rank():0;
+    const tr=Math.max(0,this.bankTrust(idx));
+    const rep=Math.max(0,Math.floor(S.repaidCount||0));
+    const col=this.collateralValue();
+    const ltv=this.ltvRatio(idx);
+    // Beginners (rank=0, repaidCount=0) remain strictly collateral-backed
+    const repLine=(r>=1||rep>=1)?(r*1800+Math.min(60,tr)*40+Math.min(20,rep)*250):0;
+    const prosp=typeof cityProsp==='function'?cityProsp(idx):50;
+    const pm=Math.max(0.85,Math.min(1.15,0.82+(prosp/100)*0.30))*(idx===5?1.08:1.0);
+    const gross=Math.floor((col*ltv+repLine)*pm);
+    const curDebt=Math.max(0,Number(S.loan)||0);
+    return Math.max(0,gross-Math.ceil(curDebt));
+  },
+  monthlyRate(loanAmt,p){
+    const idx=(Number.isInteger(p)&&p>=0&&p<PORT.length)?p:(S?S.port:0);
+    const amt=Math.max(0,Number.isFinite(loanAmt)?loanAmt:(S&&S.loan||0));
+    const col=Math.max(1,this.collateralValue());
+    const dcr=amt/col;
+    const tr=Math.max(0,this.bankTrust(idx));
+    const rep=Math.max(0,Math.floor(S&&S.repaidCount||0));
+    let rate=0.022+(idx===5?-0.004:0);
+    rate+=Math.min(0.018,Math.max(0,dcr-0.35)*0.025);
+    rate-=Math.min(0.006,tr*0.0001);
+    rate-=Math.min(0.005,rep*0.001);
+    if(S&&(S.loanOverdue||(S.loan>0&&S.day>S.due)))rate+=0.030;
+    return Number(Math.max(0.010,Math.min(0.065,rate)).toFixed(4));
+  },
+  termDays(loanAmt,p){
+    const idx=(Number.isInteger(p)&&p>=0&&p<PORT.length)?p:(S?S.port:0);
+    const amt=Math.max(0,Number.isFinite(loanAmt)?loanAmt:(S&&S.loan||0));
+    const col=Math.max(1,this.collateralValue());
+    const dcr=amt/col;
+    const tr=Math.max(0,this.bankTrust(idx));
+    const rep=Math.max(0,Math.floor(S&&S.repaidCount||0));
+    let days=240+Math.min(90,tr*1.5)+Math.min(60,rep*15)-Math.min(90,Math.max(0,dcr-0.4)*80);
+    return Math.round(Math.max(90,Math.min(360,days)));
+  },
+  tickDay(){
+    if(!S||!Number.isFinite(S.loan)||S.loan<=0){
+      if(S){S.loanOverdue=false;S.overdueDays=0;}
+      return;
+    }
+    if(!Number.isFinite(S.due)||S.due<=0)S.due=S.day+240;
+    if(S.day<=S.due){
+      S.loanOverdue=false;
+      S.overdueDays=0;
+      return;
+    }
+    const wasOverdue=Boolean(S.loanOverdue);
+    S.loanOverdue=true;
+    S.overdueDays=Math.max(1,Math.floor(S.day-S.due));
+    S.creditFrozen=true;
+    // Daily penalty accrual (~0.15%/day overdue penalty)
+    S.loan=Math.round(S.loan*1.0015*100)/100;
+    if(!Number.isFinite(S.loan))S.loan=0;
+    if(!wasOverdue){
+      if(typeof addMem==='function')addMem(S.port,'bank','만기 초과','대출 만기일 초과로 신용 동결',-15);
+      if(typeof WorldStateManager==='object'&&WorldStateManager.logEvent){
+        WorldStateManager.logEvent({
+          eventType:'loan_overdue',source:'LweBank',locationId:S.port,
+          causeEventId:null,chainDepth:0,ruleId:'bank_overdue_freeze',
+          participants:[PORT[S.port]+' 은행'],consequences:['신용 동결 및 연체 가산 금리 적용'],
+          affectedEntities:[S.port],status:'occurred'
+        });
+      }
+      if(typeof news==='function')news(`대출 만기를 초과하여 신규 대출이 동결되고 연체 가산 금리가 적용됩니다.`);
+    }
+    if(S.overdueDays>=this.SEIZURE_OVERDUE_DAYS){
+      this.executeSeizure('prolonged_overdue');
+    }
+  },
+  executeSeizure(reason){
+    if(!S||!Number.isFinite(S.loan)||S.loan<=0)return null;
+    if(!Array.isArray(S.ships)||!S.ships.length)S.ships=[{t:0,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}];
+    let recovered=0;
+    const actions=[];
+    // Step 1: liquidate extra ships (keep at least 1 ship for playability)
+    while(S.loan>0&&S.ships.length>1){
+      const fIdx=(Number.isInteger(S.flagshipIdx)&&S.flagshipIdx>=0&&S.flagshipIdx<S.ships.length)?S.flagshipIdx:0;
+      let pick=-1,bestVal=-1;
+      for(let i=0;i<S.ships.length;i++){
+        if(i===fIdx)continue;
+        const v=T[S.ships[i].t]?Math.round(T[S.ships[i].t][1]*0.50):0;
+        if(v>bestVal){bestVal=v;pick=i;}
+      }
+      if(pick<0)pick=S.ships.length-1;
+      const s=S.ships[pick];
+      const sName=T[s.t]?T[s.t][0]:'선박';
+      const val=T[s.t]?Math.round(T[s.t][1]*0.50):0;
+      S.ships.splice(pick,1);
+      if(Number.isInteger(S.flagshipIdx)){
+        if(S.flagshipIdx===pick)S.flagshipIdx=0;
+        else if(S.flagshipIdx>pick)S.flagshipIdx--;
+      }
+      const apply=Math.min(S.loan,val);
+      S.loan=Math.max(0,Math.round((S.loan-apply)*100)/100);
+      recovered+=apply;
+      actions.push(`${sName} 압류(${krw(apply)})`);
+    }
+    // Step 2: liquidate deposit and cargo if debt remains
+    if(S.loan>0&&Number.isFinite(S.dep)&&S.dep>0){
+      const dApply=Math.min(S.loan,S.dep);
+      S.dep=Math.max(0,S.dep-dApply);
+      S.loan=Math.max(0,Math.round((S.loan-dApply)*100)/100);
+      recovered+=dApply;
+      actions.push(`예금 상계(${krw(dApply)})`);
+    }
+    if(S.loan>0&&S.cargo&&typeof S.cargo==='object'){
+      const cv=Math.round((typeof cargoVal==='function'?cargoVal():0)*0.70);
+      if(cv>0){
+        const cApply=Math.min(S.loan,cv);
+        S.cargo={};
+        S.loan=Math.max(0,Math.round((S.loan-cApply)*100)/100);
+        recovered+=cApply;
+        actions.push(`화물 강제 청산(${krw(cApply)})`);
+      }
+    }
+    // Step 3: if only 1 ship remains and debt still > 0, downgrade to starter hull (리우토 10t) safely
+    if(S.loan>0&&S.ships.length===1){
+      const only=S.ships[0];
+      const baseIdx=STARTER_SHIP_IDX;
+      if(only&&only.t!==baseIdx&&T[only.t]&&T[baseIdx]&&T[only.t][1]>T[baseIdx][1]){
+        const oldName=T[only.t][0];
+        const diff=Math.max(0,Math.round((T[only.t][1]-T[baseIdx][1])*0.50));
+        only.t=baseIdx;only.s=0;only.c=0;only.hullPct=100;
+        const apply=Math.min(S.loan,diff);
+        S.loan=Math.max(0,Math.round((S.loan-apply)*100)/100);
+        recovered+=apply;
+        actions.push(`${oldName} 처분 및 리우토 강등(${krw(apply)})`);
+      }
+    }
+    let forgiven=0;
+    if(S.loan>0){
+      forgiven=Math.round(S.loan);
+      S.loan=0;
+      actions.push(`잔여 부채 손실 처리(${krw(forgiven)})`);
+    }
+    S.strike=0;
+    S.due=0;
+    S.loanOverdue=false;
+    S.overdueDays=0;
+    S.creditFrozen=true; // stays frozen until trust/clean standing recovery
+    S.seizureCount=(S.seizureCount||0)+1;
+    if(typeof addMem==='function')addMem(S.port,'bank','담보 압류','장기 연체로 담보 청산 집행',-25);
+    if(typeof WorldStateManager==='object'&&WorldStateManager.logEvent){
+      WorldStateManager.logEvent({
+        eventType:'collateral_seizure',source:'LweBank',locationId:S.port,
+        causeEventId:null,chainDepth:1,ruleId:'bank_default_seizure',
+        participants:[PORT[S.port]+' 은행'],
+        consequences:actions.length?actions:['담보 청산 집행'],
+        affectedEntities:[S.port],status:'occurred',reason:reason||'overdue',recovered,forgiven
+      });
+    }
+    if(typeof news==='function'){
+      news(`장기 연체로 은행이 담보 청산을 집행했습니다: ${actions.join(', ')}. 신용 동결 상태는 유지됩니다.`);
+    }
+    return{recovered,forgiven,actions,remainingDebt:S.loan,shipsLeft:S.ships.length};
+  }
+};
+
 const SimulationDebugger={
   status(){
     WorldStateManager.ensure();
     const lg=LweLedger.verify();
     return{
-      version:'v75.2',
+      version:'v75.4',
       day:S.day,
       anchors:Object.keys(S.lw.anchors).length,
       npcs:Object.keys(S.lw.npcs).length,
@@ -5618,7 +6132,7 @@ const SimulationDebugger={
   rngState(){WorldStateManager.ensure();return LweRng.state();}
 };
 if(typeof window!=='undefined')window.__LW_DEBUG__=SimulationDebugger;
-function tick(){S.day++;advanceBuildOrders();decayRipples();decayRouteHeat();if(typeof HistoricalTimeline==="object")HistoricalTimeline.sync(S.day);if(typeof LweVillageEngine==="object"&&LweVillageEngine.tickDay)LweVillageEngine.tickDay(S.day);if(typeof LwePersonEngine==="object"&&LwePersonEngine.tickDay)LwePersonEngine.tickDay(S.day);if(typeof LweCausalityEngine==="object"&&LweCausalityEngine.tickDay)LweCausalityEngine.tickDay(S.day);if(typeof LweRumorEngine==="object"&&LweRumorEngine.tickDay)LweRumorEngine.tickDay(S.day);if(S.voy){for(const _wk of [2,4]){const _wc=S.cargo&&S.cargo[_wk];if(_wc&&_wc.q>0)_wc.seaDays=(_wc.seaDays||0)+1;}}
+function tick(){S.day++;advanceBuildOrders();decayRipples();decayRouteHeat();if(typeof HistoricalTimeline==="object")HistoricalTimeline.sync(S.day);if(typeof LweBank==="object"&&LweBank.tickDay)LweBank.tickDay();if(typeof LweVillageEngine==="object"&&LweVillageEngine.tickDay)LweVillageEngine.tickDay(S.day);if(typeof LwePersonEngine==="object"&&LwePersonEngine.tickDay)LwePersonEngine.tickDay(S.day);if(typeof LweCausalityEngine==="object"&&LweCausalityEngine.tickDay)LweCausalityEngine.tickDay(S.day);if(typeof LweRumorEngine==="object"&&LweRumorEngine.tickDay)LweRumorEngine.tickDay(S.day);if(S.voy){for(const _wk of [2,4]){const _wc=S.cargo&&S.cargo[_wk];if(_wc&&_wc.q>0)_wc.seaDays=(_wc.seaDays||0)+1;}}
  for(let p=0;p<PORT.length;p++)G.forEach((g,i)=>{S.m[p][i]+=(1-S.m[p][i])*.011;S.st[p][i]+=(scap(p,i)-S.st[p][i])*.014;S.vol[p][i]*=.995;S.n[p][i]=Math.min(1.15,Math.max(.85,S.n[p][i]+rnd(-.015,.015)))});
  S.ev=S.ev.filter(e=>e.end>S.day);
  if(S.day>=S.next.at){const i=S.next.i;S.ev=S.ev.filter(e=>e.i!=i);S.ev.push({i,end:S.day+int(45,90)});news(`📯 ${EV[i][0]}: ${EV[i][1]}`);S.next=nextEv()}
@@ -7764,7 +8278,7 @@ function v73RenderDepartureChart(p){
   return `${subSwitch}
   <div class="v73-dep-shell panel-anim">
     <div class="v73-dep-head">
-      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v75.2</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
+      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v75.4</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
       <div class="v73-mode-togs" role="group" aria-label="해역 지도 전환">
         <button type="button" class="v73-mode-btn${mode==='med'?' on':''}" data-a="depmode" data-v="med">지중해</button>
         <button type="button" class="v73-mode-btn${mode==='ocean'?' on':''}" data-a="depmode" data-v="ocean">대서양·인도</button>
@@ -8009,7 +8523,7 @@ function render(){
           </div>
           <div class="voy-right">
             <div class="voy-map-card" id="voyMap">
-            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v75.2</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
+            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v75.4</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
             <div class="vmap-svg-wrap" id="vmapBg" style="background-image:url(./assets/media/media_020_e6b14b9e878c.webp)">
               <svg id="voyMapSvg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" aria-label="16세기 항로 지도">
                 <defs>
@@ -8177,7 +8691,13 @@ function render(){
       const gBadge=g[2]==2?'<span class="badge g2">히든</span>':g[2]==1?'<span class="badge g1">특산</span>':'<span class="badge g0">일반</span>';
       const siInfo=stockInfo(p,i),smInfo=seasonMult(i),stTag=`<span class="badge g0" style="font-size:.58rem">${siInfo.lbl}</span>`,seaTag=smInfo.lbl?`<span class="badge ${smInfo.m>1?'g1':'g0'}" style="font-size:.58rem">${smInfo.lbl}</span>`:'';
       const ownTag=(c&&c.q>0)?`<span class="mkt-own">보유 ${f(c.q)}t</span>`:'';
-      const subLabel=qEst?(sub=='buy'?`${f(qAct)}t · ${krw(qEst.total)} (하역 ${krw(qEst.steve)})`:`${f(qAct)}t · ${estProfit>=0?'+':''}${krw(estProfit)} (하역 ${krw(qEst.steve)})`):(sub=='buy'?'자금·재고·적재 부족':'보유 화물 없음');
+      const _monoInfo=(sub=='buy'&&typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(p,i):null;
+      const _monoTag=(_monoInfo&&_monoInfo.active)?`<span class="mkt-mono-pill ${_monoInfo.remaining<1?'tight':(_monoInfo.tier>=3?'open':'')}">할당 ${_monoInfo.remaining}/${_monoInfo.quota}t · +${Math.round(_monoInfo.surcharge*100)}%</span>`:'';
+      const _tPct=Math.round(tariffRate(p,i)*100);
+      const _tariffTag=_tPct>=5?`<span class="mkt-tariff-pill">관세 ${_tPct}%</span>`:'';
+      const _obsAlt=(typeof priceObsBestOther==='function')?priceObsBestOther(p,i,sub):null;
+      const _obsNote=_obsAlt?`<span class="mkt-obs-note ${_obsAlt.stale?'stale':''}">${_obsAlt.portName} ${sub=='buy'?'매각':'매입'} ${krw(_obsAlt.val)} · ${_obsAlt.age===0?'오늘':_obsAlt.age+'일 전'}${_obsAlt.stale?' (오래됨)':''}</span>`:'';
+      const subLabel=qEst?(sub=='buy'?`${f(qAct)}t · ${krw(qEst.total)} (하역 ${krw(qEst.steve)})`:`${f(qAct)}t · ${estProfit>=0?'+':''}${krw(estProfit)} (하역 ${krw(qEst.steve)})`):(sub=='buy'?(_monoInfo&&_monoInfo.active&&_monoInfo.remaining<1?'이번 주기 할당 소진':'자금·재고·적재 부족'):'보유 화물 없음');
       const secMeta=sub=='buy'?`재고 ${f(S.st[p][i])}t`:`톤당 ${gain>0?'+':''}${krw(gain)}`;
       const actLbl=sub=='buy'?'매입':'매도';
       const maxLbl=sub=='buy'?'최대':'전체매도';
@@ -8187,7 +8707,7 @@ function render(){
             <div class="item-ico good-ico-wrap g${g[2]}"><img class="good-thumb" src="${GOOD_IMGS[i]||""}" alt="${g[0]}" loading="lazy"></div>
             <div class="item-meta">
               <span class="item-name">${g[0]} <span class="${m>1.2?'up':'dn'}">${m>1.2?'▲':m<.85?'▼':''}</span> ${ownTag}</span>
-              <span class="mkt-tags">${gBadge}${stTag}${seaTag}${mo>=.6?'<span class="badge mo">독점</span>':mo>.2?`<small style="color:var(--gold-lo)">${Math.round(mo*100)}%</small>`:''}${mo>=.6?' '+btn('pump',i,'시세↑',0,S.day<S.cd[p][i],'quick-btn'):''}</span>
+              <span class="mkt-tags">${gBadge}${stTag}${seaTag}${_tariffTag}${_monoTag}${mo>=.6?'<span class="badge mo">독점</span>':mo>.2?`<small style="color:var(--gold-lo)">${Math.round(mo*100)}%</small>`:''}${mo>=.6?' '+btn('pump',i,'시세↑',0,S.day<S.cd[p][i],'quick-btn'):''}</span>
             </div>
           </div>
           <div class="mkt-prices">
@@ -8196,7 +8716,7 @@ function render(){
           </div>
         </div>
         <div class="mkt-r2">
-          <span class="mkt-est">${subLabel}</span>
+          <span class="mkt-est">${subLabel}${_obsNote}</span>
           <div class="mkt-btns">
             ${btn(sub,i,actLbl,0,qAct<1,'act-btn '+(sub=='buy'?'primary':''))}
             ${btn(sub=='buy'?'bmax':'smax',i,maxLbl,0,qMax<1,'quick-btn')}
@@ -8426,7 +8946,7 @@ function render(){
       h+='<div class="scroll-pane">'+ordHtml+wizHtml
         +'<div class="ship-mat-sel"><span>🏛 <b>'+PORT[p]+' Lv.'+cLv+' · 숙련 Lv.'+sk+'</b> (<b style="color:'+qNow.col+'">'+qNow.lbl+'</b> ×'+qNow.mul+')</span>'
         +'<span class="ship-inspect-hint">기본가 표시 · 옵션은 상담/발주에서 선택</span></div>'
-        +'<div class="ship-grid yard-grid-2">'+T.map((t,k)=>({t,k})).filter(({k})=>canBuildShipAt(p,k).ok).map(({t,k})=>{
+        +'<div class="ship-grid yard-grid-2">'+T.map((t,k)=>({t,k})).filter(({k})=>canBuildShipAt(p,k).ok).sort((a,b)=>{const ia=COASTAL_LADDER.indexOf(a.k),ib=COASTAL_LADDER.indexOf(b.k);if(ia>=0||ib>=0)return (ia>=0?ia:99)-(ib>=0?ib:99);return a.t[1]-b.t[1];}).map(({t,k})=>{
           const mCost=T[k][1],bd=SHIP_BUILD_DAYS[k]||10;
           const baseSt=shipSailCfg(k).def;
           const pv=ship({t:k,s:0,c:0,wood:'oak',sailMat:'linen',sailType:baseSt,builtPort:p,builtTier:cLv});
@@ -8474,15 +8994,25 @@ function render(){
     const fleetVal=S.ships.reduce((a,s)=>a+T[s.t][1]/2,0),cv=cargoVal(),nw=net();
     const posTot=Math.max(1,S.gold+S.dep+cv+fleetVal);
     const pGold=S.gold/posTot*100,pDep=S.dep/posTot*100,pCar=cv/posTot*100,pFlt=fleetVal/posTot*100;
-    const dueLeft=S.loan?Math.max(0,S.due-S.day):360;
-    const duePct=S.loan?Math.min(100,Math.max(0,(1-dueLeft/360)*100)):0;
-    h+=`<div class="sub-switch">${btn('tab','bank',`${uiIco('bank')} 은행`,true)}${btn('tab','port',`${uiIco('sail')} 항구 투자`,false)}${btn('tab','patron','👑 후원',false)}</div><div class="scroll-pane"><div class="panel-anim bank-layout">
+    const _colVal=typeof LweBank==='object'?LweBank.collateralValue():Math.round(fleetVal);
+    const _curLim=limit();
+    const _mRate=typeof LweBank==='object'?LweBank.monthlyRate(S.loan||Math.max(1,_curLim)):0.022;
+    const _termD=typeof LweBank==='object'?LweBank.termDays(S.loan||Math.max(1,_curLim)):240;
+    const _ltvPct=typeof LweBank==='object'?Math.round(LweBank.ltvRatio(S.port)*100):45;
+    const _dueDelta=S.loan?(S.due-S.day):_termD;
+    const _termBase=S.loan?(S.loanTerm||_termD):_termD;
+    const dueLeft=S.loan?Math.max(0,S.due-S.day):_termBase;
+    const duePct=S.loan?Math.min(100,Math.max(0,(1-dueLeft/Math.max(1,_termBase))*100)):0;
+    const _repCnt=S.repaidCount||0;
+    const _frozen=Boolean(S.creditFrozen);
+    const _overdue=Boolean(S.loanOverdue||(S.loan>0&&S.day>S.due));
+    h+=`<div class="sub-switch">${btn('tab','bank',`${uiIco('bank')} 은행`,true)}${btn('tab','port',`${uiIco('sail')} 항구 투자`,false)}${btn('tab','patron','후원',false)}</div><div class="scroll-pane"><div class="panel-anim bank-layout">
       <div class="bank-col">
         <div class="bank-grid">
           <div class="kpi"><small>순자산</small><b>${krw(nw)}</b></div>
           <div class="kpi"><small>보유 현금</small><b>${krw(S.gold)}</b></div>
           <div class="kpi"><small>예금 (월 ${S.port===5?'0.8':'0.6'}%)</small><b class="pos">${krw(S.dep)}</b></div>
-          <div class="kpi"><small>대출금 (월 ${S.port===5?'1.6':'2'}%)</small><b class="${S.loan?'neg':''}">${krw(S.loan)}</b></div>
+          <div class="kpi"><small>대출금 (월 ${(_mRate*100).toFixed(1)}%)</small><b class="${S.loan?'neg':''}">${krw(S.loan)}</b></div>
         </div>
         <div class="box">
           <div class="sec-title" style="border:0;padding:0">자산 구성</div>
@@ -8502,9 +9032,19 @@ function render(){
         </div>
       </div>
       <div class="bank-col">
-        <div class="box" style="font-size:.8rem">
-          대출 가능액 <b>${krw(limit())}</b> · 만기 360일 · 3회 연속 연체 시 파산${S.port===5?' · 메디치 은행 우대(+20% 한도·우대 금리)':''}
-          ${S.loan?`<div style="margin-top:5px">만기까지 <b>${S.due-S.day}일</b> · 연체 경고 <b class="${S.strike?'neg':''}">${S.strike}/3</b><div class="debt-meter"><i style="width:${duePct}%"></i></div></div>`:''}
+        <div class="box" style="font-size:.78rem">
+          <div class="bank-meta-grid">
+            <div class="bank-meta-cell"><small>대출 가능 한도</small><b class="${_frozen?'neg':''}">${krw(_curLim)}</b></div>
+            <div class="bank-meta-cell"><small>담보 평가액 (LTV ${_ltvPct}%)</small><b>${krw(_colVal)}</b></div>
+            <div class="bank-meta-cell"><small>적용 월 이율</small><b class="${_overdue?'neg':''}">월 ${(_mRate*100).toFixed(1)}%</b></div>
+            <div class="bank-meta-cell"><small>만기 / 기한</small><b class="${_dueDelta<0?'neg':''}">${S.loan?(_dueDelta>=0?`${_dueDelta}일 남음`:`연체 ${Math.abs(_dueDelta)}일`):`${_termD}일`}</b></div>
+            <div class="bank-meta-cell"><small>성실 상환 이력</small><b class="${_repCnt>0?'pos':''}">${_repCnt}회</b></div>
+            <div class="bank-meta-cell"><small>신용 상태</small><b class="${_frozen?'neg':'pos'}">${_frozen?'동결(연체)':'정상'}</b></div>
+          </div>
+          <div class="bank-status-note ${_frozen||_overdue?'warn':''}">
+            ${_frozen?'연체 또는 압류 이력으로 신규 대출이 동결되었습니다. 미상환 시 담보 선박이 청산됩니다.':`한도는 함선·예금 담보, 상인 등급, 은행 신뢰, 성실 상환 이력으로 산정됩니다.${S.port===5?' 메디치 은행 우대 적용.':''}`}
+          </div>
+          ${S.loan?`<div style="margin-top:5px">연체 경고 <b class="${S.strike?'neg':''}">${S.strike}/3</b>${_overdue?` · 가산 이율 적용 중`:''}<div class="debt-meter"><i style="width:${duePct}%"></i></div></div>`:''}
         </div>
         <div class="box">
           <div class="row" style="margin-bottom:6px">
@@ -8748,9 +9288,16 @@ function init(){
   S.loan=Number.isFinite(S.loan)?S.loan:0;
   S.due=Number.isFinite(S.due)?S.due:0;
   S.strike=Number.isFinite(S.strike)?S.strike:0;
+  S.repaidCount=(Number.isFinite(S.repaidCount)&&S.repaidCount>=0)?Math.floor(S.repaidCount):0;
+  S.creditFrozen=Boolean(S.creditFrozen);
+  S.loanOverdue=Boolean(S.loanOverdue);
+  S.overdueDays=(Number.isFinite(S.overdueDays)&&S.overdueDays>=0)?Math.floor(S.overdueDays):0;
+  S.seizureCount=(Number.isFinite(S.seizureCount)&&S.seizureCount>=0)?Math.floor(S.seizureCount):0;
+  S.loanRate=(Number.isFinite(S.loanRate)&&S.loanRate>0)?S.loanRate:0.022;
+  S.loanTerm=(Number.isFinite(S.loanTerm)&&S.loanTerm>=90)?Math.floor(S.loanTerm):240;
   S.port=(Number.isInteger(S.port)&&S.port>=0&&S.port<PORT.length)?S.port:0;
   S.ships=(Array.isArray(S.ships)?S.ships.filter(s=>s&&Number.isFinite(s.t)&&T[s.t]):[]);
-  if(!S.ships.length)S.ships=[{t:0,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}];
+  if(!S.ships.length)S.ships=[{t:STARTER_SHIP_IDX,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}];
   S.ships.forEach(normShip);
   S.crew=Number.isFinite(S.crew)?S.crew:6;
   S.exp=Number.isFinite(S.exp)?S.exp:8;
@@ -8765,7 +9312,13 @@ function init(){
   }
   S.cargo=(S.cargo&&typeof S.cargo==='object'&&!Array.isArray(S.cargo))?S.cargo:{};
   ensureGoodStats();
-  S.ev=(Array.isArray(S.ev)?S.ev.filter(e=>e&&EV[e.i]):[]);S.mktRipples=(Array.isArray(S.mktRipples)?S.mktRipples.filter(r=>r&&r.expireDay>S.day):[]);if(typeof S.firstIndiaCargo!=='boolean')S.firstIndiaCargo=false;if(!S.routeHeat||typeof S.routeHeat!=='object')S.routeHeat={};if(!Array.isArray(S.tradeHist))S.tradeHist=[];if(!Array.isArray(S.recentLines))S.recentLines=[];if(typeof WorldStateManager==='object'&&WorldStateManager.ensure)WorldStateManager.ensure();
+  S.ev=(Array.isArray(S.ev)?S.ev.filter(e=>e&&EV[e.i]):[]);S.mktRipples=(Array.isArray(S.mktRipples)?S.mktRipples.filter(r=>r&&r.expireDay>S.day):[]);if(typeof S.firstIndiaCargo!=='boolean')S.firstIndiaCargo=false;if(!S.routeHeat||typeof S.routeHeat!=='object')S.routeHeat={};if(!Array.isArray(S.tradeHist))S.tradeHist=[];if(!Array.isArray(S.recentLines))S.recentLines=[];
+  if(!S.priceObs||typeof S.priceObs!=='object'||Array.isArray(S.priceObs))S.priceObs={};
+  if(!S.routeBest||typeof S.routeBest!=='object'||Array.isArray(S.routeBest))S.routeBest={};
+  if(!Number.isFinite(S.analysisWins))S.analysisWins=0;
+  if(!S.milestones||typeof S.milestones!=='object')S.milestones={firstProfit:Boolean(S.history&&S.history.totalProfit>0),firstUpgrade:Boolean(S.ships.some(sh=>sh&&sh.t!==STARTER_SHIP_IDX&&sh.t!==0)),firstRepaid:Boolean((S.repaidCount||0)>0),seenStarterHull:Boolean(S.ships.some(sh=>sh&&sh.t===STARTER_SHIP_IDX))};
+  S.saveVer='v75.4';
+  if(typeof WorldStateManager==='object'&&WorldStateManager.ensure)WorldStateManager.ensure();
   S.log=Array.isArray(S.log)?S.log:[];
   S.next=(S.next&&Number.isFinite(S.next.at)&&Number.isFinite(S.next.i))?S.next:nextEv();
   if(S.voy&&typeof S.voy==='object'){
@@ -8795,7 +9348,7 @@ function init(){
   while(S.req.length<PORT.length)S.req.push(null);
   while(S.mem.length<PORT.length)S.mem.push(null);
   while(S.dev.length<PORT.length)S.dev.push(0);
-  ensureMedStock();
+  ensureMedStock();if(typeof recordPriceObs==='function')recordPriceObs(S.port);
   ['m','n','st','vol','cd','hist'].forEach(k=>{
     if(!Array.isArray(S[k]))S[k]=[];
     while(S[k].length<PORT.length){
@@ -9555,9 +10108,16 @@ function npcAction(role,act){
     if(act=='dep')return say(p
       ?`예금은 매달 0.6% 복리로 불어나지요. 지금 ${krw(S.dep)} 기준, 다음 달 이자는 약 ${krw(Math.round(S.dep*.006))}랍니다.`
       :`예금 이자는 월 0.6% 복리네. 현재 ${krw(S.dep)} 기준, 다음 달엔 약 ${krw(Math.round(S.dep*.006))}가 붙지.`,1);
-    if(act=='loan')return say(p
-      ?(S.loan?`대출 ${krw(S.loan)}에 월 2%(${krw(Math.round(S.loan*.02))})가 붙지요. 만기 ${S.due-S.day}일을 넘기거나 3회 연체하면 곤란해집니다.`:`부채가 전혀 없어 신용이 아주 좋군요. 최대 ${krw(limit())}까지 빌려드릴 수 있답니다.`)
-      :(S.loan?`대출 ${krw(S.loan)}, 월 이자 ${krw(Math.round(S.loan*.02))}. 만기 ${S.due-S.day}일 초과나 3회 연체 시 함대를 압류한다, ${a_}.`:`부채가 없군. 신용이 깨끗하니 최대 ${krw(limit())}까지 열어 주지.`),S.strike?-1:1);
+    if(act=='loan'){
+      const _r=typeof LweBank==='object'?LweBank.monthlyRate(S.loan||Math.max(1,limit()),p):0.022;
+      const _col=typeof LweBank==='object'?LweBank.collateralValue():0;
+      const _msg=S.creditFrozen
+        ?`현재 연체 이력으로 신규 대출이 동결되어 있습니다, ${a_}. 기존 채무를 정리하셔야 거래가 재개됩니다.`
+        :(S.loan
+          ?`현재 대출 ${krw(S.loan)}에 월 ${(_r*100).toFixed(1)}% 이자가 적용 중입니다, ${a_}. 만기까지 ${S.due-S.day}일 남았으며 장기 연체 시 담보 선박을 청산합니다.`
+          :`담보 평가액 ${krw(_col)} 기준으로 최대 ${krw(limit())}까지 대출 가능합니다, ${a_}. 성실 상환 이력이 쌓이면 한도와 금리가 유리해집니다.`);
+      return say(_msg,(S.strike||S.creditFrozen)?-1:1);
+    }
     if(act=='inv'){tab='port';return say(p
       ?`항구 투자는 현재 단계 기준 포인트당 ${krw(invCost(S.dev[p],1))}부터 단계별로 올라가요. 발전도를 올리면 특산품 할인과 재고가 늘고, 1000에서 히든 상품이 열린답니다.`
       :`항구 투자는 현재 단계 기준 포인트당 ${krw(invCost(S.dev[p],1))}부터 단계별로 오르네. 특산품 할인과 재고가 영구히 늘고, 1000에서 히든 상품이 열리지.`,1)}
@@ -9659,12 +10219,14 @@ const SHIP_MAP=[
   {k:'royal_flagship',sc:1.48,lamp:[0.04,0.54]},
   {k:'venetian_galley',sc:1.22,lamp:[0.06,0.58]},
   {k:'alex_dhow',sc:1.08,lamp:[0.06,0.60]},
-  {k:'ottoman_galleass',sc:1.30,lamp:[0.04,0.56]}
+  {k:'ottoman_galleass',sc:1.30,lamp:[0.04,0.56]},
+  {k:'liuto',sc:0.58,lamp:[0.08,0.62]}
 ];
 const SHIP_SVG_URI={
   venetian_galley:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 150"><g fill="none" stroke-linecap="round"><path d="M18 104h224l-26 24H48z" fill="#6b3d20" stroke="#2f180b" stroke-width="3"/><path d="M36 96h184l-6 10H42z" fill="#9c5a2c" stroke="#2f180b" stroke-width="2"/><path d="M220 96l28-14-14 22z" fill="#b8892a" stroke="#2f180b" stroke-width="2"/><path d="M64 114l-14 24M84 114l-14 24M104 114l-14 24M124 114l-14 24M144 114l-14 24M164 114l-14 24M184 114l-14 24" stroke="#3d2212" stroke-width="2.5"/><path d="M108 96V24M176 96V38" stroke="#3d2212" stroke-width="4"/><path d="M108 26l-66 56c26 4 46 2 66-8z" fill="#f7eed8" stroke="#7a5a2b" stroke-width="2"/><path d="M176 40l-46 44c18 4 34 2 46-6z" fill="#f7eed8" stroke="#7a5a2b" stroke-width="2"/><path d="M74 58l14-2-4 14z" fill="#9b281a" opacity=".8"/><path d="M108 24l18 4-18 6z" fill="#9b281a"/></g></svg>'),
   alex_dhow:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160"><g fill="none" stroke-linecap="round"><path d="M28 106c20 4 150 4 180-16l-18 36H48z" fill="#7c4a26" stroke="#331a0a" stroke-width="3"/><path d="M34 102h162l-6 9H40z" fill="#b0703c" stroke="#331a0a" stroke-width="1.8"/><path d="M116 102V16M168 102V46" stroke="#3d2212" stroke-width="4"/><path d="M188 18L56 90c40 6 88 2 118-16z" fill="#fdf6e7" stroke="#8a6234" stroke-width="2"/><path d="M210 46l-70 46c22 4 44 2 62-8z" fill="#f7ebd2" stroke="#8a6234" stroke-width="1.8"/><path d="M116 16l20 4-20 6z" fill="#2a9d8f"/></g></svg>'),
-  ottoman_galleass:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 175"><g fill="none" stroke-linecap="round"><path d="M18 112h244l-24 38H44z" fill="#522c18" stroke="#241108" stroke-width="3"/><path d="M28 96h218l-8 18H36z" fill="#7a4424" stroke="#241108" stroke-width="2.2"/><path d="M20 82h42v24H20zM212 78h40v28h-40z" fill="#8b1e3f" stroke="#c99a2e" stroke-width="2.2"/><circle cx="72" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="96" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="120" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="144" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="168" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="192" cy="124" r="3.5" fill="#1a1a1a"/><path d="M88 96V28M146 96V16M204 96V36" stroke="#2f180b" stroke-width="4.5"/><path d="M58 38h60v36c-20 8-40 8-60 0z" fill="#f7eed8" stroke="#6b4e2b" stroke-width="2"/><path d="M110 24h72v44c-24 10-48 10-72 0z" fill="#fff7e2" stroke="#6b4e2b" stroke-width="2.2"/><path d="M204 38l-38 42c16 4 28 2 38-6z" fill="#f4e6c6" stroke="#6b4e2b" stroke-width="2"/><circle cx="146" cy="46" r="10" fill="#9b281a" opacity=".82"/><path d="M146 16l22 4-22 7z" fill="#9b281a"/></g></svg>')
+  ottoman_galleass:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 175"><g fill="none" stroke-linecap="round"><path d="M18 112h244l-24 38H44z" fill="#522c18" stroke="#241108" stroke-width="3"/><path d="M28 96h218l-8 18H36z" fill="#7a4424" stroke="#241108" stroke-width="2.2"/><path d="M20 82h42v24H20zM212 78h40v28h-40z" fill="#8b1e3f" stroke="#c99a2e" stroke-width="2.2"/><circle cx="72" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="96" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="120" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="144" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="168" cy="124" r="3.5" fill="#1a1a1a"/><circle cx="192" cy="124" r="3.5" fill="#1a1a1a"/><path d="M88 96V28M146 96V16M204 96V36" stroke="#2f180b" stroke-width="4.5"/><path d="M58 38h60v36c-20 8-40 8-60 0z" fill="#f7eed8" stroke="#6b4e2b" stroke-width="2"/><path d="M110 24h72v44c-24 10-48 10-72 0z" fill="#fff7e2" stroke="#6b4e2b" stroke-width="2.2"/><path d="M204 38l-38 42c16 4 28 2 38-6z" fill="#f4e6c6" stroke="#6b4e2b" stroke-width="2"/><circle cx="146" cy="46" r="10" fill="#9b281a" opacity=".82"/><path d="M146 16l22 4-22 7z" fill="#9b281a"/></g></svg>'),
+  liuto:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120"><g fill="none" stroke-linecap="round"><path d="M26 78c24 8 88 8 118-6l-16 24H44z" fill="#8b5a34" stroke="#301809" stroke-width="2.5"/><path d="M34 74h98l-6 8H40z" fill="#b6804d" stroke="#301809" stroke-width="1.5"/><path d="M88 74V20" stroke="#3d2212" stroke-width="3.2"/><path d="M134 24L48 66c26 5 58 2 76-12z" fill="#f7edd4" stroke="#7a5a2b" stroke-width="1.8"/><path d="M88 20l14 3-14 5z" fill="#9b281a"/></g></svg>')
 };
 const S_IMG={};let loaded=0;
 for(const k in SHIP_SPR){
@@ -9722,7 +10284,8 @@ const SHIP_SAIL_CFG={
   11:{def:'royal', opts:['royal'], lbl:'왕실 혼합 돛 (고정)'},
   12:{def:'lateen',opts:['lateen'],lbl:'삼각·노 갤리 (고정)'},
   13:{def:'lateen',opts:['lateen'],lbl:'라틴 삼각 돛 (고정)'},
-  14:{def:'mixed', opts:['mixed','square'],lbl:'혼합 ↔ 사각 돛'}
+  14:{def:'mixed', opts:['mixed','square'],lbl:'혼합 ↔ 사각 돛'},
+  15:{def:'lateen',opts:['lateen'],lbl:'삼각 돛 (고정)'}
 };
 const EXTRA_SAIL_LABELS={
   batten:{id:'batten',n:'배튼 돛 (대나무 살)',spd:1.05,stormRes:1.08,costMul:0.00,days:0,desc:'동양 대형 정크선 전용 돛'},
@@ -10708,7 +11271,8 @@ document.addEventListener('click',e=>{
    myO.splice(v,1);
    setMood('설렘');
    say(`${T[o.t][0]} 진수 완료다! 흠집 하나 없는 신조 명품이니 대양을 마음껏 가르고 다녀.`,1);
-   toast(`🚢 ${T[o.t][0]} 신조 선박 수령 완료!`,'up');
+   S.milestones=S.milestones||{};if(o.t!==STARTER_SHIP_IDX)S.milestones.firstUpgrade=true;
+   toast(`${T[o.t][0]} 신조 선박 수령 완료`,'up');
    news(`🚢 ${PORT[o.port]} 조선소에서 신조 ${T[o.t][0]}을(를) 인도받았습니다!`);
    save();render();return
  }
@@ -10720,11 +11284,12 @@ document.addEventListener('click',e=>{
    S.ships.push({t:u.t,s:0,c:0,wood:u.wood,sailMat:u.sailMat,builtPort:u.builtPort,builtTier:1,isUsed:true,hullPct:u.hullPct});
    setMood('여유');
    say(`중고 ${T[u.t][0]} 즉시 인도했다. 세월 흔적(내구 ${u.hullPct}%)은 좀 있어도 당장 뱃삯 벌기엔 충분할 거야.`,0);
-   toast(`⚓ 중고 ${T[u.t][0]} 즉시 매입 완료!`,'up');
+   S.milestones=S.milestones||{};if(u.t!==STARTER_SHIP_IDX)S.milestones.firstUpgrade=true;
+   toast(`중고 ${T[u.t][0]} 즉시 매입 완료`,'up');
    save();render();return
  }
 
- if(a=='ship'){const cLv=cityTier(p).lv,mCost=shipMatCost(v,selWood,selSail);if(S.gold<mCost)return;S.gold-=mCost;setMood('자신감');S.ships.push({t:v,s:0,c:0,wood:selWood,sailMat:selSail,builtPort:p,builtTier:cLv});addMem(p,'ship','선박 건조',`${T[v][0]} 신규 진수`,10);SFX.bell();toast(`⛵ ${T[v][0]} 진수! (${BUILD_QUAL[cLv].lbl})`,'gold');news(`⛵ ${PORT[p]} Lv.${cLv} 조선소에서 ${T[v][0]} (${SHIP_WOODS[selWood].n}·${SHIP_SAILS[selSail].n}) 취역!`)}
+ if(a=='ship'){const cLv=cityTier(p).lv,mCost=shipMatCost(v,selWood,selSail);if(S.gold<mCost)return;S.gold-=mCost;setMood('자신감');S.milestones=S.milestones||{};if(v!==STARTER_SHIP_IDX)S.milestones.firstUpgrade=true;S.ships.push({t:v,s:0,c:0,wood:selWood,sailMat:selSail,builtPort:p,builtTier:cLv});addMem(p,'ship','선박 건조',`${T[v][0]} 신규 진수`,10);SFX.bell();toast(`⛵ ${T[v][0]} 진수! (${BUILD_QUAL[cLv].lbl})`,'gold');news(`⛵ ${PORT[p]} Lv.${cLv} 조선소에서 ${T[v][0]} (${SHIP_WOODS[selWood].n}·${SHIP_SAILS[selSail].n}) 취역!`)}
  if(a=='refitW'){const s=normShip(S.ships[v]),order=['pine','oak','cedar','teak'],ni=order.indexOf(s.wood)+1,cost=Math.round(T[s.t][1]*0.22);if(ni<order.length&&S.gold>=cost){const nw=order[ni];if(SHIP_WOODS[nw].cal&&p!==1&&cityTier(p).lv<4){toast('말라바르 티크는 칼리컷 또는 황금기 조선소에서 교체 가능합니다.','dn');return}S.gold-=cost;s.wood=nw;SFX.hammer();toast(`목재 교체: ${SHIP_WOODS[nw].n}`,'up');news(`🔨 ${T[s.t][0]} 선체 목재를 ${SHIP_WOODS[nw].n}(으)로 교체했습니다.`)}}
  if(a=='refitS'){const s=normShip(S.ships[v]),order=['hemp','linen','canvas','silk'],ni=order.indexOf(s.sailMat)+1,cost=Math.round(T[s.t][1]*0.20);if(ni<order.length&&S.gold>=cost){const ns=order[ni];if(SHIP_SAILS[ns].cal&&p!==1&&cityTier(p).lv<4){toast('비단 혼합 돛은 칼리컷 또는 황금기 조선소에서 제작 가능합니다.','dn');return}S.gold-=cost;s.sailMat=ns;SFX.hammer();toast(`돛 교체: ${SHIP_SAILS[ns].n}`,'up');news(`⛵ ${T[s.t][0]} 돛을 ${SHIP_SAILS[ns].n}(으)로 교체했습니다.`)}}
  if(a==='selectFleet'){fleetSelIdx=Math.max(0,Math.min(S.ships.length-1,v));render();return}
@@ -10734,8 +11299,8 @@ document.addEventListener('click',e=>{
  if(a=='sold'){if(S.ships.length<2){toast('마지막 배는 매각할 수 없습니다.','dn');return}const sName=T[S.ships[v].t][0],gain=Math.round(T[S.ships[v].t][1]/2);S.gold+=gain;S.ships.splice(v,1);if(Number.isInteger(S.flagshipIdx)){if(S.flagshipIdx===v)S.flagshipIdx=0;else if(S.flagshipIdx>v)S.flagshipIdx--;}fleetSelIdx=Math.max(0,Math.min(S.ships.length-1,v));addMem(p,'ship','선박 매각',`${sName} 처분`,-4);SFX.coin();toast(`선박 매각 +${krw(gain)}`,'up')}
  if(a=='dep'){const x=Math.min(amt,Math.floor(S.gold));if(x){S.gold-=x;S.dep+=x;SFX.bank();toast(`예금 +${krw(x)}`,'up')}}
  if(a=='wd'){const x=Math.min(amt,S.dep);if(x){S.dep-=x;S.gold+=x;SFX.bank();toast(`인출 +${krw(x)}`,'gold')}}
- if(a=='borrow'){const x=Math.min(amt,limit());if(x){if(!S.loan)S.due=S.day+360;S.loan+=x;S.gold+=x;SFX.bank();toast(`대출 +${krw(x)}`,'dn');news(`${krw(x)} 대출`)}else{SFX.err();news('대출 한도가 없습니다.')}}
- if(a=='repay'){const x=Math.min(amt,S.gold,S.loan);if(x){S.loan-=x;S.gold-=x;if(S.loan<1){addMem(p,'bank','전액 상환','대출금을 깔끔히 완납',12);S.loan=0;S.strike=0}else addMem(p,'bank','성실 상환',`${krw(x)} 상환`,4);SFX.coin();toast(`상환 -${krw(x)}`,'up')}}
+ if(a=='borrow'){if(S.creditFrozen){SFX.err();toast('연체로 신규 대출이 동결되었습니다.','dn');news('신용 동결 상태에서는 신규 대출을 받을 수 없습니다.');}else{const x=Math.min(amt,limit());if(x>0){const _t=LweBank.termDays(S.loan+x,p);const _r=LweBank.monthlyRate(S.loan+x,p);if(!S.loan){S.due=S.day+_t;S.loanTerm=_t;}S.loanRate=_r;S.loan+=x;S.gold+=x;SFX.bank();toast(`대출 +${krw(x)} (월 ${(_r*100).toFixed(1)}%)`,'dn');news(`${krw(x)} 대출 실행 (월 이율 ${(_r*100).toFixed(1)}% · 만기 ${S.due-S.day}일)`)}else{SFX.err();toast('담보 한도를 초과했습니다.','dn');news('현재 담보 및 신용 기준 대출 한도가 없습니다.')}}}
+ if(a=='repay'){const x=Math.min(amt,S.gold,S.loan);if(x>0){S.loan=Math.max(0,Math.round((S.loan-x)*100)/100);S.gold-=x;if(S.loan<1){const _onTime=!S.loanOverdue&&S.day<=S.due;if(_onTime){S.repaidCount=(S.repaidCount||0)+1;S.milestones=S.milestones||{};S.milestones.firstRepaid=true;}addMem(p,'bank','전액 상환','대출금을 깔끔히 완납',_onTime?12:6);S.loan=0;S.due=0;S.strike=0;S.loanOverdue=false;S.overdueDays=0;S.creditFrozen=false;news(_onTime?`대출금을 기한 내 완납했습니다. 성실 상환 이력이 ${S.repaidCount}회가 되었습니다.`:'연체 대출금을 완납하여 신용 동결이 해제되었습니다.');}else addMem(p,'bank','성실 상환',`${krw(x)} 상환`,4);SFX.coin();toast(`상환 -${krw(x)}`,'up')}}
  if(a=='inv'){const n=Math.min(+t.dataset.n,1000-S.dev[v]),c=invCost(S.dev[v],n);if(!n||S.gold<c){toast(`자금 ${krw(c)}가 부족합니다.`,'dn');return}S.gold-=c;S.dev[v]+=n;SFX.invest();addMem(v,'bank','항구 투자',`${PORT[v]}에 ${krw(c)} 투자`,n>=200?10:4);addMem(v,'port','항구 발전 기여',`발전도 ${S.dev[v]} 달성 기여`,n>=200?10:4);news(`🏛 ${PORT[v]} 발전도 ${S.dev[v]}`);if(S.dev[v]>=1000){SFX.bell();toast(`👑 ${PORT[v]} 히든 상품 출현!`,'gold');news(`👑 ${PORT[v]}에 히든 상품 출현!`)}else toast(`🏛 ${PORT[v]} 발전도 +${n}`,'gold')}
  if(a=='wait'){for(let i=0;i<10&&!S.over;i++)tick();last=null;toast('10일 경과 · 시세 변동','gold')}
  if(a=='innTier'){if(INN_TIERS[t.dataset.v])innTier=t.dataset.v;render();return}
