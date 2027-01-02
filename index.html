@@ -337,12 +337,11 @@ table.mkt th{
   padding:3px 2px;border-bottom:1.5px solid rgba(138,98,20,.4);
   text-align:right;white-space:nowrap;overflow:hidden;
 }
-table.mkt th:first-child,table.mkt td:first-child{text-align:left;width:39%}
-table.mkt th:nth-child(2),table.mkt td:nth-child(2){width:14%}
+table.mkt th:first-child,table.mkt td:first-child{text-align:left;width:36%}
+table.mkt th:nth-child(2),table.mkt td:nth-child(2){width:16%}
 table.mkt th:nth-child(3),table.mkt td:nth-child(3){width:14%}
-table.mkt th:nth-child(4),table.mkt td:nth-child(4){width:12%}
-table.mkt th:nth-child(5),table.mkt td:nth-child(5){width:10%}
-table.mkt th:nth-child(6),table.mkt td:nth-child(6){width:27%}
+table.mkt th:nth-child(4),table.mkt td:nth-child(4){width:10%}
+table.mkt th:nth-child(5),table.mkt td:nth-child(5){width:24%}
 table.mkt td{
   border-bottom:1px solid rgba(122,83,31,.18);
   padding:2px 2px;text-align:right;vertical-align:middle;white-space:nowrap;overflow:hidden;
@@ -1466,7 +1465,72 @@ main *{min-width:0}
   white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
   word-break:keep-all!important;overflow-wrap:break-word!important;line-height:1.18!important;
 }
-table.mkt{width:100%!important;table-layout:auto!important}
+table.mkt{width:100%!important;table-layout:fixed!important}
+/* v75.2 Parchment 2-Row Trade Card List (Zero Horizontal Scroll at 360px-430px & Desktop) */
+.mkt-list{
+  display:flex;flex-direction:column;gap:6px;
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  overflow-x:hidden;
+}
+.mkt-card{
+  display:flex;flex-direction:column;gap:5px;
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  padding:7px 8px;
+  border-radius:8px;
+  border:1px solid rgba(138,98,20,.42);
+  background:linear-gradient(180deg,rgba(255,250,235,.86),rgba(241,226,188,.72));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 3px rgba(45,28,12,.14);
+  overflow:hidden;
+  word-break:keep-all;
+}
+.mkt-card.grade-1{background:linear-gradient(180deg,rgba(255,247,219,.92),rgba(239,218,164,.78));border-color:rgba(176,128,28,.55)}
+.mkt-card.grade-2{background:linear-gradient(180deg,rgba(255,249,220,.96),rgba(244,217,138,.84));box-shadow:inset 3px 0 0 var(--gold),inset 0 1px 0 rgba(255,255,255,.75),0 1px 4px rgba(80,52,12,.18)}
+.mkt-card.is-mono{box-shadow:inset 3px 0 0 #9e6b06,0 1px 3px rgba(45,28,12,.16)}
+.mkt-card.sel-row{outline:2px solid var(--gold);outline-offset:-1px}
+.mkt-r1{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;
+  min-width:0;width:100%;
+}
+.mkt-r1 .item-cell{min-width:0;gap:7px!important;align-items:center}
+.mkt-r1 .item-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.mkt-r1 .item-name{font-size:.82rem!important;font-weight:700;color:var(--wood);line-height:1.18;word-break:keep-all}
+.mkt-tags{display:flex;gap:3px;flex-wrap:wrap;align-items:center;min-width:0}
+.mkt-prices{
+  display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+  flex:none;text-align:right;font-variant-numeric:tabular-nums;
+}
+.mkt-price-main{font-size:.82rem;font-weight:800;color:var(--wood);white-space:nowrap}
+.mkt-price-sub{font-size:.66rem;font-weight:600;color:var(--ink-soft);white-space:nowrap}
+.mkt-price-sub.pos{color:#1f6a37}
+.mkt-price-sub.neg{color:#8f2419}
+.mkt-r2{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding-top:5px;border-top:1px dashed rgba(138,98,20,.28);
+  min-width:0;flex-wrap:wrap;
+}
+.mkt-est{
+  flex:1 1 auto;min-width:0;font-size:.68rem;font-weight:600;color:#4f351f;
+  line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+.mkt-btns{display:flex;align-items:center;gap:4px;flex:none}
+.mkt-btns .act-btn,.mkt-btns .quick-btn{
+  min-height:30px!important;padding:4px 9px!important;font-size:.72rem!important;
+  font-weight:700;border-radius:6px;white-space:nowrap;flex:none;line-height:1.1;
+}
+.mkt-btns .act-btn{min-width:52px}
+.mkt-btns .quick-btn{min-width:46px}
+.mkt-own{
+  display:inline-flex;align-items:center;font-size:.6rem;font-weight:700;
+  color:#2b5329;background:rgba(43,83,41,.11);border:1px solid rgba(43,83,41,.3);
+  border-radius:4px;padding:1px 4px;white-space:nowrap;
+}
+@media(max-width:430px){
+  .mkt-card{padding:6px 7px;gap:4px}
+  .mkt-r1 .item-ico.good-ico-wrap,.mkt-r1 .good-thumb{width:40px!important;height:40px!important}
+  .mkt-r1 .item-name{font-size:.79rem!important}
+  .mkt-price-main{font-size:.78rem}
+  .mkt-btns .act-btn,.mkt-btns .quick-btn{min-height:32px!important;padding:4px 8px!important;font-size:.7rem!important}
+}
 table.mkt th{
   white-space:normal!important;overflow:visible!important;word-break:keep-all;
   font-size:9px!important;padding:3px 2px!important;line-height:1.12;
@@ -4545,6 +4609,35 @@ function composeNpcLine(role,p,npcKey){
       }
     }
   }
+  // Stage 3: weave fresh port-local & distance-delayed cross-port rumors subtly (zero meta tags, strict speech-register lock)
+  if(typeof LweRumorEngine==='object'&&LweRumorEngine.pickForPort&&(normRole==='tavern'||normRole==='inn'||normRole==='harbor'||normRole==='trade')){
+    const _lr=LweRumorEngine.pickForPort(safeP);
+    if(_lr&&_lr.topic){
+      const _lpn=PORT[_lr.originPort]||'이웃 항구';
+      const _isRemote=(_lr.hops||0)>0&&_lr.originPort!==safeP;
+      if(_lr.kind==='shortage'){
+        if(normRole==='harbor')cores.push(_isRemote?`${_lpn} 쪽 배들 말로는 ${_josa(_lr.topic,'이가')} 부쩍 귀해졌다고 하오.`:`요즘 ${_lr.topic} 쪽 물량이 예전 같지 않아 부두도 사정을 살피고 있소.`);
+        else if(normRole==='trade')cores.push(_isRemote?`${_lpn} 장터에 ${_josa(_lr.topic,'이가')} 귀하다는 말이 돌고 있소. 곧 이쪽에도 영향이 오겠소.`:`${_lr.topic} 쪽 공급이 빡빡해졌다는 얘기가 장터에 파다하오.`);
+        else if(normRole==='tavern')cores.push(_isRemote?`${_lpn}에서 온 뱃사람이 ${_josa(_lr.topic,'이가')} 동났다며 호들갑이더군!`:`요즘 ${_lr.topic} 물량이 빠듯해서 장터 표정이 굳어 있대.`);
+        else cores.push(_isRemote?`${_lpn} 쪽에서 ${_josa(_lr.topic,'이가')} 귀해졌다는 얘기를 묵던 손님께 들었어요.`:`근처에서 ${_lr.topic} 사정이 좀 빠듯하다는 말이 들려오네요.`);
+      }else if(_lr.kind==='hardship'){
+        if(normRole==='harbor')cores.push(_isRemote?`${_lpn} 근교 사정이 험해져서 입출항 흐름이 더디다고 하오.`:`${_lr.topic} 쪽 사정이 빠듯해져 항구로 일손이 몰리는 중이오.`);
+        else if(normRole==='trade')cores.push(_isRemote?`${_lpn} 주변 살림이 쪼들린다더군. 그쪽 거래처 셈을 다시 봐야겠소.`:`${_lr.topic} 여파로 장터 안팎이 어수선하니 신중히 보시오.`);
+        else if(normRole==='tavern')cores.push(_isRemote?`${_lpn} 쪽 사람들이 요즘 형편이 꽤 팍팍하다던데, 소문이 빨라!`:`${_lr.topic} 사정이 어려워서 술자리에도 한숨이 늘었어.`);
+        else cores.push(_isRemote?`${_lpn} 근처 마을이 요즘 힘든 시기를 보낸다는 소식이 전해졌어요.`:`${_lr.topic} 쪽이 고단하다는 얘기에 손님들도 걱정이 많으세요.`);
+      }else if(_lr.kind==='recovery'){
+        if(normRole==='harbor')cores.push(_isRemote?`${_lpn} 쪽 물동량이 다시 숨을 돌린다는 기별이 들어왔소.`:`${_lr.topic} 사정이 조금씩 나아져 부두 분위기도 풀리고 있소.`);
+        else if(normRole==='trade')cores.push(_isRemote?`${_lpn} 장터가 다시 기운을 차린다고 하니 눈여겨볼 만하오.`:`${_lr.topic} 쪽이 회복세로 돌아서 거래 숨통이 트이고 있소.`);
+        else if(normRole==='tavern')cores.push(_isRemote?`${_lpn} 쪽이 다시 살아난다더군. 좋은 안줏거리가 늘겠어!`:`${_lr.topic} 사정이 한결 나아졌다며 다들 반기는 분위기야.`);
+        else cores.push(_isRemote?`${_lpn} 쪽이 차츰 안정을 되찾고 있다는 반가운 소식이 들려요.`:`${_lr.topic} 사정이 조금씩 풀리고 있다고 하니 다행이에요.`);
+      }else if(_lr.kind==='historical'){
+        if(normRole==='harbor')cores.push(`바다 건너 ${_lr.topic} 소식으로 부두가 들썩이고 있소.`);
+        else if(normRole==='trade')cores.push(`${_lr.topic} 정세 변화 탓에 먼 항로 셈법이 달라지고 있소.`);
+        else if(normRole==='tavern')cores.push(`${_lr.topic} 얘기 못 들었어? 요즘 술집에서 제일 뜨거운 화제야!`);
+        else cores.push(`${_lr.topic} 소식이 전해지면서 묵는 손님들 이야기가 끊이지 않네요.`);
+      }
+    }
+  }
   if(!cores.length){
     if(normRole==='harbor')cores.push(`${sName} 바람이 제법 일정해 출항하기 무난한 편이오.`,`오늘 항구 창고와 관세 수속은 평소처럼 원활히 돌아가고 있소.`);
     else if(normRole==='trade')cores.push(`${sName} 장터는 계절 수요에 따라 조금씩 값이 움직이고 있소.`,`박리다매로 지중해를 돌지, 원양 한 방을 노릴지는 ${a_} 선택이오.`);
@@ -4583,7 +4676,7 @@ function composeNpcLine(role,p,npcKey){
 function _nmFallback(n){return n||'화물';}
 const npcDynamicLine=composeNpcLine;
 
-/* ── LIVING WORLD ENGINE — Stage 2 (v75.1) Clean-Room Original Implementation ── */
+/* ── LIVING WORLD ENGINE — Stage 3 (v75.2) Clean-Room Original Implementation ── */
 const HistoricalTimeline={
   ANCHORS:[
     {event_id:'pt_direct_route_1500',historical_date:'1500',day_offset:0,location:'리스본·칼리컷',historical_background:'희망봉을 돌아 인도로 향하는 직항 항로가 열리다.',involved_factions:['포르투갈 왕실','칼리컷 자모린'],major_historical_figures:['바스쿠 다 가마'],fixed_outcomes:'인도 직항 항로 정착',affected_regions:[0,1],affected_economy:'유럽-인도 향신료 직교역 개막',isHistoricalFact:true},
@@ -4602,7 +4695,8 @@ const HistoricalTimeline={
         S.lw.anchors[a.event_id]={status:d>=a.day_offset?'occurred':'pending',occurredDay:d>=a.day_offset?d:null};
       }else if(cur.status==='pending'&&d>=a.day_offset){
         cur.status='occurred';cur.occurredDay=d;
-        WorldStateManager.logEvent({eventType:'historical_anchor',source:'HistoricalTimeline',locationId:a.affected_regions[0]??0,causes:[],participants:a.involved_factions.slice(),consequences:[a.fixed_outcomes],affectedEntities:a.affected_regions.slice(),status:'occurred',anchorId:a.event_id});
+        const _ancEv=WorldStateManager.logEvent({eventType:'historical_anchor',source:'HistoricalTimeline',locationId:a.affected_regions[0]??0,causes:[],causeEventId:null,chainDepth:0,ruleId:'historical_anchor',participants:a.involved_factions.slice(),consequences:[a.fixed_outcomes],affectedEntities:a.affected_regions.slice(),status:'occurred',anchorId:a.event_id});
+        if(typeof LweCausalityEngine==='object'&&LweCausalityEngine.onAnchorOccurred)LweCausalityEngine.onAnchorOccurred(a,_ancEv,d);
         if(typeof LwePersonEngine==='object'&&LwePersonEngine.onAnchorOccurred)LwePersonEngine.onAnchorOccurred(a,d);
       }
     }
@@ -4732,12 +4826,14 @@ const WorldStateManager={
   ensure(){
     if(!S||typeof S!=='object')return;
     if(!S.lw||typeof S.lw!=='object'){
-      S.lw={version:2,rngState:LweRng.DEFAULT_SEED,nextEventId:1,anchors:{},npcs:{},events:[],villages:{},ledger:{accounts:{},txCount:0,lastGrandSum:0}};
+      S.lw={version:3,rngState:LweRng.DEFAULT_SEED,nextEventId:1,anchors:{},npcs:{},events:[],villages:{},rumors:[],cooldowns:{},ledger:{accounts:{},txCount:0,lastGrandSum:0}};
     }
     if(!S.lw.anchors||typeof S.lw.anchors!=='object')S.lw.anchors={};
     if(!S.lw.npcs||typeof S.lw.npcs!=='object')S.lw.npcs={};
     if(!Array.isArray(S.lw.events))S.lw.events=[];
     if(!S.lw.villages||typeof S.lw.villages!=='object')S.lw.villages={};
+    if(!Array.isArray(S.lw.rumors))S.lw.rumors=[];
+    if(!S.lw.cooldowns||typeof S.lw.cooldowns!=='object')S.lw.cooldowns={};
     if(!Number.isFinite(S.lw.rngState))S.lw.rngState=LweRng.DEFAULT_SEED;
     S.lw.rngState=(S.lw.rngState>>>0);
     // Monotonic nextEventId migration (prevents collisions past 80-item events cap)
@@ -4751,7 +4847,13 @@ const WorldStateManager={
       }
       S.lw.nextEventId=Math.max(maxSeq+1,S.lw.events.length+1,1);
     }
-    S.lw.version=2;
+    // Backfill Stage 3 causality fields on older v75.0/v75.1 events
+    for(const ev of S.lw.events){
+      if(!ev||typeof ev!=='object')continue;
+      if(ev.causeEventId===undefined)ev.causeEventId=null;
+      if(!Number.isFinite(ev.chainDepth)||ev.chainDepth<0)ev.chainDepth=0;
+    }
+    S.lw.version=3;
     LweLedger.ensure();
     // Seed all 48 NPCs (6 roles × 8 ports), preserving all existing 32 NPCs on migration
     for(let p=0;p<PORT.length;p++){
@@ -4793,15 +4895,22 @@ const WorldStateManager={
         }
       }
     }
+    if(typeof LweVillageEngine==='object'&&LweVillageEngine.ensure)LweVillageEngine.ensure();
     if(typeof LwePersonEngine==='object'&&LwePersonEngine.ensureInitialEdges)LwePersonEngine.ensureInitialEdges();
     HistoricalTimeline.sync(S.day||0);
   },
   logEvent(ev){
-    if(!S||!S.lw)return;
+    if(!S||!S.lw)return null;
     if(!Number.isFinite(S.lw.nextEventId)||S.lw.nextEventId<1)S.lw.nextEventId=1;
     const seq=Math.trunc(S.lw.nextEventId++);
-    S.lw.events.unshift(Object.assign({eventId:`ev_${S.day||0}_${seq}`,timestamp:S.day||0},ev));
+    const causeId=(ev&&typeof ev.causeEventId==='string'&&ev.causeEventId.length)?ev.causeEventId:null;
+    const depth=(ev&&Number.isFinite(ev.chainDepth)&&ev.chainDepth>=0)?Math.min(6,Math.trunc(ev.chainDepth)):0;
+    const entry=Object.assign({eventId:`ev_${S.day||0}_${seq}`,timestamp:S.day||0,causeEventId:causeId,chainDepth:depth},ev||{});
+    entry.causeEventId=causeId;
+    entry.chainDepth=depth;
+    S.lw.events.unshift(entry);
     if(S.lw.events.length>80)S.lw.events.length=80;
+    return entry;
   }
 };
 
@@ -4949,6 +5058,7 @@ const LwePersonEngine={
       const heat=this._portHeatLoad(p);
       const rip=this._activeRipplePressure(p);
       const shock=this._anchorShockForPort(p);
+      const vilPress=(typeof LweVillageEngine==='object'&&LweVillageEngine.portPressure)?LweVillageEngine.portPressure(p):0;
 
       // Deterministic daily income/expense formula (zero pure random chaos)
       const baseInc=role==='bank'?110:(role==='trade'?85:(role==='harbor'?42:(role==='yard'?38:(role==='inn'?30:26))));
@@ -4957,11 +5067,12 @@ const LwePersonEngine={
       const heatDelta=(role==='trade'||role==='harbor')?Math.round(-heat*6):(role==='tavern'||role==='inn'?Math.round(heat*3):0);
       const ripDelta=(role==='trade')?Math.round(rip*14):(role==='bank'?Math.round(rip*5):0);
       const shockDelta=shock*(role==='trade'||role==='bank'?18:8);
+      const vilDelta=(role==='trade'||role==='harbor')?Math.round(vilPress*5):(role==='bank'?Math.round(vilPress*3):0);
       // Earned austerity when strained/insolvent/recovering so NPCs do not spiral infinitely
       const austerity=(npc.solvency==='insolvent'||npc.solvency==='strained')?Math.round(baseExp*0.18):(npc.solvency==='recovering'?Math.round(baseExp*0.10):0);
       // Subtle deterministic seasonal/cyclical pulse from seeded LweRng (-3..+3)
       const cycle=Math.round((LweRng.next()-0.5)*6);
-      const income=Math.max(5,baseInc+prospDelta+heatDelta+ripDelta+shockDelta+cycle);
+      const income=Math.max(5,baseInc+prospDelta+heatDelta+ripDelta+shockDelta+vilDelta+cycle);
       const expense=Math.max(5,baseExp-austerity);
       const net=income-expense;
 
@@ -5013,11 +5124,18 @@ const LwePersonEngine={
         const lblMap={prosperous:'호황',stable:'안정',strained:'자금 압박',insolvent:'지급 곤란',recovering:'회복세'};
         const sal=(nextSolv==='insolvent'||nextSolv==='recovering')?8:6;
         this.addMemory(npc,'살림 변동',lblMap[nextSolv]||nextSolv,`상태가 ${lblMap[prevSolv]||prevSolv}에서 ${lblMap[nextSolv]||nextSolv}(으)로 이동`,sal,d);
-        WorldStateManager.logEvent({
+        const _causeEv=(typeof LweCausalityEngine==='object'&&LweCausalityEngine.findLatestCauseForPort)?LweCausalityEngine.findLatestCauseForPort(p,d):null;
+        const _solvEv=WorldStateManager.logEvent({
           eventType:'npc_solvency_shift',source:'LwePersonEngine',locationId:p,
-          causes:[heat>1?'route_heat':(shock<0?'anchor_shock':'port_economy')],
+          causes:[vilPress<0?'village_strain':(heat>1?'route_heat':(shock<0?'anchor_shock':'port_economy'))],
+          causeEventId:_causeEv?_causeEv.eventId:null,
+          chainDepth:_causeEv?Math.min(4,(_causeEv.chainDepth||0)+1):0,
+          ruleId:'merchant_solvency_shift',
           participants:[id],consequences:[`${prevSolv}->${nextSolv}`],affectedEntities:[id,p],status:'occurred'
         });
+        if((nextSolv==='insolvent'||nextSolv==='strained')&&(role==='trade'||role==='harbor')&&typeof LweCausalityEngine==='object'&&LweCausalityEngine.onMerchantStrain){
+          LweCausalityEngine.onMerchantStrain(p,id,_solvEv,d);
+        }
         // Update directed relationship edges deterministically on hardship/recovery
         const bk=S.lw.npcs[`npc_p${p}_bank`];
         if(bk&&bk.id!==id){
@@ -5053,18 +5171,438 @@ const LwePersonEngine={
   }
 };
 
+/* Clean-room Stage 3 Hinterland / Village Layer (scalable to 44+ ports) */
+const LWE_VILLAGE_SEEDS={
+  0:[
+    {name:'신트라 농원',basePop:3200,good:0,baseHarvest:1.00},
+    {name:'알마다 염전',basePop:2100,good:1,baseHarvest:1.02}
+  ],
+  1:[
+    {name:'카파드 향료촌',basePop:4100,good:8,baseHarvest:1.00},
+    {name:'베이푸르 목재촌',basePop:2900,good:3,baseHarvest:0.98}
+  ],
+  2:[
+    {name:'우트레라 곡창',basePop:2800,good:0,baseHarvest:1.02},
+    {name:'헤레스 포도원',basePop:2400,good:2,baseHarvest:1.00}
+  ],
+  3:[
+    {name:'포르토피노 어촌',basePop:2300,good:1,baseHarvest:0.99},
+    {name:'라팔로 직물촌',basePop:2600,good:6,baseHarvest:1.00}
+  ],
+  4:[
+    {name:'무라노 공방촌',basePop:3100,good:5,baseHarvest:1.01},
+    {name:'키오자 염전촌',basePop:2700,good:1,baseHarvest:0.99}
+  ],
+  5:[
+    {name:'키안티 구릉촌',basePop:2900,good:2,baseHarvest:1.02},
+    {name:'프라토 방직촌',basePop:3300,good:6,baseHarvest:1.00}
+  ],
+  6:[
+    {name:'델타 목화촌',basePop:3800,good:6,baseHarvest:1.03},
+    {name:'로제타 곡창',basePop:3600,good:0,baseHarvest:1.01}
+  ],
+  7:[
+    {name:'브루사 견직촌',basePop:4300,good:7,baseHarvest:1.02},
+    {name:'트라키아 평원',basePop:4500,good:0,baseHarvest:1.00}
+  ]
+};
+
+const LweVillageEngine={
+  STATUSES:['thriving','stable','strained','declining','recovering'],
+  ensure(){
+    if(!S||!S.lw)return;
+    if(!S.lw.villages||typeof S.lw.villages!=='object')S.lw.villages={};
+    for(let p=0;p<PORT.length;p++){
+      const seeds=LWE_VILLAGE_SEEDS[p]||[
+        {name:`${PORT[p]} 농촌`,basePop:2400,good:0,baseHarvest:1.0},
+        {name:`${PORT[p]} 염전`,basePop:1800,good:1,baseHarvest:1.0}
+      ];
+      seeds.forEach((sd,idx)=>{
+        const id=`vil_p${p}_${idx}`;
+        if(!S.lw.villages[id]){
+          const bp=sd.basePop;
+          S.lw.villages[id]={
+            id,name:sd.name,port:p,goodIdx:sd.good,
+            pop:bp,basePop:bp,
+            foodReserve:Math.round(bp*1.0),
+            harvestIdx:sd.baseHarvest,
+            labor:Math.round(bp*0.58),
+            prosperity:62,
+            status:'stable',
+            lastShockDay:null,
+            recoveryStreak:0
+          };
+        }else{
+          const v=S.lw.villages[id];
+          if(!Number.isFinite(v.basePop)||v.basePop<=0)v.basePop=sd.basePop;
+          if(!Number.isFinite(v.pop)||v.pop<=0)v.pop=v.basePop;
+          if(!Number.isFinite(v.foodReserve)||v.foodReserve<0)v.foodReserve=Math.round(v.basePop*0.9);
+          if(!Number.isFinite(v.harvestIdx))v.harvestIdx=sd.baseHarvest;
+          if(!Number.isFinite(v.labor)||v.labor<0)v.labor=Math.round(v.pop*0.58);
+          if(!Number.isFinite(v.prosperity))v.prosperity=62;
+          if(!this.STATUSES.includes(v.status))v.status='stable';
+          if(v.lastShockDay===undefined)v.lastShockDay=null;
+          if(!Number.isFinite(v.recoveryStreak))v.recoveryStreak=0;
+          if(!Number.isInteger(v.goodIdx))v.goodIdx=sd.good;
+        }
+      });
+    }
+  },
+  portPressure(p){
+    if(!S||!S.lw||!S.lw.villages)return 0;
+    let score=0;
+    for(const id of Object.keys(S.lw.villages)){
+      const v=S.lw.villages[id];
+      if(!v||v.port!==p)continue;
+      if(v.status==='thriving')score+=1;
+      else if(v.status==='strained')score-=1;
+      else if(v.status==='declining')score-=2;
+    }
+    return Math.max(-2,Math.min(2,score));
+  },
+  tickDay(day){
+    if(!S||!S.lw||!S.lw.villages)return;
+    const d=Number.isFinite(day)?day:(S.day||0);
+    const sk=(typeof curSeason==='function'&&curSeason().k)?curSeason().k:'spring';
+    const seasonF=sk==='autumn'?1.12:(sk==='spring'?1.02:(sk==='summer'?0.98:0.86));
+    const ids=Object.keys(S.lw.villages).sort();
+    for(const id of ids){
+      const v=S.lw.villages[id];
+      if(!v||!Number.isInteger(v.port)||v.port<0||v.port>=PORT.length)continue;
+      // Bounded deterministic harvest pulse (seasonal + mild reversion + LweRng)
+      const drift=(LweRng.next()-0.5)*0.18;
+      const rev=(1.0-v.harvestIdx)*0.12;
+      // Subtle anchor drag if region recently hit by historical squeeze
+      const ancShock=(typeof LwePersonEngine==='object'&&LwePersonEngine._anchorShockForPort)?LwePersonEngine._anchorShockForPort(v.port):0;
+      v.harvestIdx=Math.max(0.55,Math.min(1.45,+(v.harvestIdx+drift+rev+ancShock*0.025).toFixed(3)));
+      const effectiveHarvest=v.harvestIdx*seasonF;
+
+      // Food balance (small daily step scaled to population)
+      const consume=Math.max(8,Math.round(v.pop*0.012));
+      const produce=Math.max(4,Math.round(v.labor*0.0215*effectiveHarvest));
+      const minRes=0,maxRes=Math.round(v.basePop*1.8);
+      v.foodReserve=Math.max(minRes,Math.min(maxRes,v.foodReserve+produce-consume));
+      const resRatio=v.foodReserve/Math.max(1,v.basePop);
+
+      // Prosperity & labor migration pressure
+      let pDelta=0;
+      if(resRatio<0.45||v.harvestIdx<0.78)pDelta=-1;
+      else if(resRatio>1.15&&v.harvestIdx>=1.02)pDelta=1;
+      v.prosperity=Math.max(15,Math.min(100,v.prosperity+pDelta));
+
+      // Labor migration between village and port when strained/recovering
+      if(resRatio<0.42&&v.pop>Math.round(v.basePop*0.65)){
+        const mig=Math.max(1,Math.round(v.basePop*0.004));
+        v.pop-=mig;
+      }else if(resRatio>1.08&&v.pop<Math.round(v.basePop*1.32)){
+        const grow=Math.max(1,Math.round(v.basePop*0.003));
+        v.pop+=grow;
+      }
+      v.labor=Math.max(100,Math.round(v.pop*(v.status==='declining'?0.52:(v.status==='strained'?0.55:0.58))));
+
+      // Status transitions (bounded & reversible)
+      const prevSt=v.status;
+      let nextSt=prevSt;
+      if(resRatio<0.30||v.prosperity<=30){
+        nextSt='declining';
+        v.recoveryStreak=0;
+      }else if(resRatio<0.55||v.prosperity<=45){
+        if(prevSt==='declining'||prevSt==='recovering'){
+          v.recoveryStreak=(produce>=consume)?v.recoveryStreak+1:0;
+          nextSt=v.recoveryStreak>=10?'recovering':'strained';
+        }else{
+          nextSt='strained';
+          v.recoveryStreak=0;
+        }
+      }else if(prevSt==='declining'||prevSt==='strained'||prevSt==='recovering'){
+        v.recoveryStreak=(produce>=consume)?v.recoveryStreak+1:v.recoveryStreak;
+        nextSt=(v.recoveryStreak>=18&&resRatio>=0.75)?'stable':'recovering';
+      }else if(resRatio>=1.15&&v.prosperity>=72){
+        nextSt='thriving';
+      }else{
+        nextSt='stable';
+      }
+      v.status=nextSt;
+
+      // Subtle feedback to port specialty stock (keeps early-game trade profitable)
+      if(d%7===0&&S.st&&S.st[v.port]&&Number.isInteger(v.goodIdx)&&v.goodIdx>=0&&v.goodIdx<G.length){
+        const stCap=scap(v.port,v.goodIdx);
+        if(nextSt==='declining'||nextSt==='strained'){
+          S.st[v.port][v.goodIdx]=Math.max(Math.round(stCap*0.25),S.st[v.port][v.goodIdx]-Math.max(1,Math.round(stCap*0.03)));
+        }else if(nextSt==='thriving'){
+          S.st[v.port][v.goodIdx]=Math.min(Math.round(stCap*1.25),S.st[v.port][v.goodIdx]+Math.max(1,Math.round(stCap*0.02)));
+        }
+      }
+
+      // Emit causal chains on meaningful village status transitions
+      if(nextSt!==prevSt){
+        if(nextSt==='strained'||nextSt==='declining'){
+          v.lastShockDay=d;
+          if(typeof LweCausalityEngine==='object'&&LweCausalityEngine.onVillageShock){
+            LweCausalityEngine.onVillageShock(v,prevSt,nextSt,d);
+          }
+        }else if((prevSt==='declining'||prevSt==='strained')&&(nextSt==='recovering'||nextSt==='stable')){
+          if(typeof LweCausalityEngine==='object'&&LweCausalityEngine.onVillageRecovery){
+            LweCausalityEngine.onVillageRecovery(v,prevSt,nextSt,d);
+          }
+        }
+      }
+    }
+  }
+};
+
+/* Clean-room Stage 3 Event Sifting & Distance-Delayed Rumor Propagation Engine */
+const LweRumorEngine={
+  MAX_RUMORS:48,
+  TTL_DAYS:75,
+  _hopText(originName,topic,kind,hops){
+    if(hops<=0){
+      if(kind==='shortage')return `${topic} 물량이 예전 같지 않아 장터 시세가 들썩이고 있다.`;
+      if(kind==='hardship')return `${topic} 쪽 살림이 빠듯해져 일손이 항구로 몰린다.`;
+      if(kind==='recovery')return `${topic} 사정이 한결 나아져 숨통이 트이고 있다.`;
+      if(kind==='historical')return `${topic} 소식이 부두에 전해져 상인들이 분주하다.`;
+      return `${topic} 이야기가 항구 안팎에 오르내리고 있다.`;
+    }
+    // Subtle hearsay drift across hops (directionally faithful, zero meta reliability labels)
+    if(kind==='shortage')return `${originName}에서 들어온 배가 전하길, 그쪽 ${topic} 공급이 꽤 빠듯하다더군.`;
+    if(kind==='hardship')return `${originName} 근교가 요즘 힘든 고비를 넘기고 있다는 말이 돌고 있다.`;
+    if(kind==='recovery')return `${originName} 쪽 장터가 다시 기운을 차리고 있다는 소문이 전해졌다.`;
+    if(kind==='historical')return `${originName} 방면에서 전해진 ${topic} 소식이 이곳에도 번지고 있다.`;
+    return `${originName}에서 온 ${topic} 이야기가 선원들 입에 오르내린다.`;
+  },
+  ingestEvent(ev){
+    if(!S||!S.lw||!ev||!ev.eventId)return;
+    if(!Array.isArray(S.lw.rumors))S.lw.rumors=[];
+    const d=Number.isFinite(ev.timestamp)?ev.timestamp:(S.day||0);
+    const originP=(Number.isInteger(ev.locationId)&&ev.locationId>=0&&ev.locationId<PORT.length)?ev.locationId:0;
+    const originName=PORT[originP]||'리스본';
+    let kind='info',topic='';
+    if(ev.eventType==='village_poor_harvest'||ev.eventType==='port_supply_pressure'){
+      kind='shortage';
+      topic=ev.rumorTopic||(G[ev.goodIdx]?G[ev.goodIdx][0]:'곡물');
+    }else if(ev.eventType==='labor_migration_pressure'||ev.eventType==='npc_solvency_shift'){
+      kind='hardship';
+      topic=ev.rumorTopic||`${originName} 장터`;
+    }else if(ev.eventType==='village_recovery'||ev.eventType==='port_supply_relief'){
+      kind='recovery';
+      topic=ev.rumorTopic||`${originName} 근교`;
+    }else if(ev.eventType==='historical_anchor'||ev.eventType==='anchor_regional_ripple'){
+      kind='historical';
+      topic=ev.rumorTopic||`${originName} 해역`;
+    }else{
+      return;
+    }
+
+    // Hop 0: local rumor at origin port
+    const localId=`rum_${ev.eventId}_p${originP}`;
+    if(!S.lw.rumors.some(r=>r&&r.rumorId===localId)){
+      S.lw.rumors.unshift({
+        rumorId:localId,sourceEventId:ev.eventId,originPort:originP,port:originP,
+        hops:0,createdDay:d,availableDay:d,expireDay:d+this.TTL_DAYS,
+        topic,kind,text:this._hopText(originName,topic,kind,0)
+      });
+    }
+
+    // Hop 1..2: propagate to 2 nearest/connected ports with route-day delay
+    const targets=[];
+    for(let dst=0;dst<PORT.length;dst++){
+      if(dst===originP)continue;
+      targets.push({dst,delay:rumorDelayDays(originP,dst)});
+    }
+    targets.sort((a,b)=>a.delay-b.delay||a.dst-b.dst);
+    const chosen=targets.slice(0,2);
+    chosen.forEach((t,idx)=>{
+      const rid=`rum_${ev.eventId}_p${t.dst}`;
+      if(S.lw.rumors.some(r=>r&&r.rumorId===rid))return;
+      const hops=idx===0?1:2;
+      const avail=d+t.delay+(hops-1)*2;
+      S.lw.rumors.unshift({
+        rumorId:rid,sourceEventId:ev.eventId,originPort:originP,port:t.dst,
+        hops,createdDay:d,availableDay:avail,expireDay:avail+this.TTL_DAYS,
+        topic,kind,text:this._hopText(originName,topic,kind,hops)
+      });
+    });
+
+    if(S.lw.rumors.length>this.MAX_RUMORS)S.lw.rumors.length=this.MAX_RUMORS;
+  },
+  pickForPort(p){
+    if(!S||!S.lw||!Array.isArray(S.lw.rumors)||!S.lw.rumors.length)return null;
+    const d=S.day||0;
+    const active=S.lw.rumors.filter(r=>r&&r.port===p&&r.availableDay<=d&&r.expireDay>d);
+    if(!active.length)return null;
+    active.sort((a,b)=>b.availableDay-a.availableDay);
+    return active[0];
+  },
+  tickDay(day){
+    if(!S||!S.lw||!Array.isArray(S.lw.rumors))return;
+    const d=Number.isFinite(day)?day:(S.day||0);
+    S.lw.rumors=S.lw.rumors.filter(r=>r&&r.expireDay>d);
+    if(S.lw.rumors.length>this.MAX_RUMORS)S.lw.rumors.length=this.MAX_RUMORS;
+  }
+};
+
+/* Clean-room Stage 3 Deterministic Causality Chain Engine */
+const LweCausalityEngine={
+  MAX_CHAIN_DEPTH:4,
+  _cdKey(ruleId,scope){return `${ruleId}:${scope}`;},
+  canFire(ruleId,scope,day){
+    if(!S||!S.lw)return false;
+    if(!S.lw.cooldowns||typeof S.lw.cooldowns!=='object')S.lw.cooldowns={};
+    const d=Number.isFinite(day)?day:(S.day||0);
+    const exp=S.lw.cooldowns[this._cdKey(ruleId,scope)]||0;
+    return d>=exp;
+  },
+  emit(ruleId,scope,cooldownDays,parentEv,payload){
+    if(!S||!S.lw)return null;
+    const d=Number.isFinite(payload?.timestamp)?payload.timestamp:(S.day||0);
+    if(!this.canFire(ruleId,scope,d))return null;
+    const depth=parentEv?((parentEv.chainDepth||0)+1):0;
+    if(depth>this.MAX_CHAIN_DEPTH)return null;
+    if(!S.lw.cooldowns||typeof S.lw.cooldowns!=='object')S.lw.cooldowns={};
+    S.lw.cooldowns[this._cdKey(ruleId,scope)]=d+Math.max(1,Math.trunc(cooldownDays||15));
+    const ev=WorldStateManager.logEvent(Object.assign({},payload,{
+      ruleId,
+      causeEventId:parentEv?parentEv.eventId:null,
+      chainDepth:depth,
+      timestamp:d
+    }));
+    if(ev&&typeof LweRumorEngine==='object'&&LweRumorEngine.ingestEvent){
+      LweRumorEngine.ingestEvent(ev);
+    }
+    return ev;
+  },
+  findLatestCauseForPort(p,day){
+    if(!S||!S.lw||!Array.isArray(S.lw.events))return null;
+    const d=Number.isFinite(day)?day:(S.day||0);
+    return S.lw.events.find(e=>e&&e.locationId===p&&(e.chainDepth||0)<this.MAX_CHAIN_DEPTH&&(d-(e.timestamp||0))<=45&&(e.eventType==='port_supply_pressure'||e.eventType==='village_poor_harvest'||e.eventType==='anchor_regional_ripple'))||null;
+  },
+  onAnchorOccurred(anchor,anchorEv,day){
+    if(!anchor||!anchorEv)return;
+    const regions=anchor.affected_regions||[];
+    for(const p of regions){
+      this.emit('anchor_regional_ripple',`${anchor.event_id}:p${p}`,180,anchorEv,{
+        eventType:'anchor_regional_ripple',
+        source:'LweCausalityEngine',
+        locationId:p,
+        causes:['historical_anchor'],
+        participants:anchor.involved_factions?anchor.involved_factions.slice():[],
+        consequences:[anchor.fixed_outcomes],
+        affectedEntities:[p],
+        rumorTopic:anchor.location,
+        status:'occurred',
+        timestamp:day
+      });
+    }
+  },
+  onVillageShock(v,prevSt,nextSt,day){
+    if(!v)return;
+    const p=v.port;
+    const root=this.emit('village_poor_harvest',v.id,24,null,{
+      eventType:'village_poor_harvest',
+      source:'LweVillageEngine',
+      locationId:p,
+      goodIdx:v.goodIdx,
+      causes:['seasonal_harvest','food_reserve'],
+      participants:[v.id],
+      consequences:[`${prevSt}->${nextSt}`],
+      affectedEntities:[v.id,p],
+      rumorTopic:v.name,
+      status:'occurred',
+      timestamp:day
+    });
+    if(root){
+      const gName=(typeof G!=='undefined'&&G[v.goodIdx])?G[v.goodIdx][0]:'곡물';
+      this.emit('port_supply_pressure',`p${p}_g${v.goodIdx}`,20,root,{
+        eventType:'port_supply_pressure',
+        source:'LweCausalityEngine',
+        locationId:p,
+        goodIdx:v.goodIdx,
+        causes:['village_poor_harvest'],
+        participants:[v.id,`npc_p${p}_trade`],
+        consequences:[`${gName} 공급 압박`],
+        affectedEntities:[p,v.id],
+        rumorTopic:gName,
+        status:'occurred',
+        timestamp:day
+      });
+    }
+  },
+  onVillageRecovery(v,prevSt,nextSt,day){
+    if(!v)return;
+    const p=v.port;
+    const root=this.emit('village_recovery',v.id,30,null,{
+      eventType:'village_recovery',
+      source:'LweVillageEngine',
+      locationId:p,
+      goodIdx:v.goodIdx,
+      causes:['harvest_recovery'],
+      participants:[v.id],
+      consequences:[`${prevSt}->${nextSt}`],
+      affectedEntities:[v.id,p],
+      rumorTopic:v.name,
+      status:'occurred',
+      timestamp:day
+    });
+    if(root){
+      const gName=(typeof G!=='undefined'&&G[v.goodIdx])?G[v.goodIdx][0]:'곡물';
+      this.emit('port_supply_relief',`p${p}_g${v.goodIdx}`,25,root,{
+        eventType:'port_supply_relief',
+        source:'LweCausalityEngine',
+        locationId:p,
+        goodIdx:v.goodIdx,
+        causes:['village_recovery'],
+        participants:[v.id,`npc_p${p}_trade`],
+        consequences:[`${gName} 공급 완화`],
+        affectedEntities:[p,v.id],
+        rumorTopic:gName,
+        status:'occurred',
+        timestamp:day
+      });
+    }
+  },
+  onMerchantStrain(p,npcId,solvEv,day){
+    if(!solvEv||!S||!S.lw||!S.lw.villages)return;
+    const vil=S.lw.villages[`vil_p${p}_0`]||S.lw.villages[`vil_p${p}_1`];
+    if(!vil)return;
+    this.emit('labor_migration_pressure',`p${p}_${npcId}`,40,solvEv,{
+      eventType:'labor_migration_pressure',
+      source:'LweCausalityEngine',
+      locationId:p,
+      causes:['npc_solvency_shift'],
+      participants:[npcId,vil.id],
+      consequences:['항구-배후촌 일손 이동 압력'],
+      affectedEntities:[vil.id,npcId,p],
+      rumorTopic:vil.name,
+      status:'occurred',
+      timestamp:day
+    });
+  },
+  tickDay(day){
+    if(!S||!S.lw)return;
+    if(S.lw.cooldowns&&typeof S.lw.cooldowns==='object'){
+      const d=Number.isFinite(day)?day:(S.day||0);
+      for(const k of Object.keys(S.lw.cooldowns)){
+        if(S.lw.cooldowns[k]<=d)delete S.lw.cooldowns[k];
+      }
+    }
+  }
+};
+
 const SimulationDebugger={
   status(){
     WorldStateManager.ensure();
     const lg=LweLedger.verify();
     return{
-      version:'v75.1',
+      version:'v75.2',
       day:S.day,
       anchors:Object.keys(S.lw.anchors).length,
       npcs:Object.keys(S.lw.npcs).length,
       events:S.lw.events.length,
       nextEventId:S.lw.nextEventId,
       villages:Object.keys(S.lw.villages).length,
+      rumors:Array.isArray(S.lw.rumors)?S.lw.rumors.length:0,
+      cooldowns:S.lw.cooldowns?Object.keys(S.lw.cooldowns).length:0,
+      chainedEvents:S.lw.events.filter(e=>e&&e.causeEventId!==null).length,
       rngState:LweRng.state(),
       ledgerOk:lg.ok,
       grandSum:lg.grandSum
@@ -5072,12 +5610,15 @@ const SimulationDebugger={
   },
   anchors(){WorldStateManager.ensure();return HistoricalTimeline.ANCHORS.map(a=>Object.assign({},a,S.lw.anchors[a.event_id]));},
   npc(id){WorldStateManager.ensure();return S.lw.npcs[id]||null;},
+  villages(){WorldStateManager.ensure();return Object.values(S.lw.villages).map(v=>Object.assign({},v));},
+  rumors(){WorldStateManager.ensure();return (S.lw.rumors||[]).map(r=>Object.assign({},r));},
+  chains(limit=20){WorldStateManager.ensure();const lim=Math.max(1,Math.min(80,Math.trunc(Number(limit)||20)));return S.lw.events.filter(e=>e&&e.causeEventId!==null).slice(0,lim).map(e=>Object.assign({},e));},
   events(){WorldStateManager.ensure();return S.lw.events.slice();},
   ledgerCheck(){WorldStateManager.ensure();return LweLedger.verify();},
   rngState(){WorldStateManager.ensure();return LweRng.state();}
 };
 if(typeof window!=='undefined')window.__LW_DEBUG__=SimulationDebugger;
-function tick(){S.day++;advanceBuildOrders();decayRipples();decayRouteHeat();if(typeof HistoricalTimeline==="object")HistoricalTimeline.sync(S.day);if(typeof LwePersonEngine==="object"&&LwePersonEngine.tickDay)LwePersonEngine.tickDay(S.day);if(S.voy){for(const _wk of [2,4]){const _wc=S.cargo&&S.cargo[_wk];if(_wc&&_wc.q>0)_wc.seaDays=(_wc.seaDays||0)+1;}}
+function tick(){S.day++;advanceBuildOrders();decayRipples();decayRouteHeat();if(typeof HistoricalTimeline==="object")HistoricalTimeline.sync(S.day);if(typeof LweVillageEngine==="object"&&LweVillageEngine.tickDay)LweVillageEngine.tickDay(S.day);if(typeof LwePersonEngine==="object"&&LwePersonEngine.tickDay)LwePersonEngine.tickDay(S.day);if(typeof LweCausalityEngine==="object"&&LweCausalityEngine.tickDay)LweCausalityEngine.tickDay(S.day);if(typeof LweRumorEngine==="object"&&LweRumorEngine.tickDay)LweRumorEngine.tickDay(S.day);if(S.voy){for(const _wk of [2,4]){const _wc=S.cargo&&S.cargo[_wk];if(_wc&&_wc.q>0)_wc.seaDays=(_wc.seaDays||0)+1;}}
  for(let p=0;p<PORT.length;p++)G.forEach((g,i)=>{S.m[p][i]+=(1-S.m[p][i])*.011;S.st[p][i]+=(scap(p,i)-S.st[p][i])*.014;S.vol[p][i]*=.995;S.n[p][i]=Math.min(1.15,Math.max(.85,S.n[p][i]+rnd(-.015,.015)))});
  S.ev=S.ev.filter(e=>e.end>S.day);
  if(S.day>=S.next.at){const i=S.next.i;S.ev=S.ev.filter(e=>e.i!=i);S.ev.push({i,end:S.day+int(45,90)});news(`📯 ${EV[i][0]}: ${EV[i][1]}`);S.next=nextEv()}
@@ -7223,7 +7764,7 @@ function v73RenderDepartureChart(p){
   return `${subSwitch}
   <div class="v73-dep-shell panel-anim">
     <div class="v73-dep-head">
-      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v75.1</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
+      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v75.2</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
       <div class="v73-mode-togs" role="group" aria-label="해역 지도 전환">
         <button type="button" class="v73-mode-btn${mode==='med'?' on':''}" data-a="depmode" data-v="med">지중해</button>
         <button type="button" class="v73-mode-btn${mode==='ocean'?' on':''}" data-a="depmode" data-v="ocean">대서양·인도</button>
@@ -7468,7 +8009,7 @@ function render(){
           </div>
           <div class="voy-right">
             <div class="voy-map-card" id="voyMap">
-            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v75.1</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
+            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v75.2</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
             <div class="vmap-svg-wrap" id="vmapBg" style="background-image:url(./assets/media/media_020_e6b14b9e878c.webp)">
               <svg id="voyMapSvg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" aria-label="16세기 항로 지도">
                 <defs>
@@ -7626,36 +8167,44 @@ function render(){
         <span>${f(used())} / ${f(cap())}t (${cPct}%)</span>
       </div>
       ${(()=>{const ng=autoNeg(p),pa=PORT_AFF[p]||PORT_AFF[0],sea=curSeason(),vr=voyageRisk(),vrLbl=vr>=36?'높음':vr>=20?'보통':'낮음';return`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:.65rem;color:#4f351f;padding:3px 7px;background:rgba(244,228,186,.62);border-radius:6px;border:1px solid rgba(138,98,20,.28)"><span>${sea.i} <b>${sea.l}</b> · <b>${pa.tag}</b></span><span>위험도 <b style="color:${vr>=36?'#8f2419':vr>=20?'#8a5a08':'#24603a'}">${vrLbl}(${vr}%)</b> · 협상 <b>-${(ng.buyDisc*100).toFixed(1)}%</b></span></div>`})()}
-      <div class="tbl-wrap"><table class="mkt"><thead><tr>
-        <th>품목</th><th>${sub=='buy'?'매입가':'매각가'}</th><th>${sub=='buy'?'재고':'톤당손익'}</th><th>보유</th><th>거래</th>
-      </tr></thead><tbody>`;
+      <div class="mkt-list">`;
     h+=list.slice(pg*8,pg*8+8).map(i=>{markGoodSeen(i,p);
       const g=G[i],c=S.cargo[i],o=quote(i,1,sub=='buy'),m=S.m[p][i]*evm(p,i),gain=c?o.u*(1-.05)-c.cost:0,mo=mono(p,i);
       const qMax=sub=='buy'?maxBuy(i):(c?c.q:0);
       const qAct=Math.max(0,Math.min(qtyEff??qMax,qMax));
       const qEst=qAct>0?quote(i,qAct,sub=='buy'):null;
       const estProfit=qEst&&sub=='sell'&&c?Math.round(qEst.total-c.cost*qAct):0;
-      const gBadge=g[2]==2?'<span class="badge g2">👑 히든</span>':g[2]==1?'<span class="badge g1">★ 특산</span>':'<span class="badge g0">일반</span>';
-            const siInfo=stockInfo(p,i),smInfo=seasonMult(i),stTag=`<span class="badge g0" style="font-size:.58rem">${siInfo.lbl}</span>`,seaTag=smInfo.lbl?`<span class="badge ${smInfo.m>1?'g1':'g0'}" style="font-size:.58rem">${smInfo.lbl}</span>`:'';
-const subLabel=qEst?(sub=='buy'?`${krw(qEst.total)} (하역 ${krw(qEst.steve)})`:`${estProfit>=0?'+':''}${krw(estProfit)} (하역 ${krw(qEst.steve)})`):'불가';
-      return`<tr class="grade-${g[2]} ${mo>=.6?'is-mono':''} ${selItem===i?'sel-row':''}">
-        <td><div class="item-cell" data-a="goodInfo" data-v="${i}" title="클릭하여 품목 도감 열기">
-          <div class="item-ico good-ico-wrap g${g[2]}"><img class="good-thumb" src="${GOOD_IMGS[i]||""}" alt="${g[0]}" loading="lazy"></div>
-          <div class="item-meta">
-            <span class="item-name">${g[0]} <span class="${m>1.2?'up':'dn'}">${m>1.2?'▲':m<.85?'▼':''}</span></span>
-            <span style="display:flex;gap:3px;flex-wrap:wrap;align-items:center">${gBadge}${stTag}${seaTag}${mo>=.6?'<span class="badge mo">독점</span>':mo>.2?`<small style="color:var(--gold-lo)">${Math.round(mo*100)}%</small>`:''}${mo>=.6?' '+btn('pump',i,'시세↑',0,S.day<S.cd[p][i],'act-btn'):''}</span>
+      const gBadge=g[2]==2?'<span class="badge g2">히든</span>':g[2]==1?'<span class="badge g1">특산</span>':'<span class="badge g0">일반</span>';
+      const siInfo=stockInfo(p,i),smInfo=seasonMult(i),stTag=`<span class="badge g0" style="font-size:.58rem">${siInfo.lbl}</span>`,seaTag=smInfo.lbl?`<span class="badge ${smInfo.m>1?'g1':'g0'}" style="font-size:.58rem">${smInfo.lbl}</span>`:'';
+      const ownTag=(c&&c.q>0)?`<span class="mkt-own">보유 ${f(c.q)}t</span>`:'';
+      const subLabel=qEst?(sub=='buy'?`${f(qAct)}t · ${krw(qEst.total)} (하역 ${krw(qEst.steve)})`:`${f(qAct)}t · ${estProfit>=0?'+':''}${krw(estProfit)} (하역 ${krw(qEst.steve)})`):(sub=='buy'?'자금·재고·적재 부족':'보유 화물 없음');
+      const secMeta=sub=='buy'?`재고 ${f(S.st[p][i])}t`:`톤당 ${gain>0?'+':''}${krw(gain)}`;
+      const actLbl=sub=='buy'?'매입':'매도';
+      const maxLbl=sub=='buy'?'최대':'전체매도';
+      return`<div class="mkt-card grade-${g[2]} ${mo>=.6?'is-mono':''} ${selItem===i?'sel-row':''}">
+        <div class="mkt-r1">
+          <div class="item-cell" data-a="goodInfo" data-v="${i}" title="클릭하여 품목 도감 열기">
+            <div class="item-ico good-ico-wrap g${g[2]}"><img class="good-thumb" src="${GOOD_IMGS[i]||""}" alt="${g[0]}" loading="lazy"></div>
+            <div class="item-meta">
+              <span class="item-name">${g[0]} <span class="${m>1.2?'up':'dn'}">${m>1.2?'▲':m<.85?'▼':''}</span> ${ownTag}</span>
+              <span class="mkt-tags">${gBadge}${stTag}${seaTag}${mo>=.6?'<span class="badge mo">독점</span>':mo>.2?`<small style="color:var(--gold-lo)">${Math.round(mo*100)}%</small>`:''}${mo>=.6?' '+btn('pump',i,'시세↑',0,S.day<S.cd[p][i],'quick-btn'):''}</span>
+            </div>
           </div>
-        </div></td>
-        <td class="mkt-num">${krw(o.u)}</td>
-        <td class="mkt-num ${sub=='sell'?(gain>0?'pos':'neg'):''}">${sub=='buy'?f(S.st[p][i])+'t':(gain>0?'+':'')+krw(gain)}</td>
-        <td class="mkt-num">${c?f(c.q)+'t':'-'}</td>
-        <td><div class="act-group">
-          ${btn(sub,i,`${sub=='buy'?'매입':'매각'}<small>${subLabel}</small>`,0,qAct<1,'act-btn '+(sub=='buy'?'primary':''))}
-          ${btn(sub=='buy'?'bmax':'smax',i,sub=='buy'?'최대':'전량',0,qMax<1,'quick-btn')}
-        </div></td>
-      </tr>`;
+          <div class="mkt-prices">
+            <span class="mkt-price-main">${krw(o.u)}</span>
+            <span class="mkt-price-sub ${sub=='sell'?(gain>0?'pos':'neg'):''}">${secMeta}</span>
+          </div>
+        </div>
+        <div class="mkt-r2">
+          <span class="mkt-est">${subLabel}</span>
+          <div class="mkt-btns">
+            ${btn(sub,i,actLbl,0,qAct<1,'act-btn '+(sub=='buy'?'primary':''))}
+            ${btn(sub=='buy'?'bmax':'smax',i,maxLbl,0,qMax<1,'quick-btn')}
+          </div>
+        </div>
+      </div>`;
     }).join('');
-    h+='</tbody></table></div>';
+    h+='</div>';
     if(!list.length)h+='<div class="box" style="text-align:center;color:var(--ink-soft)">팔 화물이 없습니다. 매입 시장에서 먼저 물건을 실으세요.</div>';
     if(n>1)h+=`<div class="row" style="justify-content:center">${btn('pg',(pg+1)%n,`다음 페이지 (${pg+1}/${n})`)}</div>`;
     h+='</div>';
