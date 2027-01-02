@@ -2806,7 +2806,8 @@ const routeFee=(from,to)=>{
   const d=routeDays(from,to);
   const c=cap();
   const baseFee=c<=12?8:c<=20?13:c<=30?18:18+Math.min(25,Math.max(0,Math.round((c-24)*0.45)));
-  return Math.round((baseFee+d*(0.30+0.10*c))*(hasOff('doc')?0.82:1));
+  const _att=(typeof voyageAttritionProfile==='function')?voyageAttritionProfile(from,to,'safe'):{foreignFee:0};
+  return Math.round((baseFee+d*(0.30+0.10*c)+(_att.foreignFee||0))*(hasOff('doc')?0.82:1));
 };
 function indiaGate(){
   const shipOk=S.ships.some(s=>s.t>=3);
@@ -4282,7 +4283,7 @@ function ensureMedStock(){
   });
 }
 function fresh(){
-  S={saveVer:'v75.4',aff:PORT.map(()=>0),deal:PORT.map(()=>null),cool:{},req:PORT.map(()=>null),mem:PORT.map(()=>null),crew:4,crewMorale:75,exp:8,officers:[],patrons:{},indiaUnlocked:false,medTrips:0,insure:false,lastSeen:{},priceObs:{},routeBest:{},analysisWins:0,milestones:{firstProfit:false,firstUpgrade:false,firstRepaid:false,seenStarterHull:true},cityProsp:PORT.map((_,i)=>CITY_META[i].baseProsp),history:{lastVoy:null,lastBigTrade:null,stormsSurvived:0,totalProfit:0,investedCities:{},voyCount:0},mood:'평온',day:0,gold:350,mktRipples:[],firstIndiaCargo:false,routeHeat:{},tradeHist:[],recentLines:[],lw:null,dep:0,loan:0,due:0,strike:0,repaidCount:0,creditFrozen:false,loanOverdue:false,overdueDays:0,seizureCount:0,loanRate:0.022,loanTerm:240,xp:0,port:0,ships:[{t:STARTER_SHIP_IDX,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}],cargo:{},m:two(()=>1),n:two(()=>rnd(.94,1.06)),st:two(g=>g[5]),vol:two(()=>0),cd:two(()=>0),dev:PORT.map(()=>0),ev:[],log:[],voy:null,over:0};
+  S={saveVer:'v75.5',aff:PORT.map(()=>0),deal:PORT.map(()=>null),cool:{},req:PORT.map(()=>null),mem:PORT.map(()=>null),crew:4,crewMorale:75,exp:8,officers:[],patrons:{},indiaUnlocked:false,medTrips:0,insure:false,lastSeen:{},priceObs:{},routeBest:{},analysisWins:0,milestones:{firstProfit:false,firstUpgrade:false,firstRepaid:false,seenStarterHull:true},cityProsp:PORT.map((_,i)=>CITY_META[i].baseProsp),history:{lastVoy:null,lastBigTrade:null,stormsSurvived:0,totalProfit:0,investedCities:{},voyCount:0},mood:'평온',day:0,gold:350,mktRipples:[],firstIndiaCargo:false,routeHeat:{},tradeHist:[],recentLines:[],lw:null,dep:0,loan:0,due:0,strike:0,repaidCount:0,creditFrozen:false,loanOverdue:false,overdueDays:0,seizureCount:0,loanRate:0.022,loanTerm:240,xp:0,port:0,ships:[{t:STARTER_SHIP_IDX,s:0,c:0,wood:'pine',sailMat:'hemp',builtPort:0,builtTier:1}],cargo:{},m:two(()=>1),n:two(()=>rnd(.94,1.06)),st:two(g=>g[5]),vol:two(()=>0),cd:two(()=>0),dev:PORT.map(()=>0),ev:[],log:[],voy:null,over:0};
   S.hist=two((g,i,p)=>{const base=(g[1]==p?g[3]:g[4])*S.m[p][i]*S.n[p][i];return[Math.round(base*rnd(.94,1.06)),Math.round(base)]});
   S.npcMem={};S.next=nextEv();prevGold=350;voyPaused=false;ensureMedStock();if(typeof WorldStateManager==='object'&&WorldStateManager.ensure)WorldStateManager.ensure();if(typeof recordPriceObs==='function')recordPriceObs(0);
   news('리스본 부두에서 10t급 리우토 한 척으로 첫 장사를 시작합니다. 가까운 연안 항구를 돌며 시세와 계절을 살펴 밑천을 모으십시오.')
@@ -4411,9 +4412,9 @@ const insFee=()=>Math.max(10,Math.round(cargoVal()*0.04));
 const stevedorePerTon=i=>{const b=G[i][3];return b<=15?0.25:(b<=80?0.45:0.75);};
 function quote(i,q,buy){const p=S.port,g=G[i],r=rank(),mo=mono(p,i)>=.6,x=(buy?0.40:0.24)*q/Math.max(1,buy?scap(p,i):Math.max(scap(p,i),g[5]*1.15)),ng=autoNeg(p);
  const baseP=(MED_PRICE[p]&&Number.isFinite(MED_PRICE[p][i]))?Math.round(g[3]*MED_PRICE[p][i]):(HOME_PRICE_01[p]&&Number.isFinite(HOME_PRICE_01[p][i])?Math.round(g[3]*HOME_PRICE_01[p][i]):(g[1]==p?g[3]:g[4]));const raw=baseP*S.m[p][i]*S.n[p][i]*evm(p,i)*seasonMult(i).m*stockInfo(p,i).m*routeHeatMult(p,i,buy);
- const _monoT=(typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(p,i):{active:false,surcharge:0,quota:null,remaining:Infinity,faction:'',tier:0};const _monoSur=buy?(_monoT.surcharge||0):0;const bu=raw*1.05*(1-.02*r)*(g[1]==p&&g[2]==1?1-.15*S.dev[p]/1000:1)*(mo?.95:1)*(1-ng.buyDisc)*(1+_monoSur);
+ const _monoT=(typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(p,i):{active:false,surcharge:0,quota:null,remaining:Infinity,faction:'',tier:0};const _pbT=(typeof LwePortBarrier==='object'&&LwePortBarrier.getTerms)?LwePortBarrier.getTerms(p,i,buy):null;const _rpM=(typeof LweRivalPressure==='object'&&LweRivalPressure.priceCompMult)?LweRivalPressure.priceCompMult(p,i,buy):1;const _monoSur=buy?(_monoT.surcharge||0):0;const _pbBuySur=_pbT?(_pbT.buySurcharge||0):0;const _pbSellDisc=_pbT?(_pbT.sellDiscount||0):0;const bu=raw*1.05*(1-.02*r)*(g[1]==p&&g[2]==1?1-.15*S.dev[p]/1000:1)*(mo?.95:1)*(1-ng.buyDisc)*(1+_monoSur)*(1+_pbBuySur)*(buy?_rpM:1);
  const _fiM=buy?1:firstIndiaBonusMult(p,i),_waM=buy?1:wineAgeMult(i);
- let u=buy?bu:raw*.95*(1+.02*r)*(mo?1.1:1)*(1+ng.sellBonus);
+ let u=buy?bu:raw*.95*(1+.02*r)*(mo?1.1:1)*(1+ng.sellBonus)*(1-_pbSellDisc)*(buy?1:_rpM);
  if(!buy)u=Math.min(u,Math.max(0,Math.floor(bu*.94)));
  if(!buy&&(_fiM>1||_waM>1))u*=(_fiM*_waM);
  const amt=u*q*(buy?1+x/2:(1+1/(1+x))/2),tr=tariffRate(p,i)+Math.min(.06,amt/900000);
@@ -4421,7 +4422,7 @@ function quote(i,q,buy){const p=S.port,g=G[i],r=rank(),mo=mono(p,i)>=.6,x=(buy?0
  let total=buy?Math.round(amt*(1+tr))+steve:Math.max(0,Math.round(amt*(1-tr))-steve);
  if(!buy&&_fiM===1&&_waM===1){const buAmt=bu*q*(1+1/(1+x))/2,buTr=Math.max(.01,.05-.008*r)+Math.min(.08,buAmt/600000),buTotal=Math.round(buAmt*(1+buTr))+steve;total=Math.min(total,Math.max(0,Math.min(buTotal-1,Math.floor(buTotal*.94))))}
  return{u,tax:amt*tr,steve,total,monoSurcharge:_monoSur,monoQuota:_monoT.quota,monoRemaining:_monoT.remaining,monoFaction:_monoT.faction,m:buy?S.m[p][i]*(1+x):S.m[p][i]/(1+x)}}
-function maxBuy(i){const _mt=(typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(S.port,i):null;const _qLim=(_mt&&_mt.active&&Number.isFinite(_mt.remaining))?_mt.remaining:Infinity;let a=0,b=Math.max(0,Math.min(cap()-used(),Math.floor(S.st[S.port][i]),_qLim));while(a<b){const c=Math.ceil((a+b)/2);quote(i,c,1).total<=S.gold?a=c:b=c-1}return a}
+function maxBuy(i){const _mt=(typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(S.port,i):null;const _qLim=(_mt&&_mt.active&&Number.isFinite(_mt.remaining))?_mt.remaining:Infinity;const _pbLim=(typeof LwePortBarrier==='object'&&LwePortBarrier.getTerms)?LwePortBarrier.getTerms(S.port,i,true).stockLimitRatio:1;const _rpSq=(typeof LweRivalPressure==='object'&&LweRivalPressure.stockSqueezeMult)?LweRivalPressure.stockSqueezeMult(S.port,i):1;const _effSt=Math.max(0,Math.floor(S.st[S.port][i]*_pbLim*_rpSq));let a=0,b=Math.max(0,Math.min(cap()-used(),_effSt,_qLim));while(a<b){const c=Math.ceil((a+b)/2);quote(i,c,1).total<=S.gold?a=c:b=c-1}return a}
 function trade(i,q,buy){const p=S.port,c=S.cargo[i]||{q:0,cost:0};q=Math.min(q,buy?maxBuy(i):c.q);if(q<1){SFX.err();const a_=addr(p,'trade'),_mt=(buy&&typeof LweMonopoly==='object'&&LweMonopoly.getTerms)?LweMonopoly.getTerms(p,i):null;if(buy&&_mt&&_mt.active&&_mt.remaining<1){return say(`${a_}, ${PORT[p]}의 ${_mt.faction||'중계 조합'} 규약 때문에 이번 주기 ${_josa(G[i][0],'은는')} ${f(_mt.quota)}t까지만 내줄 수 있소. 신용을 쌓아 허가를 얻거나 주기가 지나길 기다리시오.`,-1);}return say(buy?(used()>=cap()?`어허 ${a_}, 배가 이미 꽉 찼구먼! 조선소에 가거나 먼저 팔게나.`:S.st[p][i]<1?`그 물건은 창고가 텅 비었네. 며칠 묵었다 다시 오게.`:`그 푼돈으론 어림없지. ${npcMeta(p,'bank').name}한테라도 다녀오게나.`):`없는 물건을 팔 수는 없는 노릇이지, ${a_}!`,-1)}
  const o=quote(i,q,buy),was=mono(p,i)>=.6,gain=buy?0:o.total-c.cost*q,r0=rank();
  if(buy){S.gold-=o.total;c.cost=(c.cost*c.q+o.total)/(c.q+q);c.q+=q;if(!Number.isInteger(c.originPort))c.originPort=p;if(p===1&&isIndiaOriginGood(i))c.fromIndia=true;if((i===2||i===4)&&typeof c.seaDays!=='number')c.seaDays=0;S.st[p][i]-=q;S.trades=(S.trades||0)+1;S.tradeVol=(S.tradeVol||0)+q;SFX.coin();toast(`-${krw(o.total)} (${G[i][0]} ${f(q)}t)`,'dn')}
@@ -4453,7 +4454,9 @@ function trade(i,q,buy){const p=S.port,c=S.cargo[i]||{q:0,cost:0};q=Math.min(q,b
    S.routeHeat=S.routeHeat||{};
    const _hk=routeHeatKey(p,i);
    S.routeHeat[_hk]=Math.min(5,(S.routeHeat[_hk]||0)+(q/_scR)*1.15);
+   if(typeof LweRivalPressure==='object'&&LweRivalPressure.onTrade)LweRivalPressure.onTrade(p,i,q,buy);
  }
+ if(typeof LwePortBarrier==='object'&&LwePortBarrier.recordTrade)LwePortBarrier.recordTrade(p,i,q,buy);
  S.tradeHist=Array.isArray(S.tradeHist)?S.tradeHist:[];
  S.tradeHist.unshift({p,i,kind:buy?'buy':'sell',qty:q,unit:Math.round(o.u),day:S.day});
   if(S.tradeHist.length>30)S.tradeHist.length=30;
@@ -4488,7 +4491,7 @@ function decayRipples(){if(!S||!Array.isArray(S.mktRipples))return;S.mktRipples=
 function isIndiaOriginGood(i){return i===6||i===7||i===8||i===9||i===10||i===11;}
 function firstIndiaBonusMult(p,i){const c=S&&S.cargo&&S.cargo[i];return(p===0&&S&&!S.firstIndiaCargo&&c&&c.q>0&&c.fromIndia&&isIndiaOriginGood(i))?1.90:1;}
 function wineAgeMult(i){const c=S&&S.cargo&&S.cargo[i];if(!c||c.q<=0||(i!==2&&i!==4))return 1;const sd=c.seaDays||0;if(sd<30)return 1;return Math.min(1.85,1.40+Math.min(0.45,(sd-30)*0.018));}
-function tariffRate(p,i){const r=rank(),g=G[i];if(p===6||p===7){const lux=g&&(g[2]>=1||i===8||i===9||i===10||i===17);return lux?0.095:0.08;}if(p===1)return Math.max(0.02,0.03-0.002*r);return Math.max(0.02,0.035-0.003*r);}
+function tariffRate(p,i){const r=rank(),g=G[i];if(typeof LwePortBarrier==='object'&&LwePortBarrier.getTerms){const bt=LwePortBarrier.getTerms(p,i,true);if(bt&&Number.isFinite(bt.tariff))return Math.max(0.018,bt.tariff);}if(p===6||p===7){const lux=g&&(g[2]>=1||i===8||i===9||i===10||i===17);return lux?0.095:0.08;}if(p===1)return Math.max(0.02,0.03-0.002*r);return Math.max(0.02,0.035-0.003*r);}
 function routeHeatKey(p,i){return `${p}:${i}`;}
 function routeHeatVal(p,i){return(S&&S.routeHeat&&S.routeHeat[routeHeatKey(p,i)])||0;}
 function routeHeatMult(p,i,buy){const h=routeHeatVal(p,i);if(h<=0.9)return 1;const ex=h-0.9;return buy?Math.min(1.18,1+ex*0.07):Math.max(0.70,1-ex*0.10);}
@@ -4841,7 +4844,7 @@ function composeNpcLine(role,p,npcKey){
 function _nmFallback(n){return n||'화물';}
 const npcDynamicLine=composeNpcLine;
 
-/* ── LIVING WORLD ENGINE — Stage 4 (v75.4) Clean-Room Original Implementation ── */
+/* ── LIVING WORLD ENGINE — Stage 5 (v75.5) Clean-Room Original Implementation ── */
 const HistoricalTimeline={
   ANCHORS:[
     {event_id:'pt_direct_route_1500',historical_date:'1500',day_offset:0,location:'리스본·칼리컷',historical_background:'희망봉을 돌아 인도로 향하는 직항 항로가 열리다.',involved_factions:['포르투갈 왕실','칼리컷 자모린'],major_historical_figures:['바스쿠 다 가마'],fixed_outcomes:'인도 직항 항로 정착',affected_regions:[0,1],affected_economy:'유럽-인도 향신료 직교역 개막',isHistoricalFact:true},
@@ -5063,6 +5066,8 @@ const WorldStateManager={
     }
     if(typeof LweVillageEngine==='object'&&LweVillageEngine.ensure)LweVillageEngine.ensure();
     if(typeof LweMonopoly==='object'&&LweMonopoly.ensure)LweMonopoly.ensure();
+    if(typeof LwePortBarrier==='object'&&LwePortBarrier.ensure)LwePortBarrier.ensure();
+    if(typeof LweRivalPressure==='object'&&LweRivalPressure.ensure)LweRivalPressure.ensure();
     if(typeof LwePersonEngine==='object'&&LwePersonEngine.ensureInitialEdges)LwePersonEngine.ensureInitialEdges();
     HistoricalTimeline.sync(S.day||0);
   },
@@ -5914,6 +5919,276 @@ const LweMonopoly={
   }
 };
 
+
+/* ── v75.5 Clean-Room Mediterranean Trade Friction (LwePortBarrier) ── */
+const LwePortBarrier={
+  RULES:{
+    0:{sphere:'iberia',guild:'리스본 왕실 통상원',specialty:[2,4,5],strategic:[],baseOutsiderBuy:0.025,baseOutsiderSell:0.020,baseTariff:0.032,baseEntryDays:0,baseTransit:6},
+    1:{sphere:'india',guild:'말라바르 향신료 조합',specialty:[9,10,11],strategic:[],baseOutsiderBuy:0.035,baseOutsiderSell:0.028,baseTariff:0.028,baseEntryDays:1,baseTransit:18},
+    2:{sphere:'iberia',guild:'세비야 카사 상인회',specialty:[0,1,2],strategic:[],baseOutsiderBuy:0.028,baseOutsiderSell:0.022,baseTariff:0.036,baseEntryDays:0,baseTransit:8},
+    3:{sphere:'italy',guild:'제노바 산 조르조 조합',specialty:[3,8],strategic:[],baseOutsiderBuy:0.048,baseOutsiderSell:0.036,baseTariff:0.048,baseEntryDays:1,baseTransit:16},
+    4:{sphere:'italy',guild:'베네치아 상인 조합',specialty:[12,13,8],strategic:[],baseOutsiderBuy:0.062,baseOutsiderSell:0.046,baseTariff:0.056,baseEntryDays:1,baseTransit:22},
+    5:{sphere:'italy',guild:'피렌체 아르테 조합',specialty:[14,15],strategic:[],baseOutsiderBuy:0.054,baseOutsiderSell:0.040,baseTariff:0.050,baseEntryDays:1,baseTransit:18},
+    6:{sphere:'ottoman',guild:'알렉산드리아 세관·조합',specialty:[16,17,9,10,11],strategic:[3,5],baseOutsiderBuy:0.075,baseOutsiderSell:0.055,baseTariff:0.082,baseEntryDays:2,baseTransit:34},
+    7:{sphere:'ottoman',guild:'이스탄불 궁정 상단',specialty:[18,19,20,8],strategic:[3,5],baseOutsiderBuy:0.068,baseOutsiderSell:0.050,baseTariff:0.074,baseEntryDays:2,baseTransit:28}
+  },
+  ensure(){
+    if(!S||typeof S!=='object')return null;
+    if(!S.lw||typeof S.lw!=='object')return null;
+    if(!S.lw.portBarrier||typeof S.lw.portBarrier!=='object'){
+      S.lw.portBarrier={portVisits:{},portTrades:{},permits:{},lastFriction:null};
+    }
+    const pb=S.lw.portBarrier;
+    if(!pb.portVisits||typeof pb.portVisits!=='object')pb.portVisits={};
+    if(!pb.portTrades||typeof pb.portTrades!=='object')pb.portTrades={};
+    if(!pb.permits||typeof pb.permits!=='object')pb.permits={};
+    return pb;
+  },
+  ruleFor(p){
+    return this.RULES[p]||this.RULES[0];
+  },
+  isCrossSphere(fromP,toP){
+    const rf=this.ruleFor(fromP),rt=this.ruleFor(toP);
+    if(!rf||!rt)return false;
+    return (rf.sphere==='iberia'||rf.sphere==='italy')&&rt.sphere==='ottoman'
+      ||(rt.sphere==='iberia'||rt.sphere==='italy')&&rf.sphere==='ottoman';
+  },
+  trustScore(p){
+    const pb=this.ensure();
+    const rel=(typeof relInfo==='function')?relInfo(p,'trade'):{m:{trust:0,visits:0}};
+    const trust=Number.isFinite(rel?.m?.trust)?rel.m.trust:0;
+    const visits=(pb&&Number.isFinite(pb.portVisits[p]))?pb.portVisits[p]:0;
+    const trades=(pb&&Number.isFinite(pb.portTrades[p]))?pb.portTrades[p]:0;
+    const r=(typeof rank==='function')?rank():0;
+    const permit=(pb&&pb.permits&&pb.permits[p])?20:0;
+    return Math.max(0,Math.min(100,trust*1.3+Math.min(20,visits*3)+Math.min(20,trades*2)+r*7+permit));
+  },
+  outsiderFactor(p){
+    const sc=this.trustScore(p);
+    return Math.max(0,Math.min(1,(75-sc)/75));
+  },
+  getTerms(p,i,buy){
+    const rule=this.ruleFor(p);
+    const of=this.outsiderFactor(p);
+    const isSpec=Array.isArray(rule.specialty)&&rule.specialty.includes(i);
+    const isStrat=Array.isArray(rule.strategic)&&rule.strategic.includes(i);
+    const isCross=(rule.sphere==='ottoman');
+    const specMult=isSpec?1.35:1.0;
+    const buySur=rule.baseOutsiderBuy*of*specMult+(isStrat&&isCross?0.12*(0.35+0.65*of):0);
+    const sellDisc=rule.baseOutsiderSell*of*(isSpec?1.25:1.0)+(isStrat&&isCross&&!buy?0.08*(0.35+0.65*of):0);
+    const tariffBase=rule.baseTariff+(isSpec?0.012*of:0)+(isStrat&&isCross?0.045*(0.35+0.65*of):0);
+    const tariff=Math.max(0.018,tariffBase-Math.min(0.018,(1-of)*0.018));
+    const stockLimitRatio=isSpec?Math.min(1,0.52+0.48*(1-of)):(isStrat&&isCross?Math.min(1,0.35+0.65*(1-of)):1.0);
+    return{
+      guild:rule.guild,
+      sphere:rule.sphere,
+      outsiderFactor:of,
+      trustScore:this.trustScore(p),
+      isSpecialty:isSpec,
+      isStrategic:isStrat&&isCross,
+      buySurcharge:Number(buySur.toFixed(4)),
+      sellDiscount:Number(sellDisc.toFixed(4)),
+      tariff:Number(tariff.toFixed(4)),
+      stockLimitRatio:Number(stockLimitRatio.toFixed(3))
+    };
+  },
+  entryDelayDays(p){
+    const rule=this.ruleFor(p);
+    if(!rule||rule.baseEntryDays<=0)return 0;
+    const of=this.outsiderFactor(p);
+    if(of<=0.25)return 0;
+    if(rule.sphere==='ottoman'&&of>0.60)return 2;
+    if(of>0.40)return 1;
+    return 0;
+  },
+  transitDue(p,fromP){
+    const rule=this.ruleFor(p);
+    const of=this.outsiderFactor(p);
+    const c=Math.max(10,(typeof cap==='function')?cap():10);
+    const crossMult=(Number.isInteger(fromP)&&this.isCrossSphere(fromP,p))?1.35:1.0;
+    const hullScale=c<=12?0.55:(c<=20?0.78:(c<=30?1.0:Math.min(2.4,1+(c-30)*0.025)));
+    return Math.max(0,Math.round(rule.baseTransit*(0.40+0.60*of)*crossMult*hullScale));
+  },
+  recordVisit(p){
+    const pb=this.ensure();if(!pb)return;
+    pb.portVisits[p]=(pb.portVisits[p]||0)+1;
+    if(pb.portVisits[p]>=4&&this.trustScore(p)>=55)pb.permits[p]=true;
+  },
+  recordTrade(p,i,q,buy){
+    const pb=this.ensure();if(!pb)return;
+    pb.portTrades[p]=(pb.portTrades[p]||0)+1;
+    if(this.trustScore(p)>=55)pb.permits[p]=true;
+  }
+};
+
+/* ── v75.5 Clean-Room Rival Merchant Fleets / Guild Convoys Pressure (LweRivalPressure) ── */
+const LweRivalPressure={
+  ensure(){
+    if(!S||typeof S!=='object')return null;
+    if(!S.lw||typeof S.lw!=='object')return null;
+    if(!S.lw.rivalPressure||typeof S.lw.rivalPressure!=='object'){
+      S.lw.rivalPressure={lastPushed:{},queueDelays:{},totalEvents:0};
+    }
+    const rp=S.lw.rivalPressure;
+    if(!rp.lastPushed||typeof rp.lastPushed!=='object')rp.lastPushed={};
+    if(!rp.queueDelays||typeof rp.queueDelays!=='object')rp.queueDelays={};
+    if(!Number.isFinite(rp.totalEvents))rp.totalEvents=0;
+    return rp;
+  },
+  pressureFor(p,i){
+    const h=(typeof routeHeatVal==='function')?routeHeatVal(p,i):0;
+    if(!Number.isFinite(h)||h<0.65)return 0;
+    return Math.max(0,Math.min(1,(h-0.65)/2.35));
+  },
+  portMaxHeat(p){
+    if(!S||!S.routeHeat)return 0;
+    let mx=0;
+    const pref=p+':';
+    for(const k of Object.keys(S.routeHeat)){
+      if(k.startsWith(pref)){
+        const v=S.routeHeat[k]||0;
+        if(v>mx)mx=v;
+      }
+    }
+    return mx;
+  },
+  stockSqueezeMult(p,i){
+    const pr=this.pressureFor(p,i);
+    if(pr<=0)return 1;
+    return Math.max(0.58,Number((1-0.42*pr).toFixed(3)));
+  },
+  priceCompMult(p,i,buy){
+    const pr=this.pressureFor(p,i);
+    if(pr<=0)return 1;
+    return buy?Number((1+0.12*pr).toFixed(4)):Number((1-0.16*pr).toFixed(4));
+  },
+  entryQueueDays(p){
+    const mx=this.portMaxHeat(p);
+    if(mx>=2.2)return 2;
+    if(mx>=1.25)return 1;
+    return 0;
+  },
+  onTrade(p,i,q,buy){
+    const rp=this.ensure();if(!rp)return;
+    const h=(typeof routeHeatVal==='function')?routeHeatVal(p,i):0;
+    if(h<1.0)return;
+    const k=`${p}:${i}`;
+    const d=S.day||0;
+    if(Number.isFinite(rp.lastPushed[k])&&d-rp.lastPushed[k]<14)return;
+    rp.lastPushed[k]=d;
+    rp.totalEvents=(rp.totalEvents||0)+1;
+    const rivalId=`npc_p${p}_trade`;
+    const rivalNpc=(S.lw&&S.lw.npcs&&S.lw.npcs[rivalId])?S.lw.npcs[rivalId]:null;
+    const goodName=G[i]?G[i][0]:'화물';
+    if(typeof LwePersonEngine==='object'&&LwePersonEngine.addMemory&&rivalNpc){
+      LwePersonEngine.addMemory(rivalNpc,'rival_convoy',goodName,`${goodName} 항로에 경쟁 상단이 몰려 시세가 빡빡해짐`,7,d);
+    }
+    if(typeof WorldStateManager==='object'&&WorldStateManager.logEvent&&typeof LweRumorEngine==='object'&&LweRumorEngine.ingestEvent){
+      const ev=WorldStateManager.logEvent({
+        eventType:'port_supply_pressure',
+        locationId:p,
+        goodIdx:i,
+        rumorTopic:goodName,
+        pressure:Number(this.pressureFor(p,i).toFixed(2)),
+        source:'rival_convoy'
+      });
+      if(ev)LweRumorEngine.ingestEvent(ev);
+    }
+  },
+  tickDay(day){
+    this.ensure();
+  }
+};
+
+/* ── v75.5 Hull-Tier Voyage Endurance & Attrition Profile ── */
+function hullTierProfile(shipOrIdx){
+  const tIdx=(shipOrIdx&&typeof shipOrIdx==='object')?(shipOrIdx.t??STARTER_SHIP_IDX):(Number.isInteger(shipOrIdx)?shipOrIdx:STARTER_SHIP_IDX);
+  if(tIdx===15)return{tier:0,name:'리우토',endurance:0.42,winterPenalty:1.55,wearScale:1.45,spoilChance:0.16,mooringScale:0.65};
+  if(tIdx===0) return{tier:1,name:'바르카',endurance:0.65,winterPenalty:1.30,wearScale:1.12,spoilChance:0.09,mooringScale:0.85};
+  if(tIdx===1) return{tier:2,name:'타르타나',endurance:0.84,winterPenalty:1.14,wearScale:0.88,spoilChance:0.04,mooringScale:1.0};
+  return{tier:3,name:(T[tIdx]?T[tIdx][0]:'원양선'),endurance:1.0,winterPenalty:1.0,wearScale:0.65,spoilChance:0.02,mooringScale:1.15};
+}
+function voyageAttritionProfile(from,to,rMode){
+  const rawD=routeDays(from,to);
+  const isOcean=(from===1||to===1);
+  const isEastMed=(from===6||to===6||from===7||to===7);
+  const isCoastal=(!isOcean&&!isEastMed&&rawD<=5);
+  const fs=(typeof flagship==='function')?flagship():null;
+  const hp=hullTierProfile(fs);
+  const sName=(typeof curSeason==='function'&&curSeason().name)?curSeason().name:'';
+  const isWinter=(sName==='겨울');
+  const isDirect=(rMode==='direct');
+  // Short coastal hops remain agile and forgiving even on a starter 리우토
+  if(isCoastal){
+    return{
+      isCoastal:true,isEastMed:false,isOcean:false,isWinter,
+      wearPct:Math.round((isWinter?5:3)*(isDirect?1.2:1.0)*Math.min(1.15,hp.wearScale)),
+      extraSupplyMult:isWinter?1.08:1.0,
+      moraleDrain:isWinter?3:1,
+      spoilRisk:isWinter?0.04*hp.spoilChance/0.16:0,
+      foreignFee:Math.round((from===2||to===2?3:5)*hp.mooringScale),
+      hullTier:hp.tier
+    };
+  }
+  const distFactor=isOcean?1.5:(isEastMed?Math.max(1.15,rawD/9):Math.max(0.75,rawD/9));
+  const winterMult=isWinter?hp.winterPenalty:1.0;
+  const directMult=isDirect?1.22:1.0;
+  const wearPct=Math.min(38,Math.max(3,Math.round(7.5*distFactor*hp.wearScale*winterMult*directMult)));
+  const extraSupplyMult=Number((1+(isEastMed?0.28:0.12)*(1-hp.endurance)*(isWinter?1.35:1.0)).toFixed(2));
+  const moraleDrain=Math.min(20,Math.max(2,Math.round((isEastMed?7:4)*(1.3-hp.endurance*0.6)*winterMult)));
+  const spoilRisk=Number(Math.min(0.32,hp.spoilChance*(isEastMed?1.25:0.75)*(isWinter?1.4:1.0)*(isDirect?1.15:1.0)).toFixed(3));
+  const foreignFee=Math.round((isEastMed?26:12)*hp.mooringScale*(isWinter?1.2:1.0));
+  return{
+    isCoastal:false,isEastMed,isOcean,isWinter,
+    wearPct,extraSupplyMult,moraleDrain,spoilRisk,foreignFee,hullTier:hp.tier
+  };
+}
+
+/* ── v75.5 Trading-Post Advice Helper (Directionally Faithful Weak Hints + Rare Motivated Bias) ── */
+const LweTradeAdvice={
+  hintFor(p,i){
+    const rel=(typeof relInfo==='function')?relInfo(p,'trade'):{m:{trust:0}};
+    const trust=Number.isFinite(rel?.m?.trust)?rel.m.trust:0;
+    const hiTrust=trust>=33,lowTrust=trust<=15;
+    const m=S.m[p][i]*evm(p,i);
+    const sr=S.st[p][i]/Math.max(1,scap(p,i));
+    const pr=(typeof LweRivalPressure==='object'&&LweRivalPressure.pressureFor)?LweRivalPressure.pressureFor(p,i):0;
+    const sName=(typeof curSeason==='function'&&curSeason().name)?curSeason().name:'이 계절';
+    const gName=G[i]?G[i][0]:'화물';
+    const pt=(typeof LwePortBarrier==='object'&&LwePortBarrier.getTerms)?LwePortBarrier.getTerms(p,i,true):null;
+
+    // Rare motivated self-interest bias ONLY when merchant holds excess stock or defends a hot rival route
+    const motivatedExcess=(sr>1.35&&canBuyAt(p,i));
+    const motivatedRival=(pr>=0.65);
+
+    let dir='neutral';
+    if(m<0.90)dir='low';
+    else if(m>1.14)dir='high';
+
+    if(lowTrust){
+      // Weak, directionally truthful nuance hints (zero random lies, strict hao register)
+      if(motivatedExcess)return `${gName} 쪽 물량이 넉넉해 보이오. 싸게 담을 때를 한 번쯤 살펴보시오.`;
+      if(motivatedRival)return `요즘 이 항로에 배가 잦은 편이오. ${gName} 시세는 서두르지 않는 게 좋겠소.`;
+      if(dir==='low')return `${gName} 값은 평소보다 조금 누그러진 편이오. 세세한 폭까지는 장담하기 어렵소만.`;
+      if(dir==='high')return `${gName} 쪽은 요즘 제법 팽팽해 보이오. 들뜨기보다 차분히 살펴보시오.`;
+      return `${gName} 시세는 큰 기복 없이 제자리를 지키는 듯하오.`;
+    }
+    // High/mid trust: sharpens with season, stock, rival heat, guild mood
+    const parts=[];
+    if(dir==='low')parts.push(`지금 ${_josa(gName,'은는')} 바닥권에 가깝소`);
+    else if(dir==='high')parts.push(`지금 ${_josa(gName,'은는')} 강세가 짙은 편이오`);
+    else parts.push(`지금 ${_josa(gName,'은는')} 적정 시세 근처에 있소`);
+    if(hiTrust){
+      if(sr<0.55)parts.push(`창고가 비어 가니 ${sName} 수요가 금방 값을 밀어 올릴 거요`);
+      else if(sr>1.25)parts.push(`재고가 넉넉해 값을 급히 올리기는 쉽지 않겠소`);
+      if(pr>=0.35)parts.push(`다른 상단 배들이 먼저 움직여 이문이 줄어든 편이오`);
+      if(pt&&pt.isStrategic)parts.push(`${pt.guild} 세관 통제가 까다로우니 추가 부과와 대기를 셈하시오`);
+      else if(pt&&pt.isSpecialty&&pt.outsiderFactor>0.25)parts.push(`${pt.guild} 우대 폭이 아직 낮아 값이 다소 박하오`);
+    }
+    return parts.join('. ')+'.';
+  }
+};
+
 /* ── v75.4 Clean-Room Situational Bank Collateral, Rate & Default Engine ── */
 const LweBank={
   SEIZURE_OVERDUE_DAYS:60,
@@ -6107,7 +6382,7 @@ const SimulationDebugger={
     WorldStateManager.ensure();
     const lg=LweLedger.verify();
     return{
-      version:'v75.4',
+      version:'v75.5',
       day:S.day,
       anchors:Object.keys(S.lw.anchors).length,
       npcs:Object.keys(S.lw.npcs).length,
@@ -6132,7 +6407,7 @@ const SimulationDebugger={
   rngState(){WorldStateManager.ensure();return LweRng.state();}
 };
 if(typeof window!=='undefined')window.__LW_DEBUG__=SimulationDebugger;
-function tick(){S.day++;advanceBuildOrders();decayRipples();decayRouteHeat();if(typeof HistoricalTimeline==="object")HistoricalTimeline.sync(S.day);if(typeof LweBank==="object"&&LweBank.tickDay)LweBank.tickDay();if(typeof LweVillageEngine==="object"&&LweVillageEngine.tickDay)LweVillageEngine.tickDay(S.day);if(typeof LwePersonEngine==="object"&&LwePersonEngine.tickDay)LwePersonEngine.tickDay(S.day);if(typeof LweCausalityEngine==="object"&&LweCausalityEngine.tickDay)LweCausalityEngine.tickDay(S.day);if(typeof LweRumorEngine==="object"&&LweRumorEngine.tickDay)LweRumorEngine.tickDay(S.day);if(S.voy){for(const _wk of [2,4]){const _wc=S.cargo&&S.cargo[_wk];if(_wc&&_wc.q>0)_wc.seaDays=(_wc.seaDays||0)+1;}}
+function tick(){S.day++;advanceBuildOrders();decayRipples();decayRouteHeat();if(typeof HistoricalTimeline==="object")HistoricalTimeline.sync(S.day);if(typeof LweBank==="object"&&LweBank.tickDay)LweBank.tickDay();if(typeof LweVillageEngine==="object"&&LweVillageEngine.tickDay)LweVillageEngine.tickDay(S.day);if(typeof LwePersonEngine==="object"&&LwePersonEngine.tickDay)LwePersonEngine.tickDay(S.day);if(typeof LweCausalityEngine==="object"&&LweCausalityEngine.tickDay)LweCausalityEngine.tickDay(S.day);if(typeof LweRumorEngine==="object"&&LweRumorEngine.tickDay)LweRumorEngine.tickDay(S.day);if(typeof LweRivalPressure==="object"&&LweRivalPressure.tickDay)LweRivalPressure.tickDay(S.day);if(S.voy){for(const _wk of [2,4]){const _wc=S.cargo&&S.cargo[_wk];if(_wc&&_wc.q>0)_wc.seaDays=(_wc.seaDays||0)+1;}}
  for(let p=0;p<PORT.length;p++)G.forEach((g,i)=>{S.m[p][i]+=(1-S.m[p][i])*.011;S.st[p][i]+=(scap(p,i)-S.st[p][i])*.014;S.vol[p][i]*=.995;S.n[p][i]=Math.min(1.15,Math.max(.85,S.n[p][i]+rnd(-.015,.015)))});
  S.ev=S.ev.filter(e=>e.end>S.day);
  if(S.day>=S.next.at){const i=S.next.i;S.ev=S.ev.filter(e=>e.i!=i);S.ev.push({i,end:S.day+int(45,90)});news(`📯 ${EV[i][0]}: ${EV[i][1]}`);S.next=nextEv()}
@@ -7795,11 +8070,12 @@ function buildDepartureForecast(from,to,rMode,ratMode){
   const curHp=(fs&&Number.isFinite(fs.hullPct))?fs.hullPct:100;
   const effMult=wf.mult*v48HullFactor(curHp);
   const adjDays=Math.max(2,Math.round(estDays/Math.max(0.55,effMult)));
-  const need=v48RationNeed(adjDays,rt);
+  const _attFc=(typeof voyageAttritionProfile==='function')?voyageAttritionProfile(from,to,rm):{extraSupplyMult:1,wearPct:3,isEastMed:false,isWinter:false};
+  const need=Math.max(2,Math.round(v48RationNeed(adjDays,rt)*(_attFc.extraSupplyMult||1)));
   const isOcean=(from===1||to===1);
-  const stormRisk=rm==='direct'?(isOcean?'폭풍 주의':'거침'):(isOcean?'거침':'잔잔함');
+  const stormRisk=rm==='direct'?(isOcean||_attFc.isEastMed?'폭풍 주의':'거침'):(isOcean||(_attFc.isEastMed&&_attFc.isWinter)?'거침':'잔잔함');
   const cargoSpace=Math.max(1,Math.round(need*0.5));
-  return {days:adjDays,windLbl:wf.lbl,stormRisk,neededRations:need,cargoSpace,hullPct:curHp,rMode:rm,ratMode:rt};
+  return {days:adjDays,windLbl:wf.lbl,stormRisk,neededRations:need,cargoSpace,hullPct:curHp,rMode:rm,ratMode:rt,estWearPct:_attFc.wearPct||0,isEastMed:!!_attFc.isEastMed};
 }
 // v53: Feature flag to disable branching sea choice prompts while keeping all v48 sailing math intact
 const V53_ENABLE_SEA_CHOICE_EVENTS=false;
@@ -7842,6 +8118,35 @@ function v53ArrivePort(v){
   setMood((v.storms>0&&Math.max(0,...(S.ships||[]).map(x=>x.t||0))<2)?'고단함':(v.storms>0?'자신감':'여유'));
   S.history.stormsSurvived=(S.history.stormsSurvived||0)+(v.storms||0);
   S.history.lastVoy={from,to,storms:v.storms||0,route:v.route||'safe',day:S.day};
+  // v75.5: Hull-tier attrition, foreign entry dues, barrier customs delay & rival queue delay
+  if(!isOcean){
+    const _attA=(typeof voyageAttritionProfile==='function')?voyageAttritionProfile(from,to,v.route||'safe'):null;
+    if(_attA){
+      const _fs=flagship();
+      if(_fs&&Number.isFinite(_fs.hullPct)){
+        _fs.hullPct=Math.max(12,Math.round(_fs.hullPct-_attA.wearPct));
+      }
+      if(_attA.moraleDrain>0){
+        S.crewMorale=Math.max(15,Math.round((Number.isFinite(S.crewMorale)?S.crewMorale:75)-_attA.moraleDrain));
+      }
+      if(_attA.spoilRisk>0&&LweRng.next()<_attA.spoilRisk){
+        const _ck=Object.keys(S.cargo).filter(k=>S.cargo[k]&&S.cargo[k].q>0);
+        if(_ck.length){
+          const _ci=_ck[int(0,_ck.length-1)];
+          const _rawSp=Math.max(1,Math.ceil(S.cargo[_ci].q*0.10));
+          const _effSp=S.insure?Math.max(0,Math.round(_rawSp*0.25)):_rawSp;
+          if(_effSp>0){S.cargo[_ci].q-=_effSp;if(S.cargo[_ci].q<=0)delete S.cargo[_ci];news(`항해 중 습기와 파랑으로 ${G[_ci][0]} ${_effSp}t이 상했습니다.`);}
+        }
+      }
+    }
+    const _pbDue=(typeof LwePortBarrier==='object'&&LwePortBarrier.transitDue)?LwePortBarrier.transitDue(to,from):0;
+    const _pbWait=(typeof LwePortBarrier==='object'&&LwePortBarrier.entryDelayDays)?LwePortBarrier.entryDelayDays(to):0;
+    const _rpWait=(typeof LweRivalPressure==='object'&&LweRivalPressure.entryQueueDays)?LweRivalPressure.entryQueueDays(to):0;
+    const _totWait=_pbWait+_rpWait;
+    if(_pbDue>0){const _pay=Math.min(S.gold,_pbDue);S.gold-=_pay;news(`${PORT[to]} 입항 통관·정박료 ${krw(_pay)} 납부.`);}
+    if(_totWait>0){S.day+=_totWait;news(`${PORT[to]} 검문 및 접안 대기로 ${_totWait}일이 소요되었습니다.`);}
+    if(typeof LwePortBarrier==='object'&&LwePortBarrier.recordVisit)LwePortBarrier.recordVisit(to);
+  }
   applyClueOnArrival();
   if(from===1&&to!==1){
     PATRONS.forEach(pt=>{
@@ -8278,7 +8583,7 @@ function v73RenderDepartureChart(p){
   return `${subSwitch}
   <div class="v73-dep-shell panel-anim">
     <div class="v73-dep-head">
-      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v75.4</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
+      <div class="v73-dep-title">${uiIco('sail')}<span>항해 해도 <small>v75.5</small></span><span class="v73-dep-cur">현재: ${PORT[p]}</span></div>
       <div class="v73-mode-togs" role="group" aria-label="해역 지도 전환">
         <button type="button" class="v73-mode-btn${mode==='med'?' on':''}" data-a="depmode" data-v="med">지중해</button>
         <button type="button" class="v73-mode-btn${mode==='ocean'?' on':''}" data-a="depmode" data-v="ocean">대서양·인도</button>
@@ -8523,7 +8828,7 @@ function render(){
           </div>
           <div class="voy-right">
             <div class="voy-map-card" id="voyMap">
-            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v75.4</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
+            <div class="vmap-head"><span>항해 해도 <small style="opacity:.65;font-weight:600">v75.5</small></span><span class="vmap-togs"><button type="button" class="vmap-tog" data-a="vmapmode" data-v="med">지중해</button><button type="button" class="vmap-tog" data-a="vmapmode" data-v="world">전체</button><button type="button" class="vmap-tog" data-a="vmapcam" id="vmapCamBtn" title="출항 후 카메라 모드 전환">전체 보기</button></span><span class="leg" id="vmapLeg"></span></div>
             <div class="vmap-svg-wrap" id="vmapBg" style="background-image:url(./assets/media/media_020_e6b14b9e878c.webp)">
               <svg id="voyMapSvg" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid meet" aria-label="16세기 항로 지도">
                 <defs>
@@ -9317,7 +9622,7 @@ function init(){
   if(!S.routeBest||typeof S.routeBest!=='object'||Array.isArray(S.routeBest))S.routeBest={};
   if(!Number.isFinite(S.analysisWins))S.analysisWins=0;
   if(!S.milestones||typeof S.milestones!=='object')S.milestones={firstProfit:Boolean(S.history&&S.history.totalProfit>0),firstUpgrade:Boolean(S.ships.some(sh=>sh&&sh.t!==STARTER_SHIP_IDX&&sh.t!==0)),firstRepaid:Boolean((S.repaidCount||0)>0),seenStarterHull:Boolean(S.ships.some(sh=>sh&&sh.t===STARTER_SHIP_IDX))};
-  S.saveVer='v75.4';
+  S.saveVer='v75.5';
   if(typeof WorldStateManager==='object'&&WorldStateManager.ensure)WorldStateManager.ensure();
   S.log=Array.isArray(S.log)?S.log:[];
   S.next=(S.next&&Number.isFinite(S.next.at)&&Number.isFinite(S.next.i))?S.next:nextEv();
@@ -9640,40 +9945,25 @@ function askItem(i){
   const originLbl=pl?pl.origin:(isMedHub&&!home?`${PORT[g[1]]} 원산 · ${PORT[p]} 중계`:L.origin);
   const chips=`<span class="s-chip">📍 ${originLbl}</span><span class="s-chip">${L.use}</span><span class="s-chip ${pCls}">${pTag}</span><span class="s-chip ${tCls}">${tTag}</span><span class="s-chip ${popCls}">${popTag}</span>`;
 
-  // 항구·상인별 시점과 말투 일치 (알폰소: 원로 ~하게/~구먼, 라지: 능글 ~네/~야/~지, 마테오: ~라네/~구먼, 로렌초: ~지/~네/~야)
+  // v75.5: Strict 'hao' speechStyle lock for trade role across all 8 ports + weak truthful nuance hints
   const a_=addr(p,'trade'),gt=gTier();
   let baseText;
   if(pl){
     baseText=pl.txt;
   }else if(isMedHub){
-    baseText=p===2
-      ?`우리 세비야 부두로 들어온 ${G[i][0]}라네. 원래 ${PORT[g[1]]} 쪽에서 유명한 물건이지만, 지중해 상단들도 종종 거래하지.`
-      :`우리 제노바 상단이 ${PORT[g[1]]} 항로를 통해 들여온 ${G[i][0]}이지. 여기서 직접 나는 건 아니지만 중계 시세로는 꽤 쓸 만하다네.`;
+    baseText=`${PORT[p]} 부두로 들어온 ${G[i][0]}이오. 원래 ${PORT[g[1]]} 산지 물건이오만, 이쪽 장터에서도 자주 거래되오.`;
   }else{
     baseText=home?L.home:L.away;
   }
-
   const stLine=evHit
-    ?(isEast?`지금 "${EV[evHit.i][0]}" 때문에 부두 시세가 미친 듯이 출렁이네!`:p===3?`지금 "${EV[evHit.i][0]}" 때문에 제노바 시세가 크게 출렁이지!`:`지금 "${EV[evHit.i][0]}" 때문에 시세가 크게 요동치는구먼!`)
-    :sr<.45?(isEast?'창고가 동날 만큼 다들 눈을 켜고 찾아. 재고가 귀하지.':p===3?'찾는 손님이 몰려 창고가 금방 비네. 재고가 귀해.':'찾는 손님이 몰려 창고가 금방 비는구먼. 물건이 귀하네.')
-    :sr>1.15?(isEast?'요즘 창고마다 쌓여 있어서 값이 눅눅해.':p===3?'요즘 창고에 물량이 넉넉해 값이 차분하지.':'요즘 물량이 넉넉해서 창고가 넘치는구먼.'):'';
-  const trLine=hPct>5?(isEast?'값이 슬슬 가파르게 오르는 중이야.':p===3?'값이 슬슬 오름세를 타는 중이지.':'값이 가파르게 오르는 추세구먼.'):hPct<-5?(isEast?'값이 한풀 꺾이는 중이지.':p===3?'값이 한풀 꺾여 내려가는 중이야.':'값이 한풀 꺾여 내려가는구먼.'):'';
-  let tip;
-  if(home||isMedHub&&canBuyAt(p,i)){
-    const dstLabel=isMedHub?'이웃 항구':PORT[oppPort(p)];
-    tip=isEast
-      ?(m>1.2?`근데 ${a_}, 지금 산지 값도 비싸. 며칠 식히고 담게.`:m<.85?`딱 바닥 시세야! 담아 둘 만한 때야.`:`${dstLabel}에선 제법 반기는 물건이야.`)
-      :p===3
-        ?(m>1.2?`지금은 우리 제노바 값도 높지. 며칠 지켜보다 담게.`:m<.85?`시세가 낮게 잡혔어! 실어 둘 만한 타이밍이지.`:`다른 항구로 넘기면 차익을 노려볼 만해.`)
-        :(m>1.2?`허허 ${a_}, 지금 매입가도 과열일세. 며칠 기다렸다 사게나.`:m<.85?`지금 바닥 시세구먼! 담아 두기 좋은 때일세.`:`${dstLabel}에 싣고 가면 제법 남기지.`);
-  }else{
-    tip=isEast
-      ?(m>1.2?`여기선 부르는 게 값이야! 창고에 있으면 지금 털어버리게!`:m<.85?`멀리서 온 건데도 값이 죽었어. 조금 더 쥐고 있어 보게.`:`${PORT[g[1]]} 물건은 언제든 반갑지. 시세 보며 나눠 팔아.`)
-      :p===3
-        ?(m>1.2?`지금 부르는 게 값이지! 창고에 있으면 지금 처분하게!`:m<.85?`외지 물건인데도 값이 꺾였네. 조금 묵혔다 팔게.`:`${PORT[g[1]]} 쪽 물건은 늘 수요가 있지. 시세 보며 나눠 팔게.`)
-        :(m>1.2?`지금 부르는 게 값일세! 창고에 있으면 바로 푸시게!`:m<.85?`타지 물건인데도 값이 꺾였구먼. 며칠 묵혔다 팔게나.`:`${PORT[g[1]]} 물건은 늘 귀하지. 시세를 보며 나눠 팔게나.`);
-  }
-  const depth=gt>=2?(isEast||p===3?' — 역시 큰손은 눈치가 빨라.':' — 대거상 안목이라면 이 숫자만 봐도 알겠지.'):'';
+    ?`지금 "${EV[evHit.i][0]}" 여파로 시세가 크게 요동치고 있소.`
+    :sr<.45?'찾는 손님이 몰려 재고가 귀해지고 있소.'
+    :sr>1.15?'요즘 창고 물량이 넉넉해 값이 차분한 편이오.':'';
+  const trLine=hPct>5?'최근 값이 오름세를 타는 중이오.':hPct<-5?'최근 값이 한풀 꺾여 내려가는 중이오.':'';
+  const tip=(typeof LweTradeAdvice==='object'&&LweTradeAdvice.hintFor)
+    ?LweTradeAdvice.hintFor(p,i)
+    :(m>1.18?`지금은 시세가 다소 높은 편이니 신중히 살피시오.`:m<.88?`시세가 낮게 잡혀 있으니 찬찬히 살펴보시오.`:`큰 기복 없이 평소 시세를 유지하고 있소.`);
+  const depth=gt>=2?' 큰손의 안목이라면 계절과 재고 흐름만 봐도 아실 거요.':'';
   const extra=[stLine,trLine,tip+depth].filter(Boolean).join(' ');
   say(`${baseText} ${extra}`,evHit?2:v,chips);
 }
@@ -9740,14 +10030,32 @@ function type(){const el=$('say');if(!el||CHAT_LOG){clearInterval(typer);typer=0
 const CLUE=['서쪽에서 온 선원들이 무릎이 쑤신다더군. 큰 바람이 서면 향신료 배가 못 뜨지','제노바 상선에서 기침하는 자들이 내렸소. 약장수들이 벌써 향료를 사 모으더이다','올해 알렌테주 들판이 유난히 누렇소. 곳간 있는 자들은 곡식을 서둘러 팔던데','제비가 낮게 날고 공기가 눅눅하오. 인도 쪽 밭일하는 이들이 걱정하겠지','왕실 시종들이 재단사를 연달아 부르더이다. 잔치엔 무엇이 필요하겠소?','말라바르 농부들 얼굴이 훤하오. 덩굴마다 열매가 가득하다나','제후들이 대장장이를 끌어모으고 있소. 쇠붙이가 어디로 가겠소?'];
 const est=i=>{const q=oppPort(S.port),g=G[i];return(g[1]==q?g[3]:g[4])*S.m[q][i]*evm(q,i)*.9};
 const vague=x=>S.aff[S.port]>=50?`${krw(x)}쯤`:S.aff[S.port]>=25?`${f(x*.8)}~${krw(x*1.2)}`:x>0?'제법 쏠쏠하게':'별 재미 없이';
-function advice(){const p=S.port,a_=addr(p,'trade'),held=Object.keys(S.cargo).map(Number).map(i=>({i,d:quote(i,1,0).u-est(i)})).sort((a,b)=>b.d-a.d)[0];
- if(held&&held.d>0)return say(p?`어이 ${a_}, 창고의 ${G[held.i][0]} 그건 ${PORT[oppPort(p)]}까지 끌고 갈 것 없이 여기서 터는 게 나아. 여기 값이 더 좋거든.`:`이보게 ${a_}, 창고의 ${G[held.i][0]}은 ${PORT[oppPort(p)]} 갈 것 없이 여기서 푸는 게 낫네. 이쪽 값이 더 좋구먼.`,1);
+function advice(){const p=S.port,a_=addr(p,'trade'),rl=relInfo(p,'trade'),trust=Number.isFinite(rl?.m?.trust)?rl.m.trust:0,lowTrust=trust<=15,hiTrust=trust>=33;
+ const held=Object.keys(S.cargo).map(Number).map(i=>({i,d:quote(i,1,0).u-est(i)})).sort((a,b)=>b.d-a.d)[0];
+ if(held&&held.d>0){
+   return say(lowTrust
+     ?`${a_}, 싣고 계신 ${_josa(G[held.i][0],'은는')} 이곳 시세도 나쁘지 않아 보이오. 멀리 가기 전에 한 번 견주어 보시오.`
+     :`${a_}, 창고의 ${_josa(G[held.i][0],'은는')} ${PORT[oppPort(p)]}까지 끌고 갈 것 없이 여기서 푸시는 편이 나아 보이오. 여기 값이 더 괜찮소.`,1);
+ }
  const L=G.map((g,i)=>i).filter(i=>canBuyAt(p,i)).map(i=>{const q=maxBuy(i);return{i,q,v:q?est(i)*q*(1/(1+.3*q/scap(oppPort(p),i)))-quote(i,q,1).total:0}}).sort((a,b)=>b.v-a.v);
- const [a,b]=L;if(!a||a.v<=0)return say(used()>=cap()?(p?'배가 꽉 찼잖아! 이제 돛 올려야지.':'배가 이미 꽉 찼구먼. 이제 돛을 올릴 때야.'):(p?'솔직히 지금 살 게 없어. 며칠 쉬면서 값이 내리길 보게.':'지금은 살 만한 물건이 없네. 며칠 기다렸다 다시 보게.'),-1);
- say(p?`내 계산으론 ${G[a.i][0]} ${f(a.q)}개가 딱이야! ${PORT[oppPort(p)]} 가면 ${vague(a.v)}쯤 남을 걸.${b&&b.v>0?` 불안하면 ${G[b.i][0]}도 조금 섞고.`:''}`:`내 주판으론 ${G[a.i][0]} ${f(a.q)}개가 으뜸일세. ${PORT[oppPort(p)]}에서 ${vague(a.v)} 남겠지.${b&&b.v>0?` 한 품목이 불안하면 ${G[b.i][0]}도 섞게나.`:''}`,1)}
+ const [a,b]=L;
+ if(!a||a.v<=0){
+   return say(used()>=cap()
+     ?`${a_}, 배가 이미 꽉 찼소. 이제 닻을 올릴 때이오.`
+     :`${a_}, 솔직히 지금은 선뜻 담을 만한 물건이 보이지 않소. 며칠 두고 보며 값이 내리길 기다리시오.`, -1);
+ }
+ const _dst=PORT[oppPort(p)];
+ if(lowTrust){
+   return say(`${a_}, 굳이 꼽자면 ${_josa(G[a.i][0],'이가')} 방향상 나쁘지 않아 보이오. 정확한 폭까지는 장담하기 어렵소만, ${_dst} 쪽과 견주어 보시오.`,1);
+ }
+ const _pr=(typeof LweRivalPressure==='object'&&LweRivalPressure.pressureFor)?LweRivalPressure.pressureFor(p,a.i):0;
+ const _heatNote=(hiTrust&&_pr>=0.35)?` 다만 같은 항로에 다른 상단 배가 몰려 이문이 예전보다 얇소.`:'';
+ const _sName=(typeof curSeason==='function'&&curSeason().name)?curSeason().name:'이 계절';
+ const _ctxNote=hiTrust?` ${_sName} 흐름을 감안해 나눠 싣는 것도 좋소.`:'';
+ return say(`${a_}, 내 주판으로는 ${G[a.i][0]} ${f(a.q)}t 안팎이 무난해 보이오. ${_dst}에서 ${vague(a.v)} 남을 듯하오.${b&&b.v>0?` 분산하시려면 ${_josa(G[b.i][0],'을를')} 조금 섞으시오.`:''}${_heatNote}${_ctxNote}`,1);}
 function outlook(){const p=S.port,d=days(),e=S.ev[0];let t='';
- if(e){const left=e.end-S.day;t=p?`"${EV[e.i][0]}" 여파가 ${left}일은 더 가. 뱃길이 ${d}일이니 ${left>d+3?'도착해도 그 값 살아 있겠네!':'닿기 전에 식을 걸? 무리해서 싣지 마.'} `:`"${EV[e.i][0]}" 여파는 ${left}일쯤 남았네. 뱃길이 ${d}일이니 ${left>d+3?'도착해도 값이 살아 있겠구먼.':'닿기 전에 가라앉을 테니 과신하지 말게.'} `}
- const n=S.next.at-S.day;t+=n<=d?(p?`그리고 ${CLUE[S.next.i]}… 항해 중에 터질지도 몰라!`:`그리고… ${CLUE[S.next.i]}. 항해 중에 일이 터질 조짐이구먼.`):(p?`아직 멀긴 했는데, ${CLUE[S.next.i]}.`:`아직 먼 얘기다만, ${CLUE[S.next.i]}.`);say(t,n<=d?2:0)}
+ if(e){const left=e.end-S.day;t=`"${EV[e.i][0]}" 여파가 ${left}일쯤 남았소. 뱃길이 ${d}일이니 ${left>d+3?'도착해도 값이 살아 있을 듯하오.':'닿기 전에 가라앉을 수 있으니 과신하지 마시오.'} `;}
+ const n=S.next.at-S.day;t+=n<=d?`또한 ${CLUE[S.next.i]}. 항해 중에 일이 불거질 조짐이오.`:`아직 먼 얘기오만, ${CLUE[S.next.i]}.`;say(t,n<=d?2:0)}
 function notes(){const p=S.port,o=[];
  if(S.loan){const left=S.due-S.day;o.push(left<days()*2?`빚 만기가 ${left}일 남았소. 왕복 한 번이 ${days()*2}일인데, 셈은 해 보셨소?`:`빚 ${krw(S.loan)}에 달마다 ${krw(S.loan*.02)}씩 새고 있소.`)}
  const slow=S.ships.reduce((m,x)=>ship(x).spd<ship(m).spd?x:m,S.ships[0]);if(slow&&S.ships.some(x=>ship(x).spd>ship(slow).spd+1))o.push(`당신 ${T[slow.t][0]}가 함대의 평균 속력을 끌어내리고 있소. 속력을 손보면 뱃길이 줄 게요.`);
@@ -9757,12 +10065,12 @@ function notes(){const p=S.port,o=[];
  if(used()>0&&used()<cap()*.5)o.push('화물칸이 절반도 안 찼소. 빈 칸도 보급비를 먹는다오.');
  return o}
 function talk(){const p=S.port,m=S.mem[p],n=notes(),rl=relInfo(p,'trade'),a_=addr(p,'trade'),gt=gTier();let hi;
- if(rl.m.trust<0)hi=p?`흥, 또 왔어 ${a_}? 저번 일은 아직도 좀 씁쓸하다고.`:`어험, ${a_}가 또 왔구먼. 지난번 일은 잊지 않았네.`;
- else if(!m)hi=p===1?`오호, 처음 보는 얼굴이네? 난 ${npcMeta(1,'trade').name}야. 리스본 배라면 향신료 찾으러 온 거지?`:p===2?`어서 오게, 처음 보는 선장이군! 과달키비르강 교역소의 ${npcMeta(2,'trade').name}라네. 밀과 소금은 늘 넉넉하지.`:p===3?`반갑소, 낯선 항해사여. 제노바 상단의 ${npcMeta(3,'trade').name}라 하오. 비단과 철광석은 제값을 쳐 주지.`:`어허, 처음 보는 얼굴이구먼. 나는 ${npcMeta(0,'trade').name}라 하네. 인도로 갈 거면 빈 배로 가지 말게나.`;
- else{const ago=S.day-m.day,w=`${G[m.i][0]} ${f(m.q)}개 ${m.buy?'사 간':'넘긴'}`;
-  hi=gt>=2?(p?`오오 ${a_}! 자네 배가 들어오니 칼리컷 부두가 환해지네.`:`허허 ${a_}, 이젠 왕실에서도 자네 이름 모르면 간첩일세.`):(ago<2?(p?`아까 ${w} 거, 마음에 들어?`:`아까 ${w} 물건은 만족스럽나?`):(p?`${ago}일 만이네! ${w} 게 엊그제 같은데.`:`${ago}일 만이구먼. 지난번 ${w} 건 장부에 잘 적혀 있네.`))}
+ if(rl.m.trust<0)hi=`흠, ${a_}가 또 오셨구려. 지난 일은 아직 잊지 못했소.`;
+ else if(!m)hi=`반갑소, ${a_}. 나는 ${PORT[p]} 교역소의 ${npcMeta(p,'trade').name}라 하오. 찬찬히 장터를 둘러보시오.`;
+ else{const ago=S.day-m.day,w=`${G[m.i][0]} ${f(m.q)}t ${m.buy?'사 가신':'넘기신'}`;
+  hi=gt>=2?`어서 오시오, ${a_}. 귀한 상단이 오시니 ${PORT[p]} 부두가 환해지오.`:(ago<2?`아까 ${w} 물건은 마음에 드시오?`:`${ago}일 만이오, ${a_}. 지난번 ${w} 일은 장부에 잘 적혀 있소.`);}
  const e=S.ev.find(e=>EV[e.i][2].some(x=>x[1]==p));
- return`${hi} ${n.length?n[S.day%n.length]:e?(p?`요즘 부두는 온통 "${EV[e.i][0]}" 얘기뿐이야.`:`요즘 부두는 "${EV[e.i][0]}" 얘기뿐이구먼.`):(gt>=2?(p?'이젠 우리 둘 다 큰물에서 노는 사이지?':'자네와 거래하는 건 늘 짜릿하구먼.'):(p?'천천히 둘러보게나.':'천천히 둘러보게.'))}`}
+ return`${hi} ${n.length?n[S.day%n.length]:e?`요즘 부두는 온통 "${EV[e.i][0]}" 이야기뿐이오.`:(gt>=2?'큰손과 거래하는 일은 언제나 즐겁소.':'천천히 살펴보시오.')}`}
 function hear(s){const p=S.port,i=G.findIndex(g=>s.includes(g[0])||g[0].split(' ').some(w=>w.length>1&&s.includes(w)));
  if(i>=0)return askItem(i);if(/추천|뭐|무엇|돈|살까|팔까/.test(s))return advice();if(/소문|정세|날씨|바다|앞으로/.test(s))return outlook();
  if(/빚|대출|은행|배|선박|평가|어때/.test(s)){const n=notes();return say(n[0]||'지금 장부는 말끔하오. 흠잡을 데가 없구려.',1)}
